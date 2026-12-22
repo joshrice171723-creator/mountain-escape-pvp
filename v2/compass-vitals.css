@@ -1,0 +1,123 @@
+/* The field HUD and the canvas are siblings. Their shared anchor is the
+   actual minimap edge, even on a narrow desktop or folded inventory. */
+html.cv-ready:not(.touch-play){
+ --cv-x:calc(var(--cv-edge) + var(--cv-size));
+ --cv-extra:calc(var(--cv-x) + var(--cv-side));
+ --cv-foot:calc(var(--cv-top) + var(--cv-size) + 7px);
+ --cv-bevel:linear-gradient(148deg,#ffe4a1,#ab713c 38%,#ffeeb3 53%,#925a2d 81%,#c7955c);
+ --cv-shadow:0 0 0 1px #241408,0 2px 4px #190d09be
+}
+html.cv-ready:not(.touch-play) body #hud :is(#vitals,.vitalsBox){
+ display:contents!important;transform:none!important;filter:none!important
+}
+html.cv-ready:not(.touch-play) body #hud :is(#vitals,.vitalsBox):before,
+html.cv-ready:not(.touch-play) body #hud :is(#vitals,.vitalsBox):after{content:none}
+html.cv-ready:not(.touch-play) body #hud #vitals .life{--row:0;--ink:#cc3027;--gleam:#fa8a68}
+html.cv-ready:not(.touch-play) body #hud #vitals .mana{--row:1;--ink:#1369c3;--gleam:#6fdcff}
+html.cv-ready:not(.touch-play) body #hud #prayer-orb{--row:2;--ink:#14827d;--gleam:#98f5cc}
+html.cv-ready:not(.touch-play) body #hud button#run{--row:3;--ink:#b26b11;--gleam:#ffe87a}
+html.cv-ready:not(.touch-play) body #hud :is(#vitals .life,#vitals .mana,#prayer-orb,button#run){
+ position:fixed!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+ top:calc(var(--cv-top) + var(--row) * (var(--cv-orb) + 3px))!important;
+ right:calc(var(--cv-x) + 6px)!important;left:auto!important;bottom:auto!important;
+ width:var(--cv-orb)!important;height:var(--cv-orb)!important;min-width:0;min-height:0;
+ margin:0!important;padding:0!important;gap:0;transform:none!important;overflow:hidden;isolation:isolate;
+ background:radial-gradient(#34251e,#130e0c) padding-box,var(--cv-bevel) border-box!important;
+ border:2px solid transparent!important;border-radius:50%;box-shadow:var(--cv-shadow);
+ pointer-events:auto;z-index:6;color:#fff9e3
+}
+html.cv-ready:not(.touch-play) body #hud :is(#vitals .mana,#prayer-orb){right:calc(var(--cv-x) + 21px)!important}
+html.cv-ready:not(.touch-play) body #hud :is(#vitals .life,#vitals .mana,#prayer-orb,button#run):before{
+ content:'';position:absolute;inset:1px;z-index:-1;border-radius:50%;border:none;pointer-events:none;
+ background:radial-gradient(ellipse at 34% 18%,var(--gleam),transparent 55%),linear-gradient(var(--ink) 64%,#27130a);
+ box-shadow:inset 0 0 5px 1px #180b07b5,inset 0 2px #fff0b26b;
+ clip-path:inset(calc(100% - var(--power,100%)) 0 0)
+}
+html.cv-ready:not(.touch-play) body #hud :is(#vitals .life,#vitals .mana,#prayer-orb,button#run):after{content:none}
+html.cv-ready:not(.touch-play) body #hud :is(#run,#prayer-orb)[aria-pressed=true]{
+ border-color:#ffec93!important;box-shadow:var(--cv-shadow),0 0 8px 2px var(--gleam)
+}
+html.cv-ready:not(.touch-play) body #hud #vitals :is(.life,.mana)>div{display:none}
+html.cv-ready:not(.touch-play) body #hud :is(#vitals .life span,#vitals .mana span,#run>svg,#prayer-orb>svg){
+ display:block;position:static;transform:none;width:calc(var(--cv-orb) * .5);height:calc(var(--cv-orb) * .5);
+ margin:0;padding:0;flex:none;filter:drop-shadow(0 1px 1px #180804)
+}
+html.cv-ready:not(.touch-play) body #hud :is(#vitals .life strong,#vitals .mana b,#run .energy,#prayer-orb b){
+ display:block;position:static;transform:none;padding:0;margin:0;background:none;border:none;
+ white-space:nowrap;font-size:0;line-height:0;text-align:center;height:auto;width:auto;flex:none
+}
+html.cv-ready:not(.touch-play) body #hud :is(#vitals .life strong,#vitals .mana b):after{content:attr(data-reading)}
+html.cv-ready:not(.touch-play) body #hud #vitals :is(.life strong,.mana b):after,
+html.cv-ready:not(.touch-play) body #hud :is(#run .energy b,#prayer-orb b){
+ color:#fffef0;font:700 15px/14px 'Barlow Condensed',sans-serif;
+ text-shadow:1px 1px 1px #180802,-1px -1px 1px #130901,0 0 3px #0e0602
+}
+html.cv-ready:not(.touch-play) body #hud #vitals :is(#portrait,#wallet,#combatLvl,.experience){
+ position:fixed!important;transform:none!important;left:auto!important;bottom:auto!important;
+ right:var(--cv-extra)!important;box-shadow:var(--cv-shadow);pointer-events:auto;margin:0;
+ background:var(--carved-plate);border:1px solid #c69455;border-radius:5px
+}
+html.cv-ready:not(.touch-play) body #hud #vitals #portrait{
+ top:calc(var(--cv-top) + 19px)!important;right:calc(var(--cv-extra) + 49px)!important;
+ width:39px;height:39px;border-radius:50%;padding:0;overflow:hidden;cursor:pointer
+}
+html.cv-ready:not(.touch-play) body #hud #vitals #portrait:after{display:none!important}
+html.cv-ready:not(.touch-play) body #hud #vitals #combatLvl{
+ top:calc(var(--cv-top) + 25px)!important;width:47px;min-width:0;height:26px;gap:2px;padding:0 2px;
+ font:700 16px/1 'Barlow Condensed',sans-serif;cursor:pointer
+}
+html.cv-ready:not(.touch-play) body #hud #combatLvl span{width:17px;height:17px}
+html.cv-ready:not(.touch-play) body #hud #vitals #wallet{
+ top:calc(var(--cv-top) + 64px)!important;min-width:88px;padding:0 5px;height:25px;
+ font:700 15px/1 'Barlow Condensed',sans-serif
+}
+html.cv-ready:not(.touch-play) body #hud #vitals #wallet-gold{
+ min-height:21px;font:inherit;display:flex;align-items:center;gap:4px;padding:0
+}
+html.cv-ready:not(.touch-play) body #hud #wallet-gold span{width:18px;height:18px}
+html.cv-ready:not(.touch-play) body #hud #vitals .experience{
+ top:calc(var(--cv-top) + 94px)!important;width:88px;height:19px;line-height:17px;font-size:13px;
+ overflow:hidden;background:#231510
+}
+html.cv-ready:not(.touch-play) body #miniMap :is(#frameRate,#risk:not([hidden])){
+ top:0;right:calc(100% + var(--cv-side));width:88px;line-height:15px;text-align:center;
+ font:700 13px/15px 'Barlow Condensed',sans-serif;text-shadow:0 1px 2px #120601,0 0 4px #130604
+}
+html.cv-ready:not(.touch-play) body #miniMap #risk:not([hidden]){
+ display:flex;align-items:center;justify-content:center;flex-direction:row;gap:4px;
+ top:118px;padding:1px 4px;color:#ffe8c2;background:#61231cf0;border:1px solid #d99864;
+ border-radius:5px;font-size:16px
+}
+html.cv-ready:not(.touch-play) body #miniMap #risk :is(span,svg,img){width:21px;height:21px}
+html.cv-ready:not(.touch-play) body #hud #zone{
+ display:block!important;position:fixed;left:auto!important;top:var(--cv-foot)!important;
+ right:calc(var(--cv-edge) + 72px);width:240px;transform:none!important;filter:none
+}
+html.cv-ready:not(.touch-play) body #hud #zone>div{
+ display:grid;grid-template-columns:auto auto;align-items:center;justify-content:space-between;
+ gap:2px 4px;clip-path:none;padding:3px 7px;min-height:0;border-radius:4px;
+ background:var(--satchel);box-shadow:var(--cv-shadow);border:1px solid #ae824d
+}
+html.cv-ready:not(.touch-play) body #hud #zone>div:before{display:none}
+html.cv-ready:not(.touch-play) body #hud #zone h1{
+ margin:0;overflow:hidden;text-overflow:ellipsis;font:700 14px/16px Georgia,serif;
+ white-space:nowrap;letter-spacing:0;color:#ffebc1!important
+}
+html.cv-ready:not(.touch-play) body #hud #zone :is(small,#range,#combatArea){
+ margin:0;padding:0;font:700 13px/14px 'Barlow Condensed',sans-serif!important;letter-spacing:0!important;
+ white-space:nowrap;display:flex;gap:3px;align-items:center
+}
+html.cv-ready:not(.touch-play) body #hud #zone small span{width:15px;height:15px}
+html.cv-ready:not(.touch-play) body #hud #zone :is(#range,#combatArea):empty{display:none}
+html.cv-ready:not(.touch-play) body #hud #fight-tools{display:flex;margin-top:3px}
+html.cv-ready:not(.touch-play) body #hud #fight-tools button{height:24px;padding:1px 12px}
+html.cv-ready.cv-compact:not(.touch-play) body #hud :is(#vitals .life,#vitals .mana,#prayer-orb,button#run){
+ right:calc(var(--cv-x) + 7px)!important;top:calc(var(--cv-top) + 4px)!important
+}
+html.cv-ready.cv-compact:not(.touch-play) body #hud :is(#vitals .life,#prayer-orb){right:calc(var(--cv-x) + 48px)!important}
+html.cv-ready.cv-compact:not(.touch-play) body #hud :is(#prayer-orb,button#run){top:calc(var(--cv-top) + 47px)!important}
+html.cv-ready.cv-compact:not(.touch-play) body #miniMap #risk:not([hidden]){right:calc(100% + 6px);top:87px;width:76px}
+
+#hud #wallet-gold{display:flex;align-items:center;gap:3px;pointer-events:none;cursor:default}
+#hud #wallet-gold span{width:17px;height:17px;display:inline-block}
+#hud #wallet-gold em{font-style:normal}

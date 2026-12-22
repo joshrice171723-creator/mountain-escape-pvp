@@ -1,0 +1,16 @@
+
+#realm-notice.has-conditions{border-radius:5px;max-width:min(480px,53vw);width:max-content;z-index:6}
+#realm-notice.has-conditions:has(button){z-index:66}
+#realm-notice.has-conditions:not(:has(button)):has(.active-conditions:only-child){background:transparent;padding:0}
+#realm-notice .active-conditions{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+#realm-notice .active-conditions:not(:first-child){margin-top:4px}
+#realm-notice .condition{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:4px;border:1px solid #c98470;color:#ffc7a4;background:linear-gradient(#452324f7,#231923f2);box-shadow:0 1px 4px #0d0609a8;padding:3px 7px;font:600 16px/1.2 'Barlow Condensed',sans-serif;text-shadow:0 1px 2px #000}
+#realm-notice .condition b{color:#fff1d6;font-variant-numeric:tabular-nums}
+#realm-notice .condition.poison{color:#d0f993;border-color:#9eae49;background:linear-gradient(#334119f5,#182615f5)}
+#realm-notice .condition.root,#realm-notice .condition.slow{color:#cdefff;border-color:#72a6bf;background:linear-gradient(#17324ef2,#112034f7)}
+#realm-notice .condition.aid{border-color:#c49b4c;color:#ffe299;background:linear-gradient(#313a46fa,#122033f8)}
+@media(max-width:850px),(max-height:520px){
+ #realm-notice.has-conditions{font-size:13px;max-width:min(410px,54vw)}
+ #realm-notice .condition{font-size:14px;gap:4px;padding:2px 5px}
+ #realm-notice .active-conditions{gap:2px}
+}

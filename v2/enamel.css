@@ -1,0 +1,42 @@
+:root{
+ --enamel:linear-gradient(145deg,#1d2b43,#0c1220 52%,#101a2b);
+ --well:linear-gradient(#090f1b,#172238);
+ --rimline:#987b52;
+ --azure:radial-gradient(circle at 30% 25%,#fff,#68ddff 20%,#175dd4 45%,#10154d 75%);
+ --lit:linear-gradient(#fff1ac,#efb54e 50%,#b86c20);
+ --raised:inset 0 1px #fff6cf38,inset 0 -2px #030711,0 1px 2px #0007;
+}
+#hud{--leather:var(--enamel);--inset:inset 0 0 0 2px #080e1c,inset 0 0 0 3px #957144;--stud:var(--azure)}
+body :is(#field-panels,#field-dock){--fp-gold:#ffe09d;--fp-line:#877250;--fp-dim:#c3cede;--stud:var(--azure);color:#fff3dc}
+body #field-panels.fp-modal{background:#050b184a}
+body #field-panels section,#hud #graphics-panel,body #face-editor,body .social .playerMenu,body .social .invite{
+ border:2px solid transparent;border-radius:10px;
+ background:var(--enamel) padding-box,var(--brass) border-box;
+ box-shadow:0 0 0 2px #0a0a12,inset 0 0 0 2px #050913,inset 0 0 0 3px #866337,0 10px 24px #0008;
+ color:#fff2d6;scrollbar-color:#a88750 #0a101c; color-scheme:dark
+}
+body #field-panels header,#hud #graphics-panel header,body #face-editor header{
+ background:linear-gradient(90deg,#192945,#0e1627);border-bottom:1px solid #a78651;color:#ffe3a4
+}
+body #field-panels :is(.fp-body,.fp-shop-top,.fp-shop-nav,.fp-quantity,.fp-receipt,.fp-strip,.fp-tabs,.fp-transfer,.fp-inspect){background:#101928;scrollbar-color:#af8c54 #09111f}
+body #field-panels :is(.fp-row,.fp-cell,.fp-vacant,.fp-stock,.fp-stats,.fp-note,.fp-kit,.fp-coin,.fp-backups){background:var(--well);border-color:#655944;color:#f2dfbd;border-radius:5px}
+body #field-panels .fp-row{margin-block:4px;padding:7px;border-left:2px solid #b99155}
+body #field-panels button,#hud #graphics-panel button,#hud #graphics-panel span,body #face-editor button,body .social .playerMenu button,#hud #starter{
+ background:linear-gradient(#23314a,#101726);border:1px solid var(--rimline);border-radius:5px;color:#fff0cc;box-shadow:var(--raised)
+}
+#hud #graphics-panel button{min-height:34px;padding:4px 9px;font-size:16px;margin-block:3px;cursor:pointer}
+#hud #graphics-panel{width:min(332px,calc(100vw - 2 * var(--map-right)))}
+#hud #graphics-panel fieldset{margin-top:10px}
+#hud #graphics-panel legend{color:#ffe0a3}
+#hud #graphics-panel :is(p,footer){color:#c6d4e8}
+#hud #graphics-panel input:checked+span,body #face-editor button[aria-pressed=true],body #field-panels button:is([aria-pressed=true],.fp-act,.fp-active){
+ background:var(--lit);border-color:#ffe296;color:#211509;text-shadow:0 1px #ffedb0;box-shadow:inset 0 0 0 1px #754209,0 0 7px #f4b43c54
+}
+body #field-panels button.fp-danger{background:#572431;color:#ffd8ca}
+body :is(#graphics-panel,#face-editor,#field-panels) input{accent-color:#f1b44d}
+body :is(#graphics-panel,#face-editor,#field-panels) button:focus-visible{outline:2px solid #72cdff;outline-offset:1px}
+
+#hud #graphics-panel #view-outfit,#hud #utilities.rim,#hud #utilities button.rim,#hud #visitBank.rim,#hud #actions #starter.rim{background:var(--enamel) padding-box,var(--brass) border-box}
+@media(min-width:1050px) and (max-width:1450px){
+ body:has(#test-shop[open]) #hud #actions,body:has(#test-shop:not([hidden]):not(dialog)) #hud #actions{left:56%}
+}

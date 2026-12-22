@@ -1,0 +1,252 @@
+/* Tournament hall. The ring and its standings share the same carved frame.
+   Scope the finishes to the two views, including the Renown sub-tab only. */
+body #journal[open]:is([data-page=arena],:has(.arena-ranks)){
+ --brass-edge:#b68d51;--edge-light:#ffd883;--edge-dark:#362413;
+ --gilt:linear-gradient(#694226,#b48a46 23%,#ffe3a3 44%,#94602b 61%,#452610);
+ --leather:linear-gradient(#1a100987,#1b100ab8),var(--hide-art) center / cover;
+ --carving:linear-gradient(#1c110b33,#140b0770),var(--key-art) center / 100% 100%;
+ border:12px solid #795239;border-image:var(--rim-art) 32 / 12px stretch;
+ border-radius:3px;padding:5px 9px 8px;gap:5px;outline:1px solid #180e08;
+ background:linear-gradient(#1d100a54,#1a0c0677),var(--hide-art) center / cover;
+ box-shadow:inset 0 0 17px #100703,0 14px 42px #080402c9;
+ color:#fff0cd;text-shadow:0 1px 2px #130803;font:600 18px/1.2 'Barlow Condensed',sans-serif
+}
+body #journal[open]:is([data-page=arena],:has(.arena-ranks))>header{
+ min-height:38px;background:none;border-bottom:1px solid #c9954b8c;box-shadow:0 1px #1b0f09;
+ padding:0 0 5px;color:#ffdb93
+}
+body #journal[open]:is([data-page=arena],:has(.arena-ranks))>header span{font:700 19px/1.13 Georgia,serif;letter-spacing:.4px}
+body #journal[open]:is([data-page=arena],:has(.arena-ranks))>small{inset:17px 72px auto 200px;text-align:right;color:#ecd4b0;font-size:15px}
+body #journal[open]:is([data-page=arena],:has(.arena-ranks))>header button:not(.arena-danger),
+body #journal[open][data-page=arena] .arena button,
+body #journal[open] .arena-ranks .rn-tabs button{
+ background:var(--carving);border:1px solid #957245;border-radius:3px;color:#fff1d0;
+ box-shadow:inset 0 1px #ffe3a650,0 2px 2px #100803a8;text-shadow:0 1px 2px #100500,0 1px 4px #120802
+}
+body #journal[open]:is([data-page=arena],:has(.arena-ranks))>.journal-body{
+ padding:3px 4px 0;background:none;box-shadow:none;border:0;border-radius:0;
+ scrollbar-color:#b57e45 #271409;scrollbar-width:thin
+}
+body #journal[open][data-page=arena] .arena-header{
+ padding:0 3px 4px;background:none;border-bottom:0;color:#ffe8c1
+}
+#journal[open][data-page=arena] .arena-title{color:#ffe2aa;text-shadow:0 2px #160903}
+#journal[open][data-page=arena] .arena-crest{color:#ffda83;filter:drop-shadow(0 2px 1px #130906)}
+#journal[open][data-page=arena] .arena-rating{color:#ffdf96}
+#journal[open][data-page=arena] .arena :is(select,input){
+ border:1px solid #c29657;color:#ffebbf;background:linear-gradient(#180e0999,#231409e0),var(--hide-art) center / cover;
+ box-shadow:inset 0 2px 5px #100702b0,0 1px #ffcf8645
+}
+#journal[open][data-page=arena] .arena option{background:#2e1b11;color:#fff3d6}
+#journal[open][data-page=arena] .arena input:invalid{border-color:#ff9677;color:#ffab97}
+#journal[open][data-page=arena] .arena-grid button b{background:#1a0e06dc;color:#ffd481;border-radius:2px}
+#journal[open][data-page=arena] :is(.arena-pack,.arena-equipment){
+ background:var(--leather);border:1px solid #966438;border-radius:3px;
+ box-shadow:inset 0 0 0 2px #180f09,0 1px 1px #160e07
+}
+#journal[open][data-page=arena] .arena-board .arena-stakes{
+ --drape:#224973;--shadow:#13263e;--bright:#c4e2ff;
+ background:linear-gradient(90deg,#0003,transparent 13%,#0001 33%,#ffffff06 70%,transparent 86%,#0004),
+   linear-gradient(var(--drape),var(--shadow)),var(--hide-art) center / cover;
+ background-blend-mode:normal,color,normal;
+ border:1px solid var(--brass-edge);border-width:4px 1px 1px;border-radius:2px;
+ box-shadow:inset 0 0 0 2px var(--shadow),inset 0 0 0 3px #cca3626e,inset 0 0 17px #0009,0 4px 5px #1009048a
+}
+#journal[open][data-page=arena] .arena-board .arena-stakes:last-child{--drape:#a02e29;--shadow:#521810;--bright:#ffccab}
+#journal[open][data-page=arena] .arena-stakes:before{
+ content:'';position:absolute;inset:-5px -3px auto;height:7px;border:1px solid #422410;
+ border-radius:5px;box-shadow:0 2px 3px #12060496;
+ background:radial-gradient(circle at 4px 3px,#fff3b9 1px,#96512a 3px,transparent 4px),
+  radial-gradient(circle at calc(100% - 4px) 3px,#fff3b9 1px,#96512a 3px,transparent 4px),var(--gilt)
+}
+#journal[open][data-page=arena] .arena-board b{color:#ffdfa4}
+#journal[open][data-page=arena] .arena-stakes b{
+ padding:2px 0 6px;color:#fff5dc;border-bottom:1px solid #f2ce8b68;
+ text-shadow:0 2px #140b09
+}
+#journal[open][data-page=arena] .arena-empty{color:var(--bright)}
+#journal[open][data-page=arena] .arena-empty svg{filter:sepia(.3) drop-shadow(0 2px 2px #120905);opacity:.86}
+#journal[open][data-page=arena] .arena-coins{border-top:1px solid #e3be7677;color:#ffde87;text-shadow:0 1px #180a03,0 0 4px #160904}
+#journal[open][data-page=arena] .arena :is(.arena-grid button,.arena-gear span,.arena-item){
+ background:linear-gradient(#160e0ca6,#2614095c),var(--hide-art) center / cover;color:#ffefcb;
+ border:1px solid #8f663e;box-shadow:inset 0 1px 6px #140903,0 1px #fddca525
+}
+#journal[open][data-page=arena] .arena .arena-item{background:#12090466;border-color:#edc07360}
+#journal[open][data-page=arena] .arena-item i{color:#ffdda0}
+#journal[open][data-page=arena] .arena-gear .empty svg{opacity:.43;filter:sepia(.74)}
+#journal[open][data-page=arena] .arena-quantity b{color:#ffdf9a}
+#journal[open][data-page=arena] .arena-quantity small{color:#ead7b9}
+#journal[open][data-page=arena] .arena-quantity button[aria-pressed=true],
+#journal[open] .arena-ranks .rn-tabs button[aria-pressed=true]{
+ color:#fff2be;border-color:#ffcd66;background:linear-gradient(#68351365,#4b230aa8),var(--key-art) center / 100% 100%;
+ box-shadow:inset 0 0 0 2px #552a0a,inset 0 0 0 3px #ffd87e,0 0 6px #f29b3b33
+}
+#journal[open][data-page=arena] .arena-risk{color:#ffda94}
+#journal[open][data-page=arena] .arena-notes{color:#f1ddc0;line-height:1.2;padding:6px}
+#journal[open][data-page=arena] .arena .arena-error:not(:empty){
+ text-align:center;padding:7px;color:#ffe1c1;background:#5d1811;border:1px solid #d37853
+}
+#journal[open][data-page=arena] .arena-rules{
+ color:#3c2012;text-shadow:0 1px #ffefd17a;
+ border:2px ridge #b57c41;border-radius:2px;background:var(--vellum);
+ box-shadow:inset 0 0 0 3px #f4d59570,inset 0 0 0 4px #72451d75,inset 0 1px 12px #492006a3,0 4px 7px #10090588
+}
+#journal[open][data-page=arena] .arena-caption:before,
+#journal[open][data-page=arena] .arena-caption:after{
+ content:'';flex:1;height:5px;background:linear-gradient(#8e5b26,#8e5b26) center / 100% 1px no-repeat,
+  linear-gradient(45deg,transparent 25%,#764416 26% 74%,transparent 75%) right / 5px 5px no-repeat
+}
+#journal[open][data-page=arena] .arena-caption:after{transform:rotate(180deg)}
+#journal[open][data-page=arena] .arena-rules small{color:#512914;font-size:15px}
+#journal[open][data-page=arena] .arena-rules .arena-flags button,
+#journal[open][data-page=arena] .arena-rules .arena-styles button{
+ color:#432517;border:1px solid #7f4e2daf;text-shadow:0 1px #ffe7b17f;
+ background:linear-gradient(#f9e0a590,#d6a46466);box-shadow:inset 0 1px #fff2c698,0 1px #ffebb179
+}
+#journal[open][data-page=arena] .arena-rules .arena-flags button:before{
+ background:#341c0d32;border:1px solid #7a4d28;box-shadow:inset 0 1px 2px #37160460
+}
+#journal[open][data-page=arena] .arena-rules button[aria-pressed=true]{
+ color:#fff4d6;border-color:#452917;text-shadow:0 1px #150a05;
+ background:linear-gradient(#214442e6,#113032e6),var(--key-art) center / 100% 100%;
+ box-shadow:inset 0 0 0 1px #dfb76e70,0 1px 1px #47200d60
+}
+#journal[open][data-page=arena] .arena-rules button[aria-pressed=true]:before{
+ color:#36200b;background:#f8d88b;border-color:#e3b565;text-shadow:none
+}
+#journal[open][data-page=arena] .arena-rules button:disabled{opacity:.79}
+#journal[open][data-page=arena] .arena .arena-rules select{
+ color:#3d200b;background:#ffebbf85;border-color:#845628;box-shadow:inset 0 1px 4px #68340744
+}
+#journal[open][data-page=arena] .arena-options{padding-block:7px;border-block:1px solid #59300a80}
+#journal[open][data-page=arena] .arena-read :is(.arena-flags,.arena-styles) span{background:#fff2ca42;border-bottom:1px solid #86512775}
+#journal[open][data-page=arena] .arena-read .arena-series span{background:#5c240fe0;color:#ffe0aa;text-shadow:0 1px #130603}
+#journal[open][data-page=arena] .arena-actions{
+ background:linear-gradient(#251307df,#160b05ed),var(--hide-art) center / cover;border-top:1px solid #cca356;
+ box-shadow:0 -4px 8px #170b0575
+}
+#journal[open][data-page=arena] .arena .arena-danger{
+ color:#ffe6ce;background:linear-gradient(#842b1e9e,#460f0fd1),var(--key-art) center / 100% 100%;border-color:#df9468
+}
+#journal[open][data-page=arena] .arena button.arena-primary:enabled{
+ background:linear-gradient(#ffe09b50,#ad580d61),var(--key-art) center / 100% 100%;
+ color:#fff6d1;border:1px solid #ffd886;box-shadow:inset 0 0 0 2px #4d2312,inset 0 0 0 3px #f6ce83ae,0 2px 3px #140904;
+ text-shadow:0 1px 3px #211000,0 1px 2px #211000
+}
+#journal[open][data-page=arena] .arena :is(button,input,select):enabled:hover{border-color:#ffcd73}
+#journal[open][data-page=arena] .arena-rules :is(button,select):enabled:hover{filter:brightness(1.08);border-color:#351800;outline:1px solid #663400}
+#journal[open][data-page=arena] .arena-rules :is(button,select):focus-visible{outline:3px solid #2d1607;outline-offset:1px}
+#journal[open][data-page=arena] .arena-guide .arena-title{flex-direction:column;font-size:25px}
+#journal[open][data-page=arena] .arena-guide .arena-title svg{width:112px;height:112px}
+#journal[open][data-page=arena] .arena-guide p{max-width:40ch;font-size:20px}
+#journal[open][data-page=arena] .arena-clock{color:#ffe3a3}
+#journal[open][data-page=arena] .arena-return{
+ padding:13px 18px;display:grid;gap:9px;text-align:center;
+ background:linear-gradient(90deg,#1e100a99,#4b26148a,#1e100a99),var(--hide-art) center / cover;
+ border:1px solid #91603b;box-shadow:inset 0 0 0 3px #211107,inset 0 0 0 4px #805635;color:#ffe2a9
+}
+#journal[open][data-page=arena] .arena-return .arena-caption{color:#ffdc8a}
+#journal[open][data-page=arena] .arena-return .arena-caption:before,
+#journal[open][data-page=arena] .arena-return .arena-caption:after{
+ background:linear-gradient(90deg,transparent,#dcaa55) center / 100% 1px no-repeat;
+}
+#journal[open][data-page=arena] .arena-return>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#journal[open][data-page=arena] .arena-return>div span{flex:none}
+#journal[open][data-page=arena] .arena-return>div strong{font-size:19px;color:#ffe196;text-align:right}
+#journal[open][data-page=arena] .arena-return>div:last-child strong{color:#ffb493}
+#journal[open][data-page=arena] .arena-options span[data-on=true]:before{
+ content:'✓';color:#19503a;font:700 14px Arial,sans-serif
+}
+#journal[open][data-page=arena] .arena-options span[data-on=false]:before{
+ content:'×';color:#702916;font:700 16px Arial,sans-serif
+}
+#journal[open][data-page=arena] .arena-header .arena-title+label{min-width:0}
+#realm-notice[data-duel]{
+ background:linear-gradient(#190b06c9,#190b06df),var(--hide-art) center / cover;
+ border:1px solid #d2a35b;color:#ffdf9b;box-shadow:0 3px 9px #140903a8
+}
+#realm-notice[data-duel]>button{
+ background:linear-gradient(#203b54c9,#122236da),var(--key-art) center / 100% 100%;
+ color:#ffebba;border:1px solid #eac06a;min-height:36px;text-shadow:0 1px 2px #000;
+ font:700 17px/1.1 'Barlow Condensed',sans-serif
+}
+#journal[open] .arena-ranks{color:#fff3d5;padding:2px 2px 15px}
+#journal[open] .arena-ranks h3{font:700 22px/1.2 Georgia,serif;text-align:center;color:#ffe1a4}
+#journal[open] .arena-ranks p{color:#f3dfbd}
+#journal[open] .arena-ranks .rn-self{background:#101e2e60}
+#journal[open] .arena-ladder{display:grid;grid-template-columns:repeat(4,1fr);padding:0;gap:7px;list-style:none;margin:12px 0}
+#journal[open] .arena-ladder li{
+ text-align:center;padding:9px 2px 20px;border-top:4px ridge #d3a563;
+ background:linear-gradient(#45301ad9,#2d190cdd),var(--hide-art) center / cover;
+ clip-path:polygon(0 0,100% 0,100% 85%,50% 100%,0 85%);color:#ecdbbb
+}
+#journal[open] .arena-ladder .earned{background:linear-gradient(#274b6aca,#15263bdf),var(--hide-art) center / cover}
+#journal[open] .arena-ladder [aria-current]{background:linear-gradient(#ab3827be,#70180cea),var(--hide-art) center / cover;color:#ffdf8e}
+#journal[open] .arena-ladder span{display:block;font-size:15px}
+#journal[open] .arena-ranks .rn-scores{background:var(--leather)}
+#journal[open] .arena-ranks .rn-scores thead th{background:var(--carving)}
+#journal[open] .arena-ranks .rn-scores :is(td,th){border-bottom-color:#efc58642}
+@media(max-width:650px),(max-height:500px){
+ body #journal[open]:is([data-page=arena],:has(.arena-ranks)){
+  padding:3px 4px 4px;border-width:8px;border-image-width:8px;gap:3px
+ }
+ body #journal[open]:is([data-page=arena],:has(.arena-ranks))>small{display:none}
+ body #journal[open]:is([data-page=arena],:has(.arena-ranks))>.journal-body{padding:2px}
+}
+@media(max-width:390px){
+ #journal[open] .arena-ladder{gap:4px;font-size:14px}
+ #journal[open] .arena-ladder span{font-size:13px}
+}
+#journal[open][data-page=arena] .arena-loan{
+ display:grid;gap:10px;padding:11px;border:1px solid #be9057;border-radius:2px;background:var(--leather)
+}
+#journal[open][data-page=arena] .arena-loan .arena-caption{color:#ffdc8a}
+#journal[open][data-page=arena] .arena-loan>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#journal[open][data-page=arena] .arena-loan span{
+ display:flex;align-items:center;flex-direction:column;gap:5px;font-size:14px;text-align:center;color:#ffebbf
+}
+#journal[open][data-page=arena] .arena-loan svg{width:40px;height:40px;max-width:100%}
+@media(max-width:520px){
+ #journal[open][data-page=arena] .arena-loan>div{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* Arena roof counters are independent of the pack and of the journal. */
+#arena-counter{
+ position:fixed;z-index:24;left:50%;transform:translateX(-50%);bottom:19%;
+ width:min(415px,88vw);max-height:64dvh;overflow-y:auto;overscroll-behavior:contain;
+ color:#fff1d6;font:600 17px/1.18 'Barlow Condensed',sans-serif;text-align:center;
+ text-shadow:0 1px 2px #170a03;scrollbar-width:thin;scrollbar-color:#c59755 #31190c;
+ padding:0;box-shadow:0 4px 16px #140804ad
+}
+#arena-counter.open{
+ padding:7px;background:linear-gradient(#1a0a055e,#1a0a0590),var(--hide-art) center / cover;
+ border:10px solid #926036;border-image:var(--rim-art) 32 / 10px stretch
+}
+#arena-counter :is(strong,button:only-child,.royal-gear b){
+ display:flex;align-items:center;justify-content:center;gap:7px
+}
+#arena-counter svg{width:26px;height:26px;flex:none;filter:drop-shadow(0 1px 1px #1e0d07)}
+#arena-counter strong{font:700 19px/1.2 Georgia,serif;color:#ffda8b}
+#arena-counter p{margin:5px 0 9px}
+#arena-counter blockquote{
+ margin:9px 0;padding:14px 15px;font:italic 16px/1.4 Georgia,serif;
+ color:#40220e;background:var(--vellum);box-shadow:inset 0 0 9px #67391294;text-shadow:none
+}
+#arena-counter button{
+ display:block;cursor:pointer;width:100%;min-height:42px;padding:8px;margin:5px 0 0;
+ font:inherit;text-transform:none;color:#ffeac1;text-shadow:0 1px 2px #160c08;
+ background:var(--carved-plate);border:1px solid #bb8a56;border-radius:3px;
+ box-shadow:inset 0 0 0 1px #290e0840,0 1px 2px #190a05ae
+}
+#arena-counter button:only-child{margin:0;font:700 17px/1.25 Georgia,serif;color:#ffdd93}
+#arena-counter button:disabled{cursor:not-allowed;opacity:1;color:#e6cbaa}
+#arena-counter button.regalia:disabled{background:linear-gradient(#1a0c0bc9,#221304e3),var(--hide-art) center / cover}
+#arena-counter button:enabled:hover{border-color:#ffdc8a;filter:brightness(1.23)}
+#arena-counter button:focus-visible{outline:2px solid #ffe397;outline-offset:-3px}
+#arena-counter button.royal-gear{background:linear-gradient(#130905af,#140b08c9),var(--hide-art) center / cover;text-align:left}
+#arena-counter .royal-gear b{justify-content:flex-start;font-size:18px;color:#ffdb99;margin-bottom:3px}
+#arena-counter .royal-gear b span{white-space:nowrap;margin-left:auto;font-size:16px}
+#arena-counter .royal-gear :is(small,em){display:block;margin-top:3px;font-size:15px;color:#f9e7c4}
+#arena-counter .royal-gear em{color:#ffad88;font-style:normal}
+#arena-counter button.counter-close{position:sticky;bottom:-7px;box-shadow:0 -5px 9px #190905ad}
+@media(max-height:480px){#arena-counter{max-height:71dvh;bottom:14%}}

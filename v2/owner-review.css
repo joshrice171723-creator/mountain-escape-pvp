@@ -1,0 +1,46 @@
+#owner-review{position:fixed;z-index:24;left:max(12px,env(safe-area-inset-left));top:clamp(90px,23vh,174px);max-width:calc(100vw - 24px);color:#fff1cf;font:600 17px/1.2 "Barlow Condensed",sans-serif}
+#owner-review [hidden]{display:none!important}
+#owner-review :is(button,select,textarea){font:inherit;color:inherit;background:#1b2b41;border:1px solid #997645;border-radius:5px;min-height:34px;cursor:pointer;touch-action:manipulation}
+#owner-review button:hover:enabled,#owner-review :focus-visible{outline:2px solid #fbe1a4;outline-offset:1px}
+#owner-review button:disabled{opacity:.5;cursor:default}
+#owner-review>button{padding:5px 14px;background:var(--world-enamel);box-shadow:var(--world-edge);color:#ffda87}
+#owner-review section{box-sizing:border-box;width:min(354px,calc(100vw - 24px));max-height:calc(100dvh - 190px);overflow:auto;overscroll-behavior:contain;background:linear-gradient(145deg,#202e42fa,#0e1726fa);border:1px solid #cda36a;border-radius:9px;box-shadow:0 8px 24px #0008;padding:12px;overflow-wrap:anywhere}
+#owner-review header{display:flex;align-items:center;justify-content:space-between;color:#efc276;text-transform:uppercase;letter-spacing:2px;margin-bottom:6px}
+#owner-review header button{width:36px;font-size:22px}
+#owner-review :is(select,textarea){display:block;width:100%;margin:8px 0;padding:5px 7px;background:#101927}
+#owner-review .filters{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+#owner-review .filters label{order:-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:9px;color:#efd197}
+#owner-review .filters select{min-width:0;margin:0;text-overflow:ellipsis}
+#owner-review .progress{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:15px;color:#ffda87}
+#owner-review .progress small{white-space:nowrap}
+#owner-review progress{display:block;width:100%;height:5px;accent-color:#efc276;margin:4px 0 6px;border:0;border-radius:4px;background:#091423;overflow:hidden}
+#owner-review progress::-webkit-progress-bar{background:#091423}
+#owner-review progress::-webkit-progress-value{background:#efc276}
+#owner-review .history{white-space:pre-line;font-size:15px}
+#owner-review .history:empty{display:none}
+#owner-review .revision{display:block;margin-top:5px}
+#owner-review textarea{resize:vertical;cursor:text;user-select:text}
+#owner-review small,#owner-review .angle{color:#b9cee2;font-size:15px}
+#owner-review h2{font:700 18px/1.2 Cinzel,serif;margin:5px 0}
+#owner-review p,#owner-review ol{margin:6px 0}
+#owner-review ol{padding-left:22px;color:#eef4ff}
+#owner-review li::marker,#owner-review .history,#owner-review output{color:#ffda87}
+#owner-review .scores,#owner-review footer{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:8px 0 4px}
+#owner-review footer{grid-template-columns:repeat(4,1fr)}
+#owner-review .scores button{padding:0}
+#owner-review button:is(.primary,[aria-pressed=true]){background:linear-gradient(#ffdf99,#d7a355);color:#131f30;border-color:#ffdc98}
+#owner-review .departure{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#owner-review .departure small{grid-column:1/-1}
+#owner-review .departure [data-action=tour][hidden]+button{grid-column:1/-1}
+#owner-review footer:has([data-action=next][hidden]){grid-template-columns:1.4fr 1fr 1fr}
+#owner-review output:not(:empty){display:block;margin-top:6px}
+@media(max-height:720px),(max-width:640px){
+  #owner-review{top:48%;transform:translateY(-50%)}
+  #owner-review section{max-height:85dvh}
+  #owner-review .scores{grid-template-columns:repeat(5,1fr)}
+}
+#owner-review .walkthrough{padding:8px;border:1px solid #776345;border-radius:6px;background:#101927f5;color:#edd7a9}
+#owner-review>.walkthrough{width:min(282px,calc(100vw - 24px));margin-top:4px;box-shadow:var(--world-edge)}
+#owner-review .caption{font-size:16px;overflow-wrap:anywhere}
+#owner-review .playback{display:flex;gap:5px;margin-top:6px}
+#owner-review .playback button{flex:1}

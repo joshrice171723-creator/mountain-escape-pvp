@@ -1,0 +1,49 @@
+/* Keep the existing dock, map, target and belt unobstructed. */
+#expedition-loot{
+ position:fixed;z-index:26;top:134px;left:20px;
+ width:max-content;max-width:min(228px,34vw);max-height:min(43dvh,calc(100dvh - 230px));
+ box-sizing:border-box;overflow:auto;padding:3px 4px;
+ border:1px solid #a7793f;border-radius:6px;color:#f3e0bc;
+ background:linear-gradient(120deg,#372b1fec,#171616fa 72%);box-shadow:inset 0 0 0 2px #1e130e,0 3px 7px #0006;
+ font:600 16px/1.22 'Barlow Condensed',sans-serif;text-shadow:1px 1px 1px #090705;
+ scrollbar-width:thin;scrollbar-color:#957043 #241b19
+}
+#expedition-loot.read-only{pointer-events:none}
+#expedition-loot.expanded{width:245px;max-width:min(310px,37vw);padding:5px 8px 9px}
+#expedition-loot.urgent{border-color:#ffbf57}
+#expedition-loot button{
+ font:inherit;color:#ffe2a6;text-shadow:inherit;cursor:pointer;
+ background:linear-gradient(#5a4327,#32241b);border:1px solid #a37a45;box-shadow:inset 0 0 0 1px #21150a;
+ border-radius:4px;margin:4px 4px 0 0;min-height:32px;padding:4px 9px
+}
+#expedition-loot button:is(:hover,:focus-visible):enabled{border-color:#ffda8e;color:#fff5ce;background:#644626}
+#expedition-loot .expedition-title{
+ display:flex;gap:7px;align-items:center;font-weight:700;background:none;
+ border:0;box-shadow:none;width:100%;padding:1px 5px 1px 2px;
+ cursor:default;color:#ffdf99;min-height:28px;margin:0;text-align:left
+}
+#expedition-loot button.expedition-title:enabled{cursor:pointer}
+#expedition-loot .expedition-title strong{background:#8d3925;border-radius:4px;padding:1px 6px;color:#fff1bf}
+#expedition-loot .expedition-title small{margin-left:auto;font-size:10px}
+#expedition-loot .reward-art{flex-shrink:0;display:grid;place-items:center;width:24px;height:24px;filter:drop-shadow(1px 2px 1px #060303)}
+#expedition-loot .reward-art svg{display:block;width:100%;height:100%}
+#expedition-loot .claim-kind,#expedition-loot .claim-item{border-top:1px solid #86673885;padding-top:6px;margin:6px 0 3px}
+#expedition-loot .claim-item{display:flex;align-items:center;gap:7px;color:#fff2cd}
+#expedition-loot .claim-item .reward-art{width:33px;height:33px}
+#expedition-loot time{margin-left:auto;color:#ffc369;font-variant-numeric:tabular-nums}
+body:has(#expedition-loot) #hud #training-gain{top:180px}
+body:has(#expedition-loot.expanded) #hud #training-gain{visibility:hidden}
+html.touch-play #expedition-loot{
+ left:var(--tl-content-left);top:var(--tl-content-top);font-size:14px;max-width:min(240px,var(--tl-content-w));
+ max-height:calc(100dvh - var(--tl-content-top) - var(--tl-foot) - var(--tl-quick-h) - 8px);overflow-wrap:anywhere
+}
+html.touch-play #expedition-loot.expanded{max-width:min(268px,var(--tl-content-w))}
+.touch-play #expedition-loot button{min-height:42px}
+html.touch-play body:has(#expedition-loot) #hud #training-gain{top:calc(var(--tl-content-top) + 58px)}
+@media (orientation:portrait){
+ html.touch-play:not(.dock-folded) #expedition-loot{visibility:hidden}
+}
+@media (max-height:510px){
+ html:not(.touch-play) #expedition-loot{top:107px}
+ .touch-play #expedition-loot{font-size:13px}
+}

@@ -1,0 +1,248 @@
+/* Compact field HUD. All positions share the usable viewport and dock edges. */
+#touch-layout{display:none}
+html.touch-play{
+ --tl-top:max(9px,env(safe-area-inset-top));--tl-foot:max(9px,env(safe-area-inset-bottom));
+ --tl-left:max(10px,env(safe-area-inset-left));--tl-pad:max(10px,env(safe-area-inset-right));
+ --tl-h:calc(100dvh - var(--tl-top) - var(--tl-foot));--tl-gap:clamp(4px,.8dvh,8px);
+ --tl-size:clamp(32px,calc((var(--tl-h) - 6 * var(--tl-gap)) / 7),56px);
+ --tl-rail:calc(var(--tl-size) + 10px);--tl-map:clamp(64px,20dvh,146px);
+ --tl-cell:clamp(28px,calc((var(--tl-h) - 60px) / 7),58px);
+ --tl-w:min(36vw,calc(5 * var(--tl-cell) + 22px));--tl-tray:min(42vw,360px);
+ --tl-open:calc(var(--tl-tray) + 10px);--tl-content-left:calc(var(--tl-left) + var(--tl-rail));
+ --tl-end:calc(var(--tl-pad) + var(--tl-rail) + var(--tl-open));
+ --tl-content-w:calc(100vw - var(--tl-content-left) - var(--tl-end));
+ --tl-mid:calc(var(--tl-content-left) + var(--tl-content-w) / 2);
+ --tl-meter:clamp(38px,9dvh,48px);--tl-head:calc(var(--tl-left) + var(--tl-map) + 10px);
+ --tl-head-w:calc(100vw - var(--tl-head) - var(--tl-end));
+ --tl-zone-y:calc(var(--tl-top) + var(--tl-meter) + 6px);
+ --tl-banner-h:46px;--tl-head-mid:calc(var(--tl-head) + var(--tl-head-w) / 2);
+ --tl-content-top:max(calc(var(--tl-top) + var(--tl-map) + 12px),calc(var(--tl-zone-y) + var(--tl-banner-h) + 8px));
+ --tl-quick-h:min(var(--tl-size),calc((var(--tl-content-w) - 4 * var(--tl-gap)) / 5));
+ --tl-grain:repeating-linear-gradient(117deg,#fff2cd08 0 1px,#130a0509 1px 3px);
+ --tl-hide:var(--tl-grain),radial-gradient(ellipse at 40% 0,#77523b,#472d22 45%,#241714 95%);
+ --tl-gold:linear-gradient(130deg,#ffe1a1,#b77e42 24%,#f3c67b 51%,#774824 75%,#d7a661);
+ --tl-shadow:inset 0 0 0 1px #170e0b,inset 0 2px 1px #ffdf996b,inset 0 -3px 4px #120907ab,0 0 0 1px #110c0a,0 3px 5px #08050673;
+}
+html.touch-play:has(#field-dock[data-panel=inventory]){--tl-tray:var(--tl-w)}
+html.touch-play.dock-folded{--tl-open:0px}
+html.touch-play body #world{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important}
+html.touch-play #touch-layout{display:block;position:fixed;inset:0;z-index:8;pointer-events:none;font:700 15px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#touch-layout nav{position:absolute;display:flex;gap:var(--tl-gap)}
+#touch-layout [hidden]{display:none!important}
+#touch-layout button{
+ position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;
+ width:var(--tl-size);height:var(--tl-size);padding:3px;border-radius:9px;border:2px solid transparent;
+ background:var(--tl-grain) padding-box,radial-gradient(ellipse at 40% 0,#78563c,#432d22 48%,#241714 95%) padding-box,var(--tl-gold) border-box;
+ box-shadow:var(--tl-shadow);color:#ffdf9e;text-shadow:0 1px 2px #130a06;cursor:pointer;
+ pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;font:inherit
+}
+#touch-layout button:focus-visible{outline:2px solid #abeaff;outline-offset:2px}
+#touch-layout button:is([aria-pressed=true],[aria-expanded=true],:active){
+ background:var(--tl-grain) padding-box,radial-gradient(ellipse at top,#d4943c,#744011 66%,#4a260d) padding-box,linear-gradient(#fff4bd,#ffcc55) border-box;
+ box-shadow:var(--tl-shadow),inset 0 0 7px #ffc95d,0 0 7px #ffad405c;color:#fff7db
+}
+#touch-layout :is(.tl-left,.tl-right) button:is([aria-pressed=true],[aria-expanded=true])::after{
+ content:'';position:absolute;width:7px;height:7px;transform:rotate(45deg);background:#fff8c3;
+ border:1px solid #8f5521;box-shadow:0 0 5px #ffb331;left:-5px
+}
+#touch-layout .tl-left button[aria-pressed=true]::after{left:auto;right:-5px}
+#touch-layout button:disabled{filter:saturate(.25) brightness(.8);cursor:default}
+#touch-layout svg{display:block;width:91%;height:91%;filter:drop-shadow(0 2px 1px #0009);pointer-events:none}
+#touch-layout .tl-left,#touch-layout .tl-right{flex-direction:column;justify-content:center;bottom:var(--tl-foot)}
+#touch-layout .tl-left{left:var(--tl-left);top:calc(var(--tl-top) + var(--tl-map) + 12px)}
+#touch-layout .tl-right{right:var(--tl-pad);top:var(--tl-top)}
+#touch-layout .tl-quick{left:var(--tl-mid);transform:translateX(-50%);bottom:var(--tl-foot)}
+#touch-layout .tl-quick button{width:var(--tl-quick-h);height:var(--tl-quick-h)}
+#touch-layout .tl-quick span:not(:empty){
+ position:absolute;bottom:0;right:0;min-width:13px;padding:1px 3px;text-align:center;
+ background:#1c120eef;color:#ffebbb;border:1px solid #ab804f;border-radius:5px;font:700 12px/1.08 Arial,sans-serif
+}
+#touch-layout .tl-vitals{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(276px,var(--tl-head-w));
+ top:var(--tl-top);left:var(--tl-head)
+}
+#touch-layout .tl-vitals button{
+ --ink:#ef6b57;width:100%;height:min(42px,var(--tl-meter));border-radius:24px;gap:4px;padding:1px 2px 5px;
+ color:#fff1cf;font-size:clamp(15px,2dvh,20px);font-variant-numeric:tabular-nums
+}
+#touch-layout .tl-vitals button:nth-child(2){--ink:#6fcfff}
+#touch-layout .tl-vitals button:nth-child(3){--ink:#ffdf77}
+#touch-layout .tl-vitals button:nth-child(4){--ink:#94df99}
+#touch-layout .tl-vitals button::after{
+ content:'';position:absolute;inset:auto 12px 3px;height:3px;border-radius:3px;box-shadow:0 0 0 1px #130c09;
+ background:linear-gradient(90deg,var(--ink) var(--fill),#1d110c var(--fill))
+}
+#touch-layout .tl-vitals svg{width:min(37%,28px);height:90%}
+#touch-layout .tl-more:not([hidden]){
+ z-index:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(80px,30%),1fr));gap:6px;
+ right:calc(var(--tl-pad) + var(--tl-rail));bottom:calc(var(--tl-foot) + var(--tl-quick-h) + 9px);width:min(365px,var(--tl-content-w));
+ max-height:calc(100dvh - var(--tl-content-top) - var(--tl-foot) - var(--tl-quick-h) - 15px);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding:9px;
+ border:2px solid #d9ac6a;background:var(--tl-hide);border-radius:12px;box-shadow:var(--tl-shadow)
+}
+#touch-layout .tl-more button{width:100%;min-height:44px;height:auto;font-size:16px}
+html.touch-play body #hud::before,html.touch-play body #hud :is(#vitals,#run,#prayer-orb,#utilities,#wild-badge,#test-shop-open,#fight-tools,.realmChat.collapsed),
+html.touch-play body #field-dock :is(#menus,.pack-nav,.pack-vitals){display:none!important}
+html.touch-play body #hud #utilities:has(#graphics){display:none!important}
+html.touch-play body #miniMap{
+ position:fixed!important;inset:var(--tl-top) auto auto var(--tl-left)!important;
+ width:var(--tl-map)!important;height:var(--tl-map)!important;transform:none!important
+}
+html.touch-play body #miniMap #frameRate{position:absolute;left:45%;top:auto;bottom:0;right:auto;transform:translateX(-50%);border-radius:4px;background:#180e0ad9;color:#ffe7aa;font:700 10px/14px Arial;pointer-events:none;white-space:nowrap}
+html.touch-play body #miniMap #risk{right:auto!important;left:0!important;top:0!important;transform:none!important;pointer-events:none}
+html.touch-play body #hud #zone{
+ position:fixed!important;inset:var(--tl-zone-y) auto auto var(--tl-head-mid)!important;transform:translateX(-50%)!important;
+ width:min(354px,var(--tl-head-w))!important;height:auto!important;margin:0!important;padding:0!important;pointer-events:none;box-sizing:border-box
+}
+html.touch-play body #hud #zone{display:block!important;clip-path:none!important;background:none!important;border:none!important;box-shadow:none!important}
+html.touch-play body #hud #zone>div{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:8px;row-gap:1px;clip-path:none!important;
+ padding:3px 7px!important;border:1px solid #d2a86c;border-radius:5px 5px 12px 12px;
+ background:linear-gradient(100deg,#312015f5,#181314f5 48%,#312015f5)!important;box-shadow:var(--tl-shadow)
+}
+html.touch-play body #hud #zone :where(small,#range,#combatArea){
+ min-width:0;max-width:100%;margin:0!important;padding:0!important;font:700 13px/17px "Barlow Condensed",sans-serif!important;letter-spacing:.3px!important
+}
+html.touch-play body #hud #zone h1{font:700 15px/19px Georgia,serif!important;margin:0!important;letter-spacing:.2px!important}
+html.touch-play body #hud #zone:has(#range:not(:empty))>div{display:grid;grid-template-columns:auto auto;justify-content:space-evenly;align-items:center}
+html.touch-play body #hud #zone #range{font-size:13px!important;letter-spacing:0!important}
+html.touch-play body #hud #zone small span:empty{display:none}
+html.touch-play body #hud #zone :is(#range,#combatArea):empty,
+html.touch-play body #hud #zone :is(h1,div)::before,html.touch-play body #hud #zone h1::after{display:none!important}
+html.touch-play body #hud #zone small span{width:14px;height:14px}
+html.touch-play body #hud .social .realmChat:not(.collapsed){
+ position:fixed!important;inset:auto auto calc(var(--tl-foot) + var(--tl-quick-h) + 9px) var(--tl-content-left)!important;
+ width:min(425px,var(--tl-content-w))!important;max-width:var(--tl-content-w)!important;min-width:0!important;min-height:0!important;
+ height:min(236px,calc(100dvh - var(--tl-content-top) - var(--tl-foot) - var(--tl-quick-h) - 12px))!important;box-sizing:border-box!important;transform:none!important;visibility:visible!important;z-index:10
+}
+/* Keep the original on-screen pack, shortcuts and targeting handlers. */
+html.touch-play body #field-dock{pointer-events:none!important;transform:none!important;zoom:1!important}
+html.touch-play.dock-folded body #field-dock[data-panel]>section{display:none!important}
+html.touch-play:not(.dock-folded) body #field-dock[data-panel]>section{
+ position:fixed!important;inset:auto calc(var(--tl-pad) + var(--tl-rail)) var(--tl-foot) auto!important;
+ display:flex!important;flex-direction:column!important;transform:none!important;box-sizing:border-box!important;pointer-events:auto;
+ width:var(--tl-tray)!important;min-width:0!important;max-width:var(--tl-tray)!important;height:min(var(--tl-h),580px)!important;max-height:var(--tl-h)!important;
+ min-height:0!important;margin:0!important;padding:6px!important;overflow:hidden!important;background:var(--tl-hide)!important;
+ border:2px solid #dcb16c!important;border-radius:11px!important;box-shadow:var(--tl-shadow)!important;outline:none!important
+}
+html.touch-play:not(.dock-folded) body #field-dock[data-panel=inventory]>section:has(.field-pack){height:calc(var(--tl-cell) * 7 + 62px)!important}
+html.touch-play body #field-dock[data-panel]>section::before,html.touch-play body #field-dock[data-panel]>section::after{content:none!important}
+html.touch-play body #field-dock[data-panel]>section header{
+ position:static!important;display:flex!important;align-items:center;justify-content:space-between;height:38px!important;flex:0 0 38px!important;min-height:0!important;
+ margin:0 0 3px!important;padding:0 2px!important;border:0!important;border-bottom:1px solid #c59356!important;background:none!important;gap:3px;color:#ffdb9f
+}
+html.touch-play body #field-dock[data-panel] header>svg{display:none}
+html.touch-play body #field-dock[data-panel] header h2{display:block!important;margin:0;font:700 clamp(14px,1.7vw,17px)/1 Georgia,serif;text-transform:none;letter-spacing:.2px;color:#ffdb9f}
+html.touch-play body #field-dock[data-panel] header .dock-count{display:block!important;font:bold 13px/1 "Barlow Condensed",sans-serif;color:#ffe4ad;white-space:nowrap}
+html.touch-play body #field-dock[data-panel] header button[data-action=fold]{display:grid!important;place-items:center;position:static!important;width:36px!important;height:36px!important;min-height:36px;margin:0;padding:0;font:700 24px/1 Arial}
+html.touch-play body #field-dock[data-panel] section #dock-content{
+ overflow:auto!important;min-height:0!important;max-height:none!important;flex:1 1 0!important;padding:0!important;margin:0!important;overscroll-behavior:contain
+}
+html.touch-play body #field-dock[data-panel=inventory] #dock-content .fp-grid.field-pack{
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:repeat(7,minmax(0,1fr))!important;
+ align-items:stretch!important;gap:2px!important;min-height:0!important;height:100%!important;flex:1 1 0!important;margin:0!important;padding:0!important;width:100%!important
+}
+html.touch-play body #field-dock[data-panel=inventory] #dock-content .field-pack :is(.fp-cell,.fp-slot,.fp-vacant,.fp-item){
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-height:100%!important;
+ margin:0!important;padding:0!important;box-sizing:border-box!important;aspect-ratio:auto!important
+}
+html.touch-play body #field-dock[data-panel=inventory] #dock-content .field-pack .fp-slot :is(svg,img){width:100%!important;height:100%!important;max-height:100%!important;max-width:100%!important;box-sizing:border-box;padding:3px}
+html.touch-play body #field-dock[data-panel=inventory] #dock-content .field-pack .fp-slot b{position:absolute!important;inset:auto 1px 0 auto!important;font:bold 12px/1 Arial!important;color:#ffefb6!important;text-shadow:0 1px 2px black}
+html.touch-play body #hud #actions{
+ visibility:visible!important;position:fixed!important;inset:auto auto var(--tl-foot) var(--tl-mid)!important;
+ transform:translateX(-50%)!important;max-width:var(--tl-content-w)!important;width:max-content!important;pointer-events:none
+}
+html.touch-play body #hud #actions #combatStrip,html.touch-play:not(.tl-full) body #hud #actions #belt>button{display:none!important}
+html.touch-play:not(.tl-full) body #hud #actions #belt{padding:0!important;border:none!important;background:none!important;box-shadow:none!important}
+html.touch-play body #hud #actions #belt .quick-picker:not([hidden]){
+ position:absolute!important;inset:auto auto calc(var(--tl-quick-h) + 10px) 50%!important;transform:translateX(-50%)!important;
+ width:min(335px,var(--tl-content-w))!important;max-height:60dvh!important;overflow:auto!important;pointer-events:auto
+}
+html.touch-play.tl-full #touch-layout .tl-quick{display:none}
+html.touch-play.tl-full body #hud #actions #belt{display:flex!important;max-width:var(--tl-content-w)!important;overflow:auto!important;pointer-events:auto}
+html.touch-play.tl-full body #hud #actions #belt button{flex-shrink:0}
+html.touch-play body #hud #walkStick{display:none!important}
+html.touch-play.tl-stick body #hud #walkStick{
+ display:grid!important;place-items:center;position:fixed;left:var(--tl-content-left);bottom:calc(var(--tl-foot) + var(--tl-quick-h) + 12px);
+ width:clamp(82px,21dvh,114px);aspect-ratio:1;border:2px solid #d1a25c;border-radius:50%;
+ background:radial-gradient(circle,#1d160e61 44%,#78503599 46%,#15110fc9 66%,#dba76f99 69%);pointer-events:auto;touch-action:none;user-select:none
+}
+html.touch-play.tl-stick #walkStick span{width:39%;aspect-ratio:1;border-radius:50%;border:2px solid #ffdc95;background:radial-gradient(circle at 35% 28%,#ba8c52,#432717 75%);box-shadow:0 3px 8px #0009}
+@media(orientation:portrait){
+ html.touch-play{
+  --tl-open:0px;--tl-head-mid:var(--tl-mid);--tl-map:clamp(78px,13dvh,136px);--tl-meter:calc((var(--tl-map) - var(--tl-gap)) / 2);
+  --tl-size:clamp(34px,min(13vw,7.4dvh),56px);--tl-zone-y:calc(var(--tl-top) + var(--tl-map) + 9px);
+  --tl-head-w:calc(100vw - var(--tl-head) - var(--tl-pad));--tl-tray:min(390px,var(--tl-content-w));
+  --tl-w:min(330px,var(--tl-content-w));--tl-end:calc(var(--tl-pad) + var(--tl-rail));
+  --tl-bottom:calc(var(--tl-foot) + var(--tl-quick-h) + 12px);
+  --tl-available:calc(100dvh - var(--tl-bottom) - var(--tl-content-top) - 5px)
+ }
+ #touch-layout .tl-vitals{grid-template-columns:repeat(2,minmax(0,1fr));width:min(146px,var(--tl-head-w))}
+ #touch-layout .tl-left,#touch-layout .tl-right{top:min(var(--tl-content-top),calc(100dvh - var(--tl-bottom) - 7 * var(--tl-size) - 6 * var(--tl-gap)));bottom:var(--tl-bottom)}
+ html.touch-play body #hud #zone{width:max-content!important;max-width:calc(100vw - var(--tl-left) - var(--tl-pad))!important}
+ html.touch-play:not(.dock-folded) body #field-dock[data-panel]>section{
+  inset:auto auto var(--tl-bottom) var(--tl-mid)!important;transform:translateX(-50%)!important;
+  max-height:var(--tl-available)!important;height:min(580px,var(--tl-available))!important
+ }
+ html.touch-play:not(.dock-folded) body #hud #walkStick{display:none!important}
+}
+
+@media(orientation:landscape) and (max-width:720px){
+ #touch-layout .tl-vitals button{gap:1px;font-size:14px}
+ #touch-layout .tl-vitals svg{width:32%}
+ html.touch-play body #hud #zone>div{padding:2px 3px!important;column-gap:5px}
+}
+@media(max-width:580px) and (orientation:landscape){
+ html.touch-play:not(.dock-folded) #touch-layout .tl-vitals button{font-size:13px}
+}
+
+/* Keep the tray's scroll position while its controls are covered by a menu. */
+html.touch-play:has(#touch-options:not([hidden])) body #field-dock[data-panel]>section{visibility:hidden!important}
+html.touch-play body #field-dock #dock-content .worn-body{--unit:min(58px,calc((var(--tl-tray) - 20px) / 4.5))}
+html.touch-play body #field-dock #dock-content .rune-sheet{grid-template-rows:minmax(0,1fr) 42px}
+html.touch-play body #field-dock #dock-content .rune-sheet main,
+html.touch-play body #field-dock #dock-content .prayer-grid{
+ grid-template-columns:repeat(auto-fit,minmax(42px,1fr));grid-template-rows:none;grid-auto-rows:minmax(44px,1fr);
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y
+}
+html.touch-play body #field-dock #dock-content .prayer-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+html.touch-play body #field-dock #dock-content .prayer-book{grid-template-rows:40px minmax(0,1fr) auto}
+html.touch-play body #field-dock #dock-content .prayer-book:has(.prayer-setup:empty){grid-template-rows:0 minmax(0,1fr) auto}
+html.touch-play body #hud #actions #belt:has(.quick-picker:not([hidden])){overflow:visible!important}
+html.touch-play body #hud #actions #belt:has(.quick-picker:not([hidden]))>button{display:none!important}
+html.touch-play body #hud #actions #belt:not(:has(.quick-picker:not([hidden]))):empty{display:none!important}
+html.touch-play body #hud #actions #belt .quick-picker:not([hidden]){box-sizing:border-box;min-width:0!important;max-width:var(--tl-content-w)!important}
+html.touch-play body #miniMap #frameRate{
+ top:0;left:50%;bottom:auto;transform:translateX(-50%);max-width:calc(100% - 50px);font-size:10px;line-height:13px;letter-spacing:-.6px
+}
+html.touch-play body #miniMap #risk:not([hidden]){left:auto!important;right:0!important;top:0!important;margin:0;padding:1px 3px;font-size:12px}
+html.touch-play body #miniMap:has(#risk:not([hidden])) #frameRate{top:auto;bottom:0}
+html.touch-play body #miniMap .mapZoom,html.touch-play body #miniMap #expandMap{
+ width:clamp(26px,calc(var(--tl-map) * .3),38px)!important;height:clamp(26px,calc(var(--tl-map) * .3),38px)!important
+}
+@media(orientation:landscape) and (max-width:740px){
+ html.touch-play body #hud #zone h1{font-size:13px!important}
+ html.touch-play body #hud #zone small span{display:none}
+}
+
+
+html.touch-play:has(#touch-options:not([hidden])),html.touch-play:has(.realmChat:not(.collapsed)){--tl-open:0px}
+html.touch-play:has(.realmChat:not(.collapsed)) body #field-dock[data-panel]>section,
+html.touch-play:has(.realmChat:not(.collapsed),#touch-options:not([hidden])) body #hud :is(#walkStick,.companions){visibility:hidden!important}
+html.touch-play body #hud .social .realmChat:not(.collapsed) .chatTabs{display:flex;gap:1px}
+html.touch-play body #hud .social .realmChat:not(.collapsed) .chatTabs button{min-width:0;min-height:34px;margin:0;padding:2px 3px;font-size:14px}
+html.touch-play body #hud .social .realmChat:not(.collapsed) .clientVersion{position:static;display:block;line-height:15px;font-size:12px;flex-shrink:0}
+html.touch-play body #hud .social .realmChat.writing:not(.collapsed){
+ bottom:max(var(--tl-foot),calc(var(--keyboard,0px) + 6px))!important;
+ max-height:calc(100dvh - var(--keyboard,0px) - var(--tl-top) - 10px)!important
+}
+html.touch-play body #hud .social .realmChat.writing input{font-size:16px}
+html.touch-play body #hud .social .companions:not([hidden]){
+ position:fixed;top:auto;bottom:calc(var(--tl-foot) + var(--tl-quick-h) + 10px);left:var(--tl-content-left);
+ width:min(var(--tl-content-w),156px);max-height:calc(100dvh - var(--tl-content-top) - var(--tl-quick-h) - var(--tl-foot) - 18px);box-sizing:border-box
+}
+html.touch-play body #hud .social .companions button{min-height:34px}
+html.touch-play.tl-stick body #hud .social .companions:not([hidden]){left:auto;right:var(--tl-end);width:min(156px,calc(var(--tl-content-w) - 95px))}
+@media(orientation:portrait){
+ html.touch-play:not(.dock-folded) body #hud .social .companions{visibility:hidden}
+}
+

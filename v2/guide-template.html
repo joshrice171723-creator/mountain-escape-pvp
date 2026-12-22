@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mountain Escape PvP · Field Guide</title>
+<style>
+@font-face{font-family:Cinzel;font-weight:700;src:url(data:font/woff2;base64,FONT_cinzel)}
+@font-face{font-family:Barlow;font-weight:700;src:url(data:font/woff2;base64,FONT_barlow-condensed)}
+:root{color-scheme:dark;--gold:#edc77b;--cream:#fff3d7;--muted:#a3b2bc;--line:#34414b;--panel:#17212a;--ink:#0c131a;--blue:#87cfe1;--orange:#ffc06e;--green:#8ad1af}
+*{box-sizing:border-box}
+body{margin:0;color:#e3e9ec;font:15px/1.5 "Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at top,#20323b66,transparent 62%),#0d151c;min-height:100dvh}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:5px;background:var(--ink);min-width:0}
+button,select,a{cursor:pointer}
+button:hover,select:hover{border-color:var(--gold)}
+a{color:var(--cream);text-decoration:none}
+a:hover{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1290px;margin:auto;padding:0 28px}
+header{background:#101820;border-bottom:1px solid #624e31;box-shadow:0 4px 20px #0003}
+header .wrap,.brand,nav,nav a,.entry,.row,.heading,.eyebrow,.cross,.tabs,.stat,.between,.inline{display:flex;align-items:center}
+header .wrap,.between{justify-content:space-between}
+.brand{gap:13px;color:var(--cream);font:700 25px Cinzel,serif;letter-spacing:1px}
+.brand svg{width:43px;height:43px}
+.brand small,.eyebrow,.sectionlabel,th,.stat small,.pill,.hint,.results,.tag{font:700 14px/1.25 Barlow,sans-serif;letter-spacing:1.35px;text-transform:uppercase}
+.brand small{display:block;color:var(--gold);letter-spacing:4.4px;font-size:12px}
+nav{gap:16px}
+nav a{padding:25px 14px 22px;gap:9px;font:700 19px Barlow,sans-serif;letter-spacing:.45px;color:#b4c0c7;border-bottom:3px solid transparent}
+nav svg{width:24px;height:24px}
+nav a.on{color:var(--gold);border-color:var(--gold);background:linear-gradient(transparent,#d1983412)}
+nav b{font:600 12px "Segoe UI",sans-serif;opacity:.8;background:#ffffff0d;border-radius:4px;padding:3px 6px}
+main.wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:26px;margin-top:26px;padding-bottom:48px;align-items:start}
+aside,.panel,.hero{background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 6px 18px #020b142b;overflow:hidden}
+aside{position:sticky;top:16px;max-height:calc(100dvh - 128px);display:flex;flex-direction:column}
+.controls{padding:17px 16px 12px;border-bottom:1px solid var(--line)}
+.search{display:flex;align-items:center;border:1px solid #465663;padding:0 10px;gap:8px;background:var(--ink);border-radius:5px}
+.search svg{height:18px;width:18px;color:var(--muted);flex-shrink:0}
+.search input{width:100%;padding:11px 0;outline:none;border:0;background:none}
+.search:focus-within{border-color:var(--gold)}
+input::placeholder{color:#94a5b1}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0 14px}
+select{width:100%;padding:9px 5px;font-size:13px}
+.results,.hint,.sectionlabel,th,.stat small{color:var(--muted);font-size:13px}
+.reset{background:none;color:var(--gold);border:none;font-size:13px;padding:0 2px}
+#list{overflow:auto;scrollbar-width:thin;scrollbar-color:#4d606e transparent}
+.entry{gap:12px;padding:11px 15px;border-bottom:1px solid #ffffff0c;border-left:3px solid transparent;color:#e1e7ea}
+.entry:hover,.cross:hover,tbody tr:hover{background:#24333d}
+.entry.on{border-left-color:var(--gold);background:linear-gradient(90deg,#74582a48,#41382755);color:var(--gold)}
+.entry strong,.cross strong{font-size:15px;font-weight:600;line-height:1.25;display:block}
+.entry small,.cross small,td small,.muted,.note{color:var(--muted);font-size:13px}
+.entry small,.cross small,td small{display:block;margin-top:3px}
+.entry .num{margin-left:auto;color:#c3ced5;font:700 16px Barlow,sans-serif;white-space:nowrap}
+.tile{display:inline-flex;justify-content:center;align-items:center;flex-shrink:0;width:40px;height:40px;border:1px solid #425361;background:radial-gradient(#273847,#10171e);border-radius:5px}
+.tile svg,.tile img{width:82%;height:82%;object-fit:contain}
+.tile img{width:100%;height:100%}
+.hero{position:relative;isolation:isolate;border-color:#67543c;background:linear-gradient(110deg,#1b252e 22%,#223d44 100%)}
+.hero.wyrm{background:linear-gradient(110deg,#201f2a 20%,#4d2c39 72%,#854838)}
+.hero.golem{background:linear-gradient(110deg,#1b222c 20%,#243445 72%,#625043)}
+.scene{position:absolute;inset:auto 0 0 auto;width:80%;height:100%;z-index:-1;opacity:.55;mask-image:linear-gradient(90deg,transparent,black 65%)}
+.art{width:min(36%,275px);height:96%;position:absolute;right:3.5%;top:2%;display:grid;place-items:center;z-index:-1}
+.art:before,.art:after{content:"";position:absolute;height:83%;aspect-ratio:1;border-radius:50%;border:1px solid #ffe1a052}
+.art:after{height:75%;border:1px dashed #ffe1a057}
+.art img,.art svg{position:absolute;width:100%;height:95%;object-fit:contain;filter:drop-shadow(0 9px 5px #080c1377);z-index:1}
+.art svg{width:56%;height:64%}
+.copy{padding:28px 28px 30px;width:68%;min-height:211px;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{gap:9px;color:var(--gold);font-size:15px;letter-spacing:2.3px}
+.eyebrow:before{content:"";width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+h1{font:700 clamp(28px,3vw,41px)/1.18 Cinzel,Georgia,serif;margin:11px 0 14px;color:var(--cream);text-shadow:0 2px 6px #0006}
+.copy p{font-size:15px;color:#d7dfe2;max-width:420px}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag,.pill{display:inline-block;border:1px solid #ffffff30;letter-spacing:.65px;background:#121a23a6;padding:5px 9px;border-radius:4px;font-size:14px}
+.tag:first-child{color:var(--gold);border-color:#b5945955}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:var(--panel);border-radius:8px;margin:14px 0}
+.stat{padding:14px 18px;gap:12px}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat svg{width:28px;height:28px;flex-shrink:0}
+.stat small{display:block;letter-spacing:1px}
+.stat b{font:700 23px Barlow,sans-serif;letter-spacing:.4px;color:var(--cream)}
+.panel{margin-top:16px}
+.heading{gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.heading>svg{width:26px;height:26px}
+h2{font:700 21px Cinzel,Georgia,serif;color:var(--cream)}
+.heading .hint{margin-left:auto}
+.note{padding:14px 20px;line-height:1.58}
+.note strong{color:var(--cream)}
+.note a,.textlink{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.row{gap:10px;padding:0 20px 14px}
+.row select{width:130px;max-width:45%;flex:0 0 auto}
+.row input{width:100%;padding:9px 11px;font-size:14px}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:10px 16px;border-top:1px solid #303e47}
+th{background:#121c24;white-space:nowrap;letter-spacing:1px;font-size:13px}
+td{font-size:14px}
+td:last-child,th:last-child{text-align:right}
+td a{font-weight:600}
+td:first-child{padding:0}
+.cross{padding:9px 0 9px 16px;gap:10px;min-height:56px}
+.cross .tile{width:34px;height:34px}
+.chance{font-weight:600;white-space:nowrap;color:var(--cream)}
+.chance small{font-weight:400;font-size:12px}
+.pill{color:#c2d1de;border:none;background:#657c8b2b;padding:4px 8px;letter-spacing:.5px;font-size:13px}
+.guaranteed{color:#ffd98d;background:#6d502944}
+.supply{color:#91d9d3;background:#23847a33}
+.uncommon{color:#99e29c;background:#43694447}
+.rare{color:#86c5ff;background:#33679b47}
+.veryrare{color:#edb3ff;background:#8543ab44}
+.empty{padding:28px 18px;color:var(--muted)}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;padding:8px 20px 15px}
+.fact{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:9px 0;border-bottom:1px solid #34414b;color:var(--muted);font-size:14px}
+.fact b{color:var(--cream);text-align:right}
+.info .fact:last-child{border:none}
+.places{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:0 20px 18px}
+.place{border:1px solid var(--line);padding:10px 13px;border-radius:5px;background:#121c24}
+.place b{display:block;color:var(--cream)}
+.place small{display:block;color:var(--muted)}
+.place code{font:700 17px Barlow,sans-serif;color:var(--blue)}
+.locations td:first-child{padding-left:10px}
+.locations td:last-child,.locations th:last-child{text-align:left}
+.locations td:nth-child(2){white-space:normal}
+.field-index td:first-child{width:30%}
+.field-index td:nth-child(2){white-space:nowrap}
+.field-index a{color:var(--gold)}
+.field-index .terrain{color:var(--cream);text-align:left;background:#293743}
+.locations summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 20px;list-style:none}
+.locations summary::-webkit-details-marker{display:none}
+.locations summary:after{content:"＋";font-size:18px;color:var(--gold)}
+.locations[open] summary:after{content:"−"}
+.locations[open] summary{border-bottom:1px solid var(--line)}
+.locations summary svg{width:22px;height:22px}
+.locations summary b{font-weight:600;color:var(--cream);font-size:15px}
+.locations summary span{color:var(--muted);margin-left:auto;font-size:14px}
+.locations summary:hover{background:#22313c}
+.locations .places{grid-template-columns:repeat(auto-fit,minmax(154px,1fr))}
+.locations .coords{color:var(--blue);font:700 16px Barlow,sans-serif;letter-spacing:.4px}
+.locations .place small{font-size:12px}
+.locations .place b{font-size:14px}
+.locations .note{padding-top:11px;padding-bottom:11px}
+.locations .note:last-child{padding-top:0}
+.back{display:none}
+.inline{gap:6px}
+.inline svg{width:19px;height:19px}
+.rates{display:flex;gap:8px;flex-wrap:wrap;margin:0 20px 14px}
+.rates .pill{padding:5px 8px}
+.rates b{color:white;margin-left:5px}
+@media(max-width:1040px){
+  .wrap{padding:0 16px}main.wrap{grid-template-columns:270px minmax(0,1fr);gap:16px}.stat{padding:12px 10px;gap:7px}.stat svg{width:22px}.stat b{font-size:20px}.stat small{font-size:12px}
+  .entry{padding:10px;gap:9px}.copy{padding:20px}.entry strong,.cross strong{font-size:14px}.tile{width:35px;height:35px}.controls{padding:12px}
+  th,td{padding:9px 10px}.cross{padding-left:10px}.heading{padding:14px}.note{padding:12px 14px}.rates{margin:0 14px 12px}.row{padding:0 14px 12px}
+}
+@media(max-width:810px){
+  header .wrap{flex-direction:column;padding-top:13px}.brand{font-size:21px}.brand small{font-size:10px}.brand svg{width:36px;height:36px}
+  nav{width:100%;justify-content:center;gap:15px}nav a{padding:13px 9px 10px;font-size:18px;gap:6px}
+  main.wrap{display:block;margin-top:12px}.back{display:inline-block;margin:0 0 12px;background:none;border:0;color:var(--gold);padding:3px 0;font-size:15px}
+  aside{position:static;max-height:none}.entry{padding:11px 14px}.entry strong{font-size:16px}
+  body:not(.browse) aside,.browse article{display:none}
+  .controls{padding:15px}.hero{min-height:160px}.copy{min-height:180px}
+  #list{overflow:visible}.stats{margin:12px 0}.panel{margin-top:12px}
+}
+@media(max-width:570px){
+  .locations summary{gap:6px;padding:11px}.locations summary span{font-size:12px}.locations summary b{font-size:13px}
+  .wrap{padding:0 10px}nav{gap:3px;justify-content:space-around}nav a{padding:12px 2px 10px;font-size:17px}nav svg{width:19px;height:19px}nav b{font-size:11px;padding:2px 4px}
+  .copy{padding:17px 14px;width:69%;min-height:155px}.eyebrow{font-size:12px;letter-spacing:1.25px}h1{font-size:24px;margin:8px 0 11px}.tag{font-size:12px;padding:4px 5px}
+  .art{right:1%;width:33%}.art:before{width:100%;height:auto}.art:after{width:88%;height:auto}.copy p{font-size:13px}
+  .stats{grid-template-columns:1fr 1fr}.stat{padding:9px 14px;gap:10px}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}.stat svg{width:25px;height:25px}.stat small{font-size:12px}
+  .heading{gap:6px;padding:12px}h2{font-size:18px}.heading>svg{width:23px;height:23px}.heading .hint{font-size:12px}.note{font-size:13px;padding:10px 12px}
+  .info{grid-template-columns:1fr;padding:6px 13px 10px}.places{padding:0 12px 12px}.rates{gap:4px;margin:0 12px 12px}.rates .pill{padding:4px 6px;font-size:12px}
+  .row{padding:0 10px 10px;gap:6px}.row input{font-size:16px;padding:7px}.row select{font-size:13px;width:116px}
+  .cross{gap:7px;padding:9px 0 9px 8px}.cross .tile{width:29px;height:29px}.cross strong,td{font-size:13px}.cross small,td small{font-size:11px}
+  th,td{padding:7px 5px}th{font-size:11px;letter-spacing:.5px}th:last-child,td:last-child{padding-right:9px}
+  .pill{padding:3px 4px;font-size:11px}.chance small{font-size:11px}.chance{font-size:13px}
+  .chance small span{display:none}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="/welcome" class="brand" id="brand"></a><a href="/welcome" style="color:#f2ce87;font-weight:700;padding:10px 14px;white-space:nowrap">← Home</a><nav aria-label="Collections" id="nav"></nav></div></header>
+<main class="wrap">
+  <aside aria-label="Catalogue">
+    <div class="controls">
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="query" type="search" aria-label="Search catalogue" autocomplete="off"></label>
+      <div class="filters"><select id="kind" aria-label="Category"></select><select id="order" aria-label="Order or source"></select></div>
+      <div class="between"><span id="count" class="results" aria-live="polite"></span><button class="reset" id="reset">Reset</button></div>
+    </div>
+    <div id="list"></div>
+  </aside>
+  <article><button id="back" class="back"></button><div id="detail"></div></article>
+</main>
+<script>
+const db=/*GUIDE_DATA*/;
+
+const $=id=>document.getElementById(id)
+const {items,monsters,spells,art,icons,den}=db
+const sections={monster:['Monsters',monsters,'skull'],item:['Items',items,'bag'],spell:['Spells',spells,'spells']}
+const areas={wild:'The Wilds',rift:'Rift Isles',mine:'Old Mine'}
+const slots={raw:'Materials',ring:'Rings',necklace:'Necklaces',cape:'Capes',ammo:'Ammunition',weapon:'Weapons',armor:'Body armour',shield:'Off-hand',helm:'Helmets',legs:'Legwear',boots:'Boots',gloves:'Gloves',food:'Food',bones:'Bones',potion:'Potions'}
+const cap=s=>s[0].toUpperCase()+s.slice(1)
+const fmt=n=>n.toLocaleString('en-US')
+const group=(c,inner)=>`<div class="${c}">${inner}</div>`
+const tag=text=>`<span class="tag">${text}</span>`
+const pill=(s,n='')=>`<span class="pill ${s.toLowerCase().replaceAll(' ','')}">${s}${n?'<b>'+n+'</b>':''}</span>`
+const values=Object.values
+const levels=m=>m.spots[0].level===m.spots.at(-1).level?m.spots[0].level:m.spots[0].level+'–'+m.spots.at(-1).level
+const icon=(t,o)=>t==='monster'?`<img alt="" src="${art[o.portraitKey]}">`:icons[t==='spell'?'spells':o.icon]
+const tile=(t,o)=>`<span class="tile">${icon(t,o)}</span>`
+const link=(t,o,sub='')=>`<a class="cross" href="#${t}/${o.id}">${tile(t,o)}<span><strong>${o.name}</strong>${sub?'<small>'+sub+'</small>':''}</span></a>`
+const stat=(key,label,n)=>group('stat',icons[key]+`<div><small>${label}</small><b>${n}</b></div>`)
+const panel=(key,title,extra,body)=>group('panel',group('heading',icons[key]+`<h2>${title}</h2><span class="hint">${extra}</span>`)+body)
+const facts=rows=>group('info',rows.map(([key,val])=>group('fact',`<span>${cap(key)}</span><b>${val}</b>`)).join(''))
+const table=(labels,rows)=>`<table><thead><tr>${labels.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`
+const tr=(...cols)=>'<tr>'+cols.map(s=>'<td>'+s+'</td>').join('')+'</tr>'
+const note=s=>group('note',s)
+const gcd=(a,b)=>b?gcd(b,a%b):a
+function chance(n){
+  const d=gcd(n,den),frac=n/d+' / '+fmt(den/d)
+  return `<div class="chance">${+(n*100/den).toFixed(6)}%<small>${frac}</small></div>`
+}
+const sources={}
+for(const m of values(monsters))for(const d of m.drops)(sources[d.id]??=[]).push({...d,m})
+for(const rows of values(sources))rows.sort((a,b)=>b.weight-a.weight||a.m.rank-b.m.rank)
+function rarity(d){
+  const keys=Object.keys(d.bands)
+  return keys.length===1?pill(keys[0]):`<details><summary>${keys.length} bands</summary>${keys.map(k=>pill(k)+chance(d.bands[k])).join('')}</details>`
+}
+const scene=`<svg class="scene" viewBox="0 0 680 240" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#e9c89c" opacity=".12" d="M0 153 125 65 164 98 268 20 366 108 450 63 513 133 600 39 680 105V240H0Z"/>
+<path fill="#17202d" opacity=".75" d="M0 137 96 92 189 134 299 62 420 164 524 91 588 135 680 73V240H0Z"/>
+<path fill="#0f1620" d="M0 191 135 174 211 200 322 164 502 208 680 144V240H0Z"/>
+${Array.from({length:45},(_,i)=>`<path fill="#0b121c" transform="translate(${225+i*11} ${194+Math.sin(i*.21)*19}) scale(${.4+(i*31%27)/28})" d="M0-62 11-32 6-34 16-12 10-15 22 6 3 3 3 25H-3V3L-22 6-10-15-16-12-6-34-11-32Z"/>`).join('')}
+</svg>`
+function hero(t,o,eyebrow,contents){
+  return group('hero '+(o.species||''),scene+group('art',icon(t,o))+group('copy',group('eyebrow',eyebrow)+`<h1>${o.name}</h1>`+contents))
+}
+const rarityOrder=['Guaranteed','Supply','Common','Uncommon','Rare','Very rare']
+function lootPanel(rows,isMonster){
+  const groups=Object.fromEntries(rarityOrder.map(k=>[k,rows.reduce((n,d)=>n+(d.bands[k]||0),0)]))
+  const rates=['Common','Uncommon','Rare','Very rare'].map(k=>pill(k,+(100*groups[k]/den).toFixed(3)+'%')).join('')
+  const gearPercent=+(100*(groups.Common+groups.Uncommon+groups.Rare+groups['Very rare'])/den).toFixed(3)
+  const desc=isMonster?(rows.every(d=>d.weight===den)?note('Every kill gives the listed items.'):note('Each kill gives bones and supplies. A separate roll adds gear on <strong>'+gearPercent+'% of kills</strong>. Dragon variants also drop runes. Quantities include any bonus runes.')+group('rates',rates)):note('Each rate is per kill. Select a monster for its full loot table and spawn locations.')
+  const filters=group('row',`<input type="search" id="filter" placeholder="Find ${isMonster?'an item':'a monster'}…" aria-label="Filter this table"><select id="rarity" aria-label="Loot rarity"><option value="">Any rarity</option>${rarityOrder.filter(k=>groups[k]).map(k=>`<option>${k}</option>`).join('')}</select>`)
+  const out=panel('loot',isMonster?'Drop table':'Dropped by',`<span id="showing"></span>`,desc+filters+'<div id="drops"></div>')
+  return [out,()=>{
+    const draw=()=>{
+      const q=$('filter').value.trim().toLowerCase(),k=$('rarity').value
+      const filtered=rows.filter(d=>(!k||d.bands[k])&&(isMonster?items[d.id].name+' '+items[d.id].slot:d.m.name+' '+areas[d.m.area]+' rank '+d.m.rank).toLowerCase().includes(q))
+      const unit=isMonster?'item':'profile'
+      $('showing').textContent=(filtered.length===rows.length?'':filtered.length+' / ')+rows.length+' '+unit+(rows.length===1?'':'s')
+      $('drops').innerHTML=filtered.length?table([isMonster?'Item':'Monster','Qty','Rarity','Per kill'],filtered.map(d=>{
+        const a=items[d.id],m=d.m
+        const l=isMonster?link('item',a,a.requirement?cap(a.requirement.skill)+' '+a.requirement.level:''):link('monster',m,areas[m.area]+' · Rank '+m.rank)
+        return tr(l,d.qty,rarity(d),chance(d.weight))
+      }).join('')):group('empty','No matches. Try another name or rarity.')
+    }
+    $('filter').oninput=$('rarity').onchange=draw
+    draw()
+  }]
+}
+function attackNote(m){
+  const tactics={
+    selene:'Lunar frost marks three ice patches. Step inside or outside the Winter crown ring.',
+    kaia:'Sidestep Sun cleave. Move diagonally between the arms of Solar cross.',
+    nyra:'Move clear of Moonclaw leap before Nyra lands. Watch for the Crescent fan on her next attack.',
+    titan:'Move sideways out of Fault line. Leave the circle around the Titan before Earthshatter.',
+    dragon:'Step out of the Dragonfire line. Watch for Falling stars at range and Tail sweep up close.'
+  }
+  const effects={
+    shadow:'A damaging hit slows you for 1.25 seconds.',
+    poison:(m.biome==='pine'?'Poison deals up to 6 damage over 6 seconds.':'Poison deals up to 3 damage after 3 seconds.')+' Poison cannot kill you. Use Antidote to cure it.',
+    lava:'Every third damaging hit deals 3 extra damage.'
+  }
+  if(m.spider)return 'Melee. '+effects[m.spider]
+    if(m.name==='Thorn Archer')return 'Ranged. Close the gap and attack in melee.'
+    if(m.name==='Crypt Mage')return m.biome==='frost'?'Magic. Frostbind slows you. Return fire with a bow.':'Magic. Attack from outside spell range.'
+    if(m.name==='Bone Guard')return 'Melee. Stay out of reach of its sword.'
+  if(m.encounter)return tactics[m.encounter]||'Dodge Dragonfire circles and the close-range Tail sweep.'
+  return m.species==='golem'?'Melee. Higher base health and armour growth.':'Melee. Closes the distance to strike.'
+}
+function elementTable(){
+  const rows=db.overview.map(({element,rows})=>'<tr><th class="terrain" colspan="3">'+element+'</th></tr>'+rows.map(({id,min,max})=>{
+    const m=monsters[id]
+    return tr('<a href="#monster/'+id+'">'+m.name+'</a>',min===max?min:min+'–'+max,attackNote(m))
+  }).join('')).join('')
+  return '<details class="panel locations field-index"><summary>'+icons.skull+'<b>Monsters by element</b><span>Attacks &amp; levels</span></summary>'+
+    note('Groups follow the map color at each spawn. Combat levels show the lowest and highest sightings. Select a name for its lowest-level profile.')+
+    table(['Monster','Level','Attack and effect'],rows)+'</details>'
+}
+function wildGuide(m){
+  const warning=m.spider||m.encounter?note('<strong>'+m.name+'</strong> · '+attackNote(m)):''
+  if(m.area!=='wild')return warning
+  const cell=a=>'<strong>'+a.name+'</strong><br>'+a.forms.map(cap).join(' · ')
+  const rows=db.sectors.map(([west,east])=>[west.min+'–'+west.max,cell(west),cell(east)])
+  return warning+'<details class="panel locations"><summary>'+icons.map+'<b>Wilderness sectors</b><span>20 areas</span></summary>'+
+    note('Each five-level band has a west and an east sector. Search by sector name to see its monsters. The ranges show wilderness depth, separate from combat level.')+
+    note('Map colors show the local element. A single sector can contain several elements. '+db.elements.join(' · '))+
+    table(['Depth','West','East'],rows.map(row=>tr(...row)).join(''))+'</details>'
+}
+function monsterPage(m){
+  const banner=hero('monster',m,areas[m.area],group('tags',[tag('Rank '+m.rank),tag('Level '+levels(m)),tag(m.encounter?'Special encounter':cap(m.style))].join('')))
+  const stats=group('stats',stat('heart','Health',m.hp)+stat('shield','Armour',m.armour)+stat('sword','Power bonus','+'+m.power)+stat('gold','Kill reward',m.gold+' gold'))
+  const place=s=>group('place',`<b>${s.sector?s.sector+' · '+s.side+' · '+s.element+' · ':''}${areas[s.region]||cap(s.region)}${s.landmark?" · "+s.landmark:""}</b><code>${+s.x.toFixed(2)}, ${+s.z.toFixed(2)}</code><small>Level ${s.level} · Wilderness ${s.depth}</small>`)
+  const gates=db.gates.filter(g=>g.name===areas[m.area])
+  const coords=gates.length?note('<strong>Entrance'+(gates.length>1?'s':'')+' in the Wilds</strong> &nbsp;'+gates.map(g=>'('+g.x+', '+g.z+')').join(' · ')):''
+  const single=m.spots[0],where=`<details class="panel locations"><summary>${icons.map}<b>${m.spots.length===1?'Spawn at '+(+single.x.toFixed(2))+', '+(+single.z.toFixed(2)):m.spots.length+' spawn locations'}</b><span>${m.seconds}s respawn</span></summary>${note('Home coordinates are shown as X, Z. Each spawn has its own combat level.')} ${group('places',m.spots.map(place).join(''))}${coords}</details>`
+  const [drops,init]=lootPanel(m.drops,true)
+  return [banner+stats+elementTable()+where+wildGuide(m)+drops,init]
+}
+function undergroundPanel(rows){
+  if(!rows.length)return ''
+  return panel('map','Underground sources',rows.length+' groups',
+    note('One copy per success. Mines award the individual kill. Dungeons roll once for the party, including solo. The leader selects the allocation rule before combat. Expected counts describe an average, never a guarantee. Hourly rates remain unmeasured.')+
+    rows.map(r=>group('place',`<b>${r.area} · ${r.name} · Level ${r.level}</b>
+    <div>${r.chance}% per kill · Mean ${+(100/r.chance).toFixed(2)} eligible kills per copy</div>
+    <small>${r.mine?'Return after '+r.reset+' seconds':'Floor '+r.floor+' · Once per run'} · ${r.slots} guaranteed gear slots · ${r.extra}% extra slot</small>
+    <code>${r.coords.map(p=>p.join(', ')).join(' / ')}</code>`)).join(''))
+}
+function itemPage(it){
+  const underground=db.underground[it.id]||[]
+
+  const need=it.requirement,rows=sources[it.id]||[]
+  const banner=hero('item',it,(it.style?cap(it.style)+' · ':'')+slots[it.slot],`<p>${it.desc}</p>${it.special?`<p><b>${it.special.name} · ${it.special.cooldown}s</b> — ${it.special.desc} Press X to queue your next strike.</p>`:''}`)
+  const stats=group('stats',stat('xp',need?cap(need.skill):'Requirement',need?'Level '+need.level:'None')+stat('bag','Weight',it.weight)+stat('gold','Base value',fmt(it.price))+stat('skull','Drop sources',rows.length+underground.length))
+  const source=[]
+  if(it.shop)source.push(it.shop+' in Alderwatch')
+  if(it.mine)source.push(db.merchants[1]+' in the Old Mine')
+  if(it.trader)source.push('travelling merchants at Wilderness '+it.trader+'+')
+  const properties=[]
+  if(it.type)properties.push(['Damage type',cap(it.type)])
+  if(it.slot==='weapon'||it.offhand)properties.push(['Hands',it.offhand?'Main or off-hand':it.twoHanded?'Two-handed':'One-handed'])
+  properties.push(...Object.entries(it.stats))
+  if(values(it.resistances).some(Boolean))for(const [k,v] of Object.entries(it.resistances))properties.push([cap(k)+' resistance',v])
+  if(it.stackable)properties.push(['Stackable','Yes'])
+  const equip=properties.length?panel('shield','Item details','',facts(properties)):''
+  const price=source.length?`${source.join(' · ')}.`:it.monsterOnly?'Monster loot only. Merchants do not restock this item.':'Unavailable from merchants.'
+  const shops=panel('shop','Merchants','Gold per unit',note(price+(it.kit?' <strong>Starter kit ×'+it.kit+'.</strong>':''))+facts([
+    ['Buy',source.length?fmt(it.price):'—'],['Sell',it.sell?fmt(it.sell):it.price?'Bulk only':'—'],
+    ['Resale',source.length&&it.price?fmt(it.resale):'—'],['Sell 10',it.price?fmt(Math.floor(it.price*10/4)):'—']
+  ])+(it.price?note('Merchants pay 25% of the stack value, rounded down. Resale depends on stock.'):''))
+  const spellsUsing=values(spells).filter(s=>s.cost[it.id]).sort((a,b)=>a.level-b.level)
+  const uses=spellsUsing.length?panel('spells','Used in spells',spellsUsing.length+' spells',table(['Spell','Runes per cast'],spellsUsing.map(s=>tr(link('spell',s,'Magic '+s.level),s.cost[it.id])).join(''))):''
+  const [drops,init]=rows.length?lootPanel(rows,false):['',null]
+  return [banner+stats+equip+undergroundPanel(underground)+shops+drops+uses,init]
+}
+function spellPage(s){
+  const runeRows=Object.entries(s.cost).filter(([,q])=>q>0)
+  const price=runeRows.reduce((v,[k,q])=>v+items[k].price*q,0)
+  return [hero('spell',s,'Magic · Level '+s.level,`<p>${s.desc}</p>`)+group('stats',stat('xp','Magic',s.level)+stat('sword','Damage bonus','+'+s.damage)+stat('bag','Runes',runeRows.reduce((n,[,q])=>n+q,0))+stat('gold','Cast value',price))+panel('spells','Runes per cast','Shop prices',table(['Rune','Qty','Gold'],runeRows.map(([k,q])=>tr(link('item',items[k]),q,q*items[k].price)).join('')))]
+}
+const mobile=matchMedia('(max-width:810px)')
+let type,id
+const filters={
+  monster:[{'':'All areas',...areas,special:'Special encounters'},{'':'Highest rank',asc:'Lowest rank',name:'Name A–Z',hp:'Most health'}],
+  item:[{'':'All categories',...slots},{'':'All sources',drop:'Monster drops',only:'Loot only',shop:'Merchants',kit:'Starter kit',low:'Lowest level',high:'Highest level'}],
+  spell:[{'':'All spells',damage:'Damaging',other:'Utility'},{'':'Lowest level',high:'Highest level',name:'Name A–Z'}]
+}
+function catalogue(){
+  const query=$('query').value.toLowerCase().trim(),k=$('kind').value,sort=$('order').value
+  const [title,collection]=sections[type]
+  const list=values(collection).filter(o=>{
+    if(type==='item'){
+      if(k&&o.slot!==k||sort==='drop'&&!sources[o.id]||sort==='only'&&!o.monsterOnly||sort==='shop'&&!o.trader||sort==='kit'&&!o.kit)return false
+      return [o.name,o.desc,o.style,o.type,o.requirement?.skill,slots[o.slot],o.id].join(' ').toLowerCase().includes(query)
+    }
+    if(type==='monster'){
+      if(k==='special'?!o.encounter:k&&o.area!==k)return false
+      return [o.name,o.form,o.spider,o.encounter?'special encounter':'',areas[o.area],'rank '+o.rank,...o.spots.map(s=>[s.region,s.sector,s.side,s.element,s.landmark].join(' '))].join(' ').toLowerCase().includes(query)
+    }
+    return (!k||!!o.damage===(k==='damage'))&&(o.name+' '+o.desc).toLowerCase().includes(query)
+  })
+  const byName=(a,b)=>a.name.localeCompare(b.name)
+  const level=o=>o.level||o.requirement?.level||0
+  list.sort((a,b)=>{
+    if(sort==='name')return byName(a,b)
+    if(type==='monster')return (sort==='hp'?b.hp-a.hp:(b.rank-a.rank)*(sort==='asc'?-1:1))||b.hp-a.hp||byName(a,b)
+    if(type==='spell'||['low','high'].includes(sort))return (level(a)-level(b))*(sort==='high'?-1:1)||byName(a,b)
+    return byName(a,b)
+  })
+  $('count').textContent=list.length+' of '+values(collection).length+' '+title
+  $('list').innerHTML=list.map(o=>{
+    const sub=type==='monster'?areas[o.area]+' · Rank '+o.rank:type==='spell'?'Magic · '+(o.damage?'Damage':'Utility'):slots[o.slot]+(o.style?' · '+cap(o.style):'')
+    const n=type==='monster'?levels(o):level(o)
+    return `<a class="entry${o.id===id?' on':''}" href="#${type}/${o.id}">${tile(type,o)}<span><strong>${o.name}</strong><small>${sub}</small></span>${n?'<span class="num">Lv '+n+'</span>':''}</a>`
+  }).join('')||group('empty','No results. Try a different filter.')
+}
+function route(){
+  const [next,selected]=location.hash.slice(1).split('/')
+  const t=Object.hasOwn(sections,next)?next:'monster'
+  const [title,collection]=sections[t]
+  const browse=next===t&&!selected
+  id=Object.hasOwn(collection,selected)?selected:t==='monster'?values(monsters).find(m=>m.encounter==='nyra')?.id:t==='item'?'sword1':'spark'
+  const o=collection[id]||values(collection)[0]
+  if(t!==type){
+    type=t
+    $('query').value=''
+    $('query').placeholder='Search '+title.toLowerCase()+'…'
+    for(const [i,key] of ['kind','order'].entries())$(key).innerHTML=Object.entries(filters[t][i]).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')
+    $('list').scrollTop=0
+  }
+  document.body.classList.toggle('browse',browse)
+  $('nav').innerHTML=Object.entries(sections).map(([k,[label,data,symbol]])=>`<a href="#${k}" class="${type===k?'on':''}">${icons[symbol]}${label}<b>${values(data).length}</b></a>`).join('')
+  $('back').textContent='‹  Browse '+title.toLowerCase()
+  $('back').onclick=()=>location.hash=type
+  catalogue()
+  const [html,init]=({monster:monsterPage,item:itemPage,spell:spellPage})[type](o)
+  if(next==='elements'){
+    $('detail').innerHTML=elementTable()
+    $('detail').querySelector('details').open=true
+  }else{
+    $('detail').innerHTML=html
+    init?.()
+  }
+  document.title=(browse&&mobile.matches?title:o.name)+' · Mountain Escape PvP Field Guide'
+  if(!browse&&!mobile.matches){
+    const active=document.querySelector('.entry.on')
+    if(active)active.scrollIntoView({block:'nearest'})
+  }
+  if(next==='elements')document.title='Monsters by element · Mountain Escape PvP Field Guide'
+  window.scrollTo(0,0)
+}
+$('brand').innerHTML=icons.scroll+'<span>Mountain Escape PvP<small>Field guide</small></span>'
+$('kind').onchange=$('order').onchange=$('query').oninput=catalogue
+$('reset').onclick=()=>{$('kind').value=$('order').value=$('query').value='';catalogue()}
+window.addEventListener('hashchange',route)
+route()
+
+</script>
+</body></html>

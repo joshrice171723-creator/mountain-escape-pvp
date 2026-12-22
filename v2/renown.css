@@ -1,0 +1,30 @@
+.renown{padding:8px 10px 18px;color:#f5e2bd;font:600 17px/1.23 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}
+.renown .rn-tabs{display:flex;gap:4px}
+#journal .renown .rn-tabs button,.renown select{min-width:0;flex:1;padding:7px 2px;background:linear-gradient(#59412a,#302116);border:1px solid #91693e;color:#f7d495;font:inherit;border-radius:3px}
+#journal .renown .rn-tabs button:first-child{flex:1.3}
+#journal .renown .rn-tabs button[aria-pressed=true]{color:#fff4cf;border-color:#efbf6e;background:linear-gradient(#95642d,#593512)}
+.rn-scores{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left}
+.rn-scores th,.rn-scores td{padding:7px 8px;border-bottom:1px solid #90603666}
+.rn-scores thead th{position:sticky;top:0;background:#50341e;color:#ffda8c;box-shadow:inset 0 -1px #bd8d4b}
+.rn-scores tr>:first-child{width:3.5em;text-align:center;color:#d9b77c}
+.rn-scores tr>:nth-child(n+3){text-align:right;white-space:nowrap;color:#ffda8c}
+.rn-scores tbody tr:nth-child(even){background:#ffdb9810}
+.rn-scores tbody tr:nth-child(-n+3) td:first-child{color:#ffdb85;font-weight:700;background:#bc85321c}
+.renown h3{font:700 18px Georgia,serif;color:#f4c778;margin:15px 0 6px}
+.renown p{margin:4px 0 9px;color:#d5bf9d;font-size:16px}
+.renown .rn-row,.renown label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 3px;border-top:1px solid #ab815542}
+.renown label select{max-width:76%;background:#302116}
+.renown .rn-row strong{color:#efc37e;white-space:nowrap}
+.renown .rn-self{background:#52683155;color:#cbec9d}
+@media(max-width:480px){.renown{font-size:15px;padding:5px}.renown p{font-size:15px}}
+@media(max-width:435px){
+ .renown .rn-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .renown .rn-tabs button{grid-column:span 2}
+ .renown .rn-tabs button:nth-child(-n+2){grid-column:span 3}
+ .rn-scores th,.rn-scores td{padding:6px 4px}
+}
+#journal .rn-bounties input,#journal .rn-bounties select{box-sizing:border-box;min-width:0;width:70%;padding:6px;color:#ffebc2;background:#302116;border:1px solid #91693e;font:inherit}
+#journal .rn-bounties button{width:100%;padding:8px;background:#75451f;color:#fff1cd;border:1px solid #dca65e;font:inherit}
+.rn-bounties output{display:block;margin-top:6px}
+#journal .rn-wanted button{margin:0 0 8px;padding:5px;font-size:16px}
+#journal .rn-bounties button:disabled{opacity:.6}

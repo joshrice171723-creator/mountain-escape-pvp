@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict'
+import {writeFileSync} from 'node:fs'
+import {Game,ITEMS} from './game.js'
+import {Realm} from './realm.js'
+import {xpForLevel,levelForXP,skillProgress,validBuild} from './progression.js'
+import {jewelryEffects} from './jewelry.js'
+import {PACK_SIZE} from './pack-size.js'
+
+// Optional evidence directory. Use the game's item IDs, since material tiers are not ordered by level.
+const gear=Object.fromEntries(Object.entries(ITEMS).filter(([,it])=>
+  !['raw','food','potion','bones'].includes(it.slot)).map(([id,it])=>[id,{
+    ...it,...(it.family?{effects:jewelryEffects({[it.slot]:id})}:{})
+  }]))
+const thresholds=Array.from({length:99},(_,i)=>{
+  const level=i+1,xp=xpForLevel(level)
+  assert.equal(levelForXP(xp),level)
+  if(i){
+    assert.equal(levelForXP(xp-1),i)
+    assert.equal(skillProgress(xp*12-1).level,i)
+  }
+  assert.equal(skillProgress(xp*12).level,level)
+  return {level,xp}
+})
+assert.equal(xpForLevel(99),1303444)
+assert.equal(levelForXP(1303445),99)
+
+const storage=new Map()
+globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}
+const realm=new Realm()
+realm.join('p1','Test')
+const samples=[],failures=[]
+function check(mode,name,actual,expected){
+  try{assert.deepEqual(actual,expected)}
+  catch{failures.push({mode,name,actual,expected})}
+}
+function train(g,level){
+  for(const key of Object.keys(g.levels)){
+    g.levels[key]=key==='hitpoints'?Math.max(10,level):level
+    g.skillXP[key]=xpForLevel(g.levels[key])*12
+  }
+  g.stats()
+  assert(validBuild(g))
+}
+for(const [mode,g] of [['Solo',new Game()],['Realm',realm.players.get('p1')]]){
+  const h=g.hero
+  h.bag=['vitalityRing']
+  assert(g.use(0))
+  check(mode,'wear',[h.hp,h.maxHp],[10,10])
+  check(mode,'food bonus',g.mealHealing(7),8)
+  g.stats()
+  h.hp=h.maxHp
+  const profile=structuredClone(g.character())
+  profile.hero.id='hero'
+  if(mode==='Realm')realm.join('p2','Return',profile)
+  const restored=mode==='Realm'?realm.players.get('p2'):new Game()
+  if(mode==='Solo')assert(restored.restoreCharacter(profile))
+  check(mode,'restore equipped',[restored.hero.hp,restored.hero.maxHp],[10,10])
+  profile.hero.hp=99999
+  assert(restored.restoreCharacter(profile))
+  assert(restored.hero.hp<=restored.hero.maxHp)
+  assert(g.unequip('ring'))
+  check(mode,'remove',[h.hp,h.maxHp],[10,10])
+  g.stats()
+  check(mode,'ordinary meal',g.mealHealing(7),7)
+  assert(g.use(h.bag.indexOf('vitalityRing')))
+  h.hp=0
+  g.respawn()
+  check(mode,'respawn with ring',[h.hp,h.maxHp],[10,10])
+  assert(g.unequip('ring'))
+
+  // Neutral target, equal trained skills, balanced stance, no armor, basic spell.
+  h.bag=[]
+  h.stance='balanced'
+  for(const tier of [1,3,10,12])for(const family of ['sword','bow','staff']){
+    const id=family+tier,w=ITEMS[id],level=w.requirement.level
+    train(g,level)
+    h.bag.push(id)
+    assert(g.use(g.bag.length-1))
+    if(family==='staff')assert(g.setStyle('magic'))
+    assert.equal(h.style,w.style)
+    const result=g.combatStats({beastSkill:level,species:'training'})
+    const seconds=w.stats['Seconds per hit'],speed=Math.round(seconds/.6)*.6
+    const effective=level+9
+    const maxHit=family==='staff'?2:Math.floor(.5+(level+(family==='sword'?9:8))*(w.stats.Power+64)/640)
+    const accuracy=1-(effective*64+2)/(2*(effective*(w.stats.Accuracy+64)+1))
+    const dps=accuracy*(maxHit/2+1/(maxHit+1))/speed
+    assert.equal(result.maxHit,maxHit,id)
+    assert.equal(result.speed,speed,id)
+    assert(Math.abs(result.accuracy-accuracy)<1e-10,id)
+    assert(Math.abs(result.dps-dps)<1e-10,id)
+    samples.push({mode,id,level,...result})
+  }
+  assert(g.unequip('weapon'))
+  train(g,65)
+  h.bag=['staff1','craftedBook4']
+  assert(g.use(0)&&g.setStyle('magic'))
+  const target={beastSkill:65},base=g.combatStats(target)
+  h.boosts={magic:.6}
+  assert(g.use(0))
+  assert(g.combatStats(target).accuracy>base.accuracy)
+  h.bag=Array(PACK_SIZE).fill('food')
+  g.tickActor(h,.6)
+  assert(h.inactive?.includes('shield'))
+  const after=g.combatStats(target)
+  check(mode,'expired magic boost, full bag',[after.accuracy,after.maxHit],[base.accuracy,base.maxHit])
+}
+const summary={items:Object.keys(gear).length,thresholds:thresholds.length,samples:samples.length,failures}
+if(process.argv[2])writeFileSync(process.argv[2]+'/coverage.json',JSON.stringify({summary,gear,thresholds,samples},null,2))
+console.log(JSON.stringify(summary))
+assert.equal(failures.length,0)

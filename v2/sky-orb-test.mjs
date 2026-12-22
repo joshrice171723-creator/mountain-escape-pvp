@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict'
+import {Realm} from './realm.js'
+const realm=new Realm(null,g=>g.hero.id==='caster')
+const [caster,friend,enemy,high,safe]=['caster','friend','enemy','high','safe'].map(id=>realm.join(id,id))
+for(const g of realm.players.values())Object.assign(g.hero,{x:0,z:-1,maxHp:100,hp:100,level:20})
+Object.assign(caster.hero,{x:0,z:141})
+assert(!caster.fireSkyOrb(0,-1))
+caster.hero.galleryY=114
+assert(!caster.fireSkyOrb(0,0))
+assert(!caster.fireSkyOrb(NaN,-1))
+assert(!caster.fireSkyOrb(500,-20))
+Object.assign(friend.hero,{x:0,z:141,galleryY:114})
+assert(!friend.fireSkyOrb(0,-1))
+Object.assign(friend.hero,{z:-1,galleryY:undefined})
+const party=new Set(['caster','friend'])
+for(const id of party)realm.social.parties.set(id,party)
+high.hero.level=26
+safe.hero.z=1
+assert(caster.fireSkyOrb(0,-1))
+assert(!caster.fireSkyOrb(0,-1))
+const orb=realm.skyOrb
+orb.tick(.5)
+assert.equal(orb.snapshot(enemy).skyShots[0].left,1.9)
+assert.equal(enemy.hero.hp,100)
+realm.social.parties.clear()
+orb.tick(1.9)
+assert.equal(enemy.hero.hp,65)
+assert.equal(caster.hero.skull,120)
+for(const g of [safe,friend,high])assert.equal(g.hero.hp,100)
+assert.equal(orb.snapshot(enemy).skyShots.length,0)
+assert(!caster.fireSkyOrb(0,-1))
+orb.tick(1.6)
+assert(caster.fireSkyOrb(0,-1200))
+assert(orb.snapshot(caster).skyShots[0].duration>7)
+console.log('Skywatch access, range, warning, impact, party, safety, level, skull and cooldown passed')
+assert(orb.snapshot(caster).skyShots[0].mine)
+assert(!orb.snapshot(enemy).skyShots[0].mine)
+orb.tick(4)
+const boss={id:'test-boss',species:'wyrm',boss:'hydra',x:0,z:-1,hp:100,maxHp:100,foe:'enemy'}
+const immune={...boss,id:'shield',immortal:true}
+const low={...boss,id:'low',hp:2}
+realm.sim.rivals.push(boss,immune,low)
+assert(caster.fireSkyOrb(0,-1,true))
+assert.equal(orb.snapshot(caster).skyShots.length,2)
+orb.tick(2.4)
+assert.equal(boss.hp,92)
+assert.equal(boss.foe,'enemy')
+assert.equal(low.hp,1)
+assert.equal(immune.hp,100)
+assert.equal(enemy.hero.hp,65)
+orb.tick(1.6)
+realm.prison={allowed:()=>false}
+assert(caster.fireSkyOrb(0,-1,true))
+orb.tick(2.4)
+assert.equal(boss.hp,92)
+console.log('Concurrent shots, shooter tracking, support, immunity, phase and loot protection passed')

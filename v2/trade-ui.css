@@ -1,0 +1,54 @@
+#player-trade[hidden]{display:none}
+#player-trade{
+ position:fixed;inset:0;z-index:115;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;
+ padding:10px;background:#0e0b099e;color:#f7e7c6;overflow-wrap:anywhere
+}
+#player-trade,#player-trade *{box-sizing:border-box}
+#player-trade section{
+ width:min(430px,100%);min-width:0;max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:auto
+}
+#player-trade[data-status=open] section{width:min(632px,100%)}
+#player-trade :is(h2,h3,p){margin:0;text-align:center}
+#player-trade h3{padding-top:10px}
+#player-trade article{padding-block:10px;min-height:0;display:flex;flex-direction:column;gap:8px}
+#player-trade[data-status=open] article{min-height:167px}
+#player-trade :is(.trade-sides,.trade-controls,footer){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+}
+.trade-sides{min-height:0;flex:1 1 auto}
+.trade-sides>div{display:flex;flex-direction:column;min-height:0}
+.trade-sides strong{display:block;text-align:center;padding:5px 2px 8px}
+.trade-entries{overflow:auto;overscroll-behavior:contain;min-height:63px;scrollbar-width:thin;padding:0 7px}
+.trade-row{display:flex;align-items:center;gap:7px;min-height:43px;padding:4px 6px}
+.trade-row :is(img,svg){width:30px;height:30px;display:block;object-fit:contain}
+#player-trade :is(input,button){min-width:0;cursor:pointer}
+#player-trade footer{padding-top:8px}
+#player-trade footer>:is(p,.trade-controls,button:only-of-type){grid-column:1/-1}
+#player-trade .trade-controls{grid-template-columns:1fr 85px auto;align-items:center}
+#player-trade button.trade-row{width:100%;text-align:left}
+#player-trade button.trade-row::after{content:'−';margin-left:auto;font-weight:bold}
+#player-trade button:disabled{opacity:.64;cursor:default}
+
+/* Keep the live pack alongside the offer, including on narrow touch screens. */
+body:has(#player-trade[data-status=open]) #field-dock{z-index:116}
+body:has(#player-trade[data-status=open]) #field-dock :is(#menus,.fp-info,[data-action=fold]){display:none}
+body:has(#player-trade[data-status=open]) #field-dock .fp-body{margin-bottom:6px}
+#field-dock [data-action=offer]:disabled::after{content:'Offered';position:absolute;inset:35% 0 auto;background:#100d08ed;color:#ffe4a7;font-size:14px}
+#player-trade[data-status=open]{padding-right:calc(var(--dock-w) + var(--map-right) + 18px)}
+html.touch-play #player-trade[data-status=open]{padding-right:var(--tl-end)}
+@media(max-height:560px),(max-width:720px){
+ #player-trade article{gap:4px;padding-block:4px}
+ #player-trade[data-status=open] article{min-height:130px}
+ #player-trade h3{padding-top:4px}
+ .trade-sides strong{padding:3px 1px}
+ .trade-entries{padding:0 3px}
+ .trade-row{min-height:34px;padding:3px;gap:4px}
+ .trade-row :is(svg,img){width:24px;height:24px}
+ #player-trade :is(.trade-sides,.trade-controls,footer){gap:4px}
+ #player-trade .trade-controls{grid-template-columns:1fr 63px auto}
+ #player-trade footer{padding-top:4px}
+}
+@media(max-width:670px) and (min-height:501px){
+ html:not(.touch-play) #player-trade[data-status=open]{padding:5px 5px calc(var(--dock-h) + var(--foot) + 8px)}
+ html:not(.touch-play) #player-trade[data-status=open] section{max-height:calc(100dvh - var(--dock-h) - var(--foot) - 15px)}
+}

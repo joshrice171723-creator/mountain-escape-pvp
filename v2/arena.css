@@ -1,0 +1,131 @@
+/* One scroll surface for the match. Keep terms next to the stakes when
+   the journal can fit both. Only long item lists scroll independently. */
+#journal[open][data-page=arena]{width:min(1030px,97vw);height:fit-content;max-height:calc(100dvh - 16px)}
+#journal[open]:has(.arena-guide){width:min(630px,96vw)}
+#journal[open][data-page=arena] .journal-body{flex:auto;scroll-padding-block:6px 65px}
+#journal .arena,#journal .arena *{box-sizing:border-box;min-width:0}
+#journal .arena{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow-wrap:anywhere}
+#journal .arena :is(button,select,input){touch-action:manipulation;text-transform:none;font:inherit;line-height:1.1;min-height:36px;border-radius:3px}
+#journal .arena :is(button,select):enabled{cursor:pointer}
+#journal .arena button:disabled{cursor:default;opacity:.62}
+#journal .arena p{margin:3px 0}
+#journal .arena small{font-size:16px;text-align:center;line-height:1.18}
+#journal .arena svg{display:block;flex:none;width:24px;height:24px;filter:drop-shadow(0 2px 1px #1007038c)}
+#journal .arena :is(.arena-header,.arena-title,.arena-rating,label,.arena-gold,.arena-quantity,.arena-quantity b,.arena-coins,.arena-actions,.arena-caption){
+ display:flex;align-items:center;gap:8px
+}
+#journal .arena :is(.arena-header,.arena-gold,.arena-rules label){justify-content:space-between}
+#journal .arena .arena-title{font:700 22px/1.15 Georgia,serif}
+#journal .arena .arena-title svg{width:51px;height:51px}
+#journal .arena .arena-rating{order:-1;gap:5px}
+#journal .arena .arena-title{order:-2}
+#journal .arena .arena-header label{margin-left:auto}
+#journal .arena :is(select,input){padding:5px 9px}
+#journal .arena .arena-header select{min-width:135px;max-width:245px}
+#journal .arena input{width:136px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+#journal .arena-match{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(345px,1fr);align-items:start;gap:14px}
+#journal .arena-kit{display:flex;flex-direction:column;gap:9px}
+#journal .arena-notes{order:4;display:grid;gap:6px}
+#journal .arena-notes:empty{display:none}
+#journal .arena-board{display:grid;grid-template-columns:minmax(0,1fr) 28% minmax(0,1fr);gap:7px}
+#journal .arena-board>div{display:grid;grid-template-rows:auto 1fr auto;padding:8px;position:relative}
+#journal .arena-board b{text-align:center;font-size:17px;line-height:1.15;padding:0 0 6px;display:flex;justify-content:center;align-items:center;gap:5px}
+#journal .arena-board b svg{height:34px;width:34px}
+#journal .arena-board .arena-equipment{grid-template-rows:auto 1fr}
+#journal .arena-gear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:35px;align-content:center;gap:3px}
+#journal .arena-gear span{display:grid;place-items:center;border-radius:2px}
+#journal .arena-gear svg{width:100%;max-width:32px;height:30px}
+#journal .arena-offer{display:flex;flex-direction:column;gap:3px;overflow:auto;max-height:147px;padding-block:5px;scrollbar-width:thin}
+#journal .arena-empty{display:grid;justify-items:center;gap:6px;margin:auto}
+#journal .arena-empty svg{width:38px;height:38px}
+#journal .arena .arena-coins{justify-content:center;padding-top:6px;font-size:19px;font-weight:700;line-height:1;min-height:32px}
+#journal .arena-stakes .arena-item{display:flex;align-items:center;gap:5px;min-height:36px;flex:none;padding:3px;font-size:16px;text-align:left;line-height:1.08}
+#journal .arena-stakes .arena-item svg{width:27px;height:27px}
+#journal .arena-stakes i{margin-left:auto;font:20px Georgia,serif}
+#journal .arena-rules{display:grid;align-content:start;gap:8px;padding:15px}
+#journal .arena-caption{justify-content:center;font:700 19px/1.15 Georgia,serif}
+#journal .arena-styles,#journal .arena-flags{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#journal .arena-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+#journal .arena-rules :is(button,span){display:flex;align-items:center;gap:5px;justify-content:center;min-height:36px;padding:4px;font-size:16px;text-align:center;line-height:1.08}
+#journal .arena-rules .arena-options button{justify-content:flex-start;padding-left:9px}
+#journal .arena-flags button:before{display:grid;flex:none;place-content:center;content:'';width:14px;height:14px;border-radius:2px}
+#journal .arena-flags button[aria-pressed=true]:before{content:'✓';font:700 14px Arial,sans-serif}
+#journal .arena-series{grid-template-columns:repeat(6,minmax(0,1fr))}
+#journal .arena-series button{grid-column:span 2}
+#journal .arena-series button:nth-child(n+4){grid-column:span 3}
+#journal .arena-series button:last-child:nth-child(4),#journal .arena-series span{grid-column:1/-1}
+#journal .arena-rules select{width:86px}
+#journal .arena-read .arena-styles{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+#journal .arena-read.locked .arena-flags{grid-template-columns:1fr}
+#journal .arena-pack{display:grid;gap:7px;padding:8px}
+#journal .arena .arena-quantity{gap:5px}
+#journal .arena-quantity b{font-size:17px}
+#journal .arena-quantity small{margin-right:auto;font-size:15px}
+#journal .arena-quantity button{min-width:42px}
+#journal .arena-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-height:140px;overflow:auto;scrollbar-width:thin}
+#journal .arena-grid button{display:grid;position:relative;place-items:center;align-content:center;gap:1px;height:67px;padding:2px}
+#journal .arena-grid button span{font-size:14px;max-width:100%;overflow:hidden;line-height:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#journal .arena-grid button b{position:absolute;right:0;top:0;padding:0 3px;font-size:14px}
+#journal .arena-grid svg{width:33px;height:33px}
+#journal .arena-error:empty{display:none}
+#journal .arena-clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+#journal .arena .arena-actions{position:sticky;bottom:0;justify-content:center;z-index:2;padding:7px}
+#journal .arena-actions button,#journal .arena-guide>button{flex:1;max-width:305px;min-height:43px;font-size:19px;font-weight:700}
+#journal .arena-guide{text-align:center;justify-items:center;padding:18px}
+#journal .arena-guide>button{width:100%}
+@media(max-width:935px){
+ #journal .arena-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #journal .arena-match{gap:9px}
+ #journal .arena-rules{padding:10px}
+ #journal .arena-quantity{flex-wrap:wrap}
+ #journal .arena-quantity b{margin-right:auto}
+ #journal .arena-quantity small{order:5;width:100%}
+}
+@media(max-width:800px){
+ #journal[open][data-page=arena]{width:min(660px,97vw)}
+ #journal .arena-match{grid-template-columns:minmax(0,1fr)}
+ #journal .arena-header{flex-wrap:wrap}
+ #journal .arena .arena-title{font-size:19px}
+ #journal .arena .arena-title svg{width:38px;height:38px}
+ #journal .arena .arena-header label{flex:1 1 100%;justify-content:space-between}
+ #journal .arena .arena-header select{flex:1;max-width:none}
+}
+@media(max-width:545px){
+ #journal .arena,#journal .arena-kit{gap:7px;font-size:16px}
+ #journal .arena .arena-title{font-size:17px}
+ #journal .arena .arena-rating svg{width:18px;height:18px}
+ #journal .arena .arena-header{gap:4px}
+ #journal .arena-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #journal .arena-board>div{padding:5px}
+ #journal .arena-board .arena-equipment{grid-column:1/-1;order:3;padding:4px}
+ #journal .arena-board .arena-equipment b{font-size:14px;padding-bottom:3px}
+ #journal .arena-gear{grid-template-columns:repeat(9,minmax(0,1fr));grid-auto-rows:29px;gap:2px}
+ #journal .arena-gear svg{max-width:26px;height:25px}
+ #journal .arena-board b{font-size:16px}
+ #journal .arena-board b svg{width:25px;height:25px}
+ #journal .arena .arena-coins{gap:3px;font-size:16px}
+ #journal .arena-coins svg{width:19px;height:19px}
+ #journal .arena-offer{max-height:121px;min-height:62px}
+ #journal .arena-empty svg{width:26px;height:26px}
+ #journal .arena-stakes .arena-item{font-size:14px;gap:3px;line-height:1.05;padding:3px}
+ #journal .arena-stakes .arena-item svg{width:22px;height:22px}
+ #journal .arena-rules :is(button,span){font-size:15px;line-height:1.08;gap:4px;min-height:42px;padding:3px}
+ #journal .arena-flags button:before{width:12px;height:12px}
+ #journal .arena-styles button{flex-direction:column}
+ #journal .arena-styles svg{width:20px;height:20px}
+ #journal .arena small{font-size:15px}
+ #journal .arena-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #journal .arena-grid button span{font-size:13px}
+ #journal .arena-grid svg{width:31px;height:31px}
+ #journal .arena .arena-gold{gap:4px;flex-wrap:wrap}
+ #journal .arena-gold label{gap:4px}
+ #journal .arena-gold input{width:90px;font-size:16px}
+ #journal .arena .arena-actions{gap:5px;padding:5px 2px}
+ #journal .arena-actions button{font-size:16px;padding:3px}
+ #journal .arena-guide{padding:8px}
+}
+@media(max-width:370px){
+ #journal .arena-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #journal .arena-gold small{margin:auto}
+ #journal .arena-flags:not(.arena-options) button{flex-direction:column}
+}

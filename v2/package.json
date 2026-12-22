@@ -1,0 +1,27 @@
+{
+  "name": "riftmarch",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Riftmarch local multiplayer wilderness RPG",
+  "main": "main.js",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node rules-test.mjs && node gear-storage-test.mjs && node hands-test.mjs && node social-test.mjs && node integration-test.mjs && node navigation-test.mjs && node pass-test.mjs && node progression-test.mjs && node drops-test.mjs && node region-test.mjs && node wild-test.mjs && node habitat-test.mjs && node spider-test.mjs && node nyra-test.mjs && node potion-test.mjs && node travel-test.mjs && node equipment-test.mjs && node market-test.mjs && node realm-test.mjs && node movement-test.mjs && node rival-death-test.mjs && node npc-shop-test.mjs && node practice-shop-test.mjs && node companions-test.mjs && node companion-pack-test.mjs && node pvp-death-test.mjs && node immortality-test.mjs && node boss-test.mjs && node duel-test.mjs && node arena-navigation-test.mjs && node arena-chase-test.mjs && node special-test.mjs && node retaliation-test.mjs && node combat-test.mjs && node balance-test.mjs && node magic-test.mjs && node exchange-test.mjs && node territories-test.mjs && node renown-test.mjs && node server-test.mjs",
+    "test:online": "node online-test.mjs",
+    "test:browser": "node browser-test.mjs",
+    "test:phone": "node phone-test.mjs",
+    "build": "node build.mjs && node export-samples.mjs && node atelier-build.mjs && node guide-build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "esbuild": "^0.25.12",
+    "playwright-core": "^1.56.1",
+    "three": "^0.180.0",
+    "ws": "^8.23.4"
+  }
+}

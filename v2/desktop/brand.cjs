@@ -1,0 +1,35 @@
+// Set the product name and the game shield in the unsigned Windows runtime.
+const {createRequire}=require('node:module')
+const {resolve}=require('node:path')
+const fs=require('node:fs')
+const assert=require('node:assert/strict')
+const [base,icon,out,deps,build]=process.argv.slice(2)
+const load=createRequire(resolve(deps,'package.json'))
+const {NtExecutable,NtExecutableResource}=load('pe-library')
+const {Data,Resource}=load('resedit')
+const exe=NtExecutable.from(fs.readFileSync(base))
+const res=NtExecutableResource.from(exe)
+const images=Data.IconFile.from(fs.readFileSync(icon)).icons
+const [group]=Resource.IconGroupEntry.fromEntries(res.entries)
+Resource.IconGroupEntry.replaceIconsForResource(res.entries,group.id,group.lang,images.map(i=>i.data))
+const [info]=Resource.VersionInfo.fromEntries(res.entries)
+const [lang]=info.getAllLanguagesForStringValues()
+const name='Mountain Escape PvP'
+assert.match(build,/^\d{1,4}$/)
+info.setProductVersion(0,+build,0,0,lang.lang)
+info.setFileVersion(0,+build,0,0,lang.lang)
+info.setStringValues(lang,{
+  CompanyName:'',FileDescription:name,ProductName:name,
+  InternalName:name+'.exe',OriginalFilename:name+'.exe'
+})
+info.outputToResourceEntries(res.entries)
+res.outputResource(exe)
+const data=Buffer.from(exe.generate())
+const after=NtExecutableResource.from(NtExecutable.from(data))
+const [readback]=Resource.VersionInfo.fromEntries(after.entries)
+const values=readback.getStringValues(lang)
+assert.equal(values.ProductName,name)
+assert.equal(values.FileVersion,'0.'+build+'.0.0')
+assert.equal(Resource.IconGroupEntry.fromEntries(after.entries)[0].icons.length,images.length)
+fs.writeFileSync(out,data)
+console.log(values.FileDescription,values.FileVersion,'validated',images.length,'icon sizes')

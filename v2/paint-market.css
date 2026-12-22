@@ -1,0 +1,198 @@
+/* Merchant's scales. All metal, cloth and trays belong to the same guild mark. */
+#journal[open][data-page=exchange],#player-trade[data-status] section{
+ --market-seal:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 84"><path d="M18 4H78V58L48 81 18 58Z" fill="%23591c14" stroke="%23331508" stroke-width="4"/><path d="M22 7H74V56L48 75 22 56Z" fill="%238b2e1b" stroke="%23e1ad61" stroke-width="2"/><path d="M24 7H35L32 61 24 55ZM60 7H71V55L64 60Z" fill="%23651f19"/><path d="M46 17h4l2 39 10 5H34l10-5Z" fill="%23f6c879" stroke="%23461f0e" stroke-width="2"/><path d="M6 44 20 20 33 44M63 44 76 20 90 44M20 20v24m56-24v24" fill="none" stroke="%23ffe0a5" stroke-width="2.5" stroke-linejoin="round"/><path d="M2 43H37Q34 54 20 55 6 54 2 43ZM59 43H94Q90 55 76 55 63 54 59 43Z" fill="%23bc7134" stroke="%2342200b" stroke-width="2"/><path d="M4 44H35L31 48H8ZM61 44H92L88 48H65Z" fill="%23ffe9a0"/><path d="M14 17 23 16 40 21 48 14 56 21 73 16 82 17 76 23 55 26 48 33 41 26 20 23Z" fill="%23e6a551" stroke="%2353220b" stroke-width="2"/><path d="M16 18 40 23 48 16 56 23 80 18M35 61h26" fill="none" stroke="%23ffecaf" stroke-width="2"/><path d="M48 7 53 14 48 21 43 14Z" fill="%23ffe39b"/><circle cx="48" cy="24" r="3.5" fill="%23215448" stroke="%23fff5b7" stroke-width="2"/><path d="M48 36V54M40 63L48 69 56 63" fill="none" stroke="%23fff4bf" stroke-width="2"/></svg>');
+ --west-square:url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 164" fill="none" stroke="%23e5b275" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 101 38 67 49 76 91 26 129 70M71 61 94 49 99 61 109 49M185 61 213 14 252 69 260 59 278 82 301 53 329 92M194 46 210 35 217 48 226 34M33 99 90 37 88 47 68 72M199 66 210 40M222 60 237 73M293 77 302 65 321 92M117 24l11 3 9-7m113 6 7 2 6-5m-2 14 7 2 6-5"/><path stroke-width="3.3" d="M133 144V82l-13 3 32-39 32 39-13-3v60M122 83l30-9 31 9M154 46V8l26 4-9 6 8 6-25-2M146 140v-22q6-14 12 0v23M137 90l15-4 15 4M151 95v6m7-7v6"/><path d="M138 71l12-15-7 13m15-10 14 17M138 93v6m26-6v6M137 126v13m29-21v12M135 106h34m-32 4h9m14 0h9"/><path stroke-width="3.5" d="M36 102H120L93 76H60ZM60 78l20 24 13-25M43 104v38m70-38v39m-62-2v-16h53v16m-60-34q8 13 17 0 9 14 17 0 9 14 18 0 8 13 16 0M190 144v-42h111l-37-30h-41l-33 30M297 102v42M203 144v-18h78v17"/><path d="M72 102 56 84m30 18 13-19m-47 49h51m-42 2v7m12-7v7m13-7v7m9-7v7M213 100l17-28m5 0-6 30m12-30 4 28m1-27 17 27m-10-27 29 28M193 104q9 14 18 0 10 14 18 0 8 14 17 0 8 14 16 0 9 14 17 0 9 14 17 0M207 130h70m-70 5h70m-70 4h70M60 123q2-11 6-4 5-8 10 3m148 1q0-12-3-11h9q-3-2-3 11m13 0a7 6 0 1 1 13 0m9-7h14l-2 8h-9zM12 147h309M44 152h67m15 4h133m-21-4h69"/></svg>');
+ --ink-brown:#38200f;
+ --wine:#782e1b;
+ --sun:#ffd98b;
+ --ruled:#6c371b47;
+ --gilt:#d39a58;
+ --page-shadow:inset 0 0 18px #54230640,0 2px 6px #190b05b3;
+ --binding:linear-gradient(to right,#451f0d42,transparent 11px);
+ color:#ffebc8;background:linear-gradient(#220d0652,#2b140847),var(--hide-art) center/100% 100%;
+ border:12px solid #955525;border-image:var(--rim-art) 32 / 12px stretch;
+ border-radius:2px;outline:1px solid #2b1206;outline-offset:0;
+ padding:10px 12px;box-shadow:inset 0 0 21px #100701be,0 9px 28px #000b;
+ font:600 17px/1.16 "Barlow Condensed",sans-serif;text-shadow:0 1px 2px #100703;
+ font-variant-numeric:tabular-nums;scrollbar-color:#a57643 #321608
+}
+#journal[open][data-page=exchange]>.journal-body,#player-trade[data-status] article{
+ background:none;border:0;box-shadow:none;padding-inline:0;color:inherit
+}
+#journal[open][data-page=exchange]>.journal-body{padding-block:0}
+#journal[open][data-page=exchange]>header,#player-trade[data-status] h2{
+ padding:0 0 7px;background:none;border-bottom:3px double #bf8b4b9e;
+ text-transform:none;letter-spacing:.02em;text-shadow:0 2px #160905;color:#ffe5ad
+}
+#journal[open][data-page=exchange]>header span,#player-trade[data-status] h2{
+ display:flex;align-items:center;justify-content:center;font:700 24px/1.15 Georgia,serif
+}
+#journal[open][data-page=exchange]>header span:before,#player-trade[data-status] h2:before{
+ content:'';flex:none;background:var(--market-seal) center/contain no-repeat;
+ width:54px;height:46px;margin-right:10px;filter:drop-shadow(0 2px 2px #150800)
+}
+#journal[open][data-page=exchange] :is(input,select),#player-trade[data-status] input{
+ min-height:36px;max-width:100%;min-width:0;border:1px solid #b58854;border-radius:2px;
+ background:#1e0f09b8;color:#fff2d3;padding:4px 9px;font:inherit;box-shadow:inset 0 2px 5px #120700;
+ color-scheme:dark;cursor:auto
+}
+#journal[open][data-page=exchange] input::placeholder{color:#dcc3a4}
+#journal[open][data-page=exchange] option{background:#321809}
+#journal[open][data-page=exchange] :is(header,.town-exchange) button,
+#player-trade[data-status] footer button{
+ min-height:37px;min-width:0;border:1px solid #9a6b40;border-radius:4px;text-transform:none;
+ color:#fff2cf;font:inherit;font-weight:700;cursor:pointer;text-shadow:0 1px 2px #1b0901,0 1px 3px #1a0701;
+ padding:5px 11px;background:var(--carved-plate);
+ box-shadow:inset 0 1px #fff1aa40,inset 0 -2px 2px #23100793,0 2px 3px #1206028c
+}
+#journal[open][data-page=exchange] header button{font:700 25px/1 Georgia,serif;padding:0;width:38px}
+#journal[open][data-page=exchange] header button:last-child{background:linear-gradient(#80271699,#580f0bba),var(--carved-plate)}
+#journal[open][data-page=exchange] .town-exchange button.ex-action,
+#player-trade[data-status] footer button:is([data-trade=acceptTrade],[data-trade=confirmTrade]){
+ background:linear-gradient(#5f1a0ac7,#861f11d4),var(--key-art) center/100% 100%;
+ color:#fff1c1;border:1px solid #daa45b;box-shadow:inset 0 0 0 2px #572009a6,inset 0 2px #ffeabc4d,0 2px 3px #18080085;
+ text-shadow:0 1px 2px #260b03;padding-inline:18px;white-space:nowrap
+}
+#journal[open][data-page=exchange] button:disabled,#player-trade[data-status] footer button:disabled{cursor:default;filter:saturate(.38)}
+#journal[open][data-page=exchange] button:enabled:hover,#player-trade[data-status] footer button:enabled:hover{
+ filter:brightness(1.18);border-color:#f6c675
+}
+#journal[open][data-page=exchange] .ex-heading{
+ color:#ecd4b1;background:none;border:0;box-shadow:none
+}
+.ex-purse,.ex-total{color:var(--sun);font-weight:700}
+.ex-earned{font-size:.95em}
+#journal[open][data-page=exchange] .ex-tabs button[aria-pressed=true]{
+ background:linear-gradient(#8027169e,#641c0bc2),var(--carved-plate);
+ border-color:#e7b36e;box-shadow:inset 0 -3px #e4ad61,inset 0 0 12px #301309,0 1px 4px #140600
+}
+#journal[open][data-page=exchange] .ex-side{
+ background:linear-gradient(100deg,#2a1008a1,#180b068c);border:1px solid #9b6940;
+ border-radius:2px;box-shadow:inset 0 1px 7px #140603bd;scrollbar-color:#ab7b49 #261006
+}
+#journal[open][data-page=exchange] :is(.ex-side,.ex-pack) button{
+ background:none;border:none;border-bottom:1px solid #dda56242;box-shadow:none;
+ padding:6px;border-radius:0;font-weight:600
+}
+#journal[open][data-page=exchange] .ex-side button[aria-pressed=true]{
+ color:#ffe6a8;background:linear-gradient(100deg,#9e3b1aaf,#7a240d6b);box-shadow:inset 3px 0 #f7b859
+}
+#journal[open][data-page=exchange] .ex-side button:hover{background-color:#d1955127}
+#journal[open][data-page=exchange] .ex-icon{
+ background:radial-gradient(ellipse,#624329,#2b170b);color:#ffc868;
+ border:1px solid #ae7643;border-radius:3px;box-shadow:inset 0 1px 4px #180702;
+ filter:drop-shadow(0 1px 1px #391a0d50)
+}
+#journal[open][data-page=exchange] :is(.ex-guide,.ex-pack,.ex-table),
+#player-trade[data-status] .trade-sides>div{
+ color:var(--ink-brown);text-shadow:none;border:1px solid #b48046;border-radius:2px;
+ background:var(--binding),var(--vellum);box-shadow:var(--page-shadow);scrollbar-color:#83552d #bf935c65
+}
+#journal[open][data-page=exchange] .ex-guide strong{font:700 22px Georgia,serif;color:var(--wine)}
+#journal[open][data-page=exchange] .ex-table>.ex-columns{
+ font-weight:700;letter-spacing:.035em;color:var(--wine);background:#a75f1b26;border-bottom:3px double #84552d91
+}
+.ex-row{border-bottom:1px solid var(--ruled)}
+.ex-row:nth-child(2n){background:#a05b220d}
+#journal[open][data-page=exchange] .ex-row button,
+#journal[open][data-page=exchange] .ex-pack button{
+ background:none;border:none;border-radius:0;color:var(--ink-brown);box-shadow:none;
+ font-weight:600;text-shadow:none
+}
+#journal[open][data-page=exchange] .ex-row button.ex-columns:disabled{opacity:1;color:#65513a;filter:none}
+#journal[open][data-page=exchange] .ex-row>button:first-child{
+ font:24px Georgia,serif;color:#77451d;padding:0
+}
+#journal[open][data-page=exchange] .ex-row>button:first-child[aria-pressed=true]{color:#932310}
+#journal[open][data-page=exchange] .ex-pack button{border:1px solid #72401957;background-color:#f9d28d6b}
+#journal[open][data-page=exchange] :is(.ex-pack,.ex-row) button:enabled:hover,
+#player-trade[data-status] button.trade-row:enabled:hover{
+ background-color:#b5763144;filter:none
+}
+#journal[open][data-page=exchange] :is(.ex-pack,.ex-row) button.ex-columns[aria-pressed=true],
+#journal[open][data-page=exchange] .ex-pack button[aria-pressed=true]{
+ background-color:#b4571f38;box-shadow:inset 3px 0 var(--wine),inset 0 0 0 1px #7a3518a3;color:#551d0b
+}
+#journal[open][data-page=exchange] .ex-footer{
+ color:#f0dbb3;background:#21100a8c;border:1px solid #bd8c50;border-radius:1px;box-shadow:inset 0 1px 7px #210900
+}
+#journal[open][data-page=exchange] .ex-order{color:#fff0c9}
+#journal[open][data-page=exchange] .ex-short{color:#ffa894}
+/* Paired offer pages. Separate scroll areas keep both signatures in view. */
+#player-trade[data-status] .trade-sides{
+ gap:0;background:#2c140b;
+ box-shadow:0 2px 7px #160901;grid-template-rows:minmax(0,1fr)
+}
+#player-trade[data-status] .trade-sides>div:first-child{
+ --binding:linear-gradient(to left,#37180b80,transparent 15px);
+ border-radius:4px 0 0 4px;border-right:1px solid #582e15
+}
+#player-trade[data-status] .trade-sides>div:last-child{
+ --binding:linear-gradient(to right,#4a200b92,transparent 14px);
+ border-radius:0 4px 4px 0;border-left:1px solid #522610
+}
+#player-trade[data-status] .trade-sides h3{font:700 19px Georgia,serif;color:var(--wine)}
+#player-trade[data-status] .trade-sides strong{color:#693b18;border-bottom:3px double #8a572a91}
+#player-trade[data-status] .trade-sides .ready{color:#27430c}
+#player-trade[data-status] .trade-sides .ready:before{content:'✓ ';font-weight:700}
+#player-trade[data-status] .trade-row{
+ background:none;color:var(--ink-brown);border:0;border-bottom:1px solid var(--ruled);font:inherit
+}
+#player-trade[data-status] button.trade-row:after{color:#802306;font-size:21px}
+#player-trade[data-status] footer button:is([data-trade=acceptTrade],[data-trade=confirmTrade]){
+ background:linear-gradient(#375014bd,#1c350ed4),var(--key-art) center/100% 100%;
+ box-shadow:inset 0 0 0 2px #1f2f0b9c,inset 0 2px #faffe04f,0 2px 5px #170704
+}
+#player-trade[data-status] .trade-change{color:#ffdb86}
+#player-trade[data-status] .trade-pending{color:#ecd5b3}
+#player-trade[data-status] .trade-controls{padding-inline:7px}
+#player-trade[data-status] :is(.trade-controls,article>p){color:#f4dbb7}
+@media(max-width:820px),(max-height:565px){
+ #journal[open][data-page=exchange],#player-trade[data-status] section{
+  border-width:8px;border-image-width:8px;padding:5px;font-size:15px
+ }
+ #journal[open][data-page=exchange]>header,#player-trade[data-status] h2{padding:0 0 3px}
+ #journal[open][data-page=exchange]>header span,#player-trade[data-status] h2{font-size:19px}
+ #journal[open][data-page=exchange]>header span:before,#player-trade[data-status] h2:before{
+  width:37px;height:31px;margin-right:6px
+ }
+ #journal[open][data-page=exchange] :is(input,select),
+ #journal[open][data-page=exchange] :is(header,.town-exchange) button,
+ #player-trade[data-status] :is(input,footer button){
+  min-height:31px;padding:3px 5px
+ }
+ #journal[open][data-page=exchange] header button{width:32px}
+ #journal[open][data-page=exchange] .town-exchange button.ex-action,
+ #player-trade[data-status] footer button:is([data-trade=acceptTrade],[data-trade=confirmTrade]){padding-inline:9px}
+ #journal[open][data-page=exchange] :is(.ex-side,.ex-pack) button{padding:3px;gap:5px}
+ #player-trade[data-status] .trade-sides h3{font-size:15px}
+}
+@media(max-width:480px){
+ #journal[open][data-page=exchange] .ex-row button.ex-columns{padding-inline:2px}
+ #journal[open][data-page=exchange] .ex-row button.ex-columns .ex-icon{width:21px;height:21px}
+}
+
+
+/* The market engraving sits in the spare leather below the last index tab. */
+@media(min-width:621px){
+ #journal[open][data-page=exchange] .ex-side{display:flex;flex-direction:column}
+ #journal[open][data-page=exchange] .ex-side button{flex:none}
+ #journal[open][data-page=exchange] .ex-side:after{
+  content:'';flex:1;min-height:0;background:var(--west-square) center bottom/contain no-repeat;opacity:.63
+ }
+}
+#journal[open][data-page=exchange] .ex-guide:before{
+ content:'';display:block;height:clamp(58px,14dvh,116px);margin:0 auto 10px;
+ background:var(--west-square) center/contain no-repeat;filter:brightness(.41)
+}
+#journal[open][data-page=exchange] .ex-pack{
+ background:linear-gradient(#fff5db72,#fff5db72),
+   var(--west-square) right 18px bottom 10px / min(39%,300px) auto no-repeat,var(--vellum);
+ background-blend-mode:soft-light,multiply,normal,normal
+}
+
+@media(max-height:470px){
+ #journal[open][data-page=exchange] .ex-guide{padding:11px}
+ #journal[open][data-page=exchange] .ex-guide p{margin:7px auto 10px}
+ #journal[open][data-page=exchange] .ex-guide:before{height:47px;margin-bottom:5px}
+}

@@ -1,0 +1,82 @@
+#hud .social{position:absolute;inset:0;z-index:60;font-size:16px;pointer-events:none}
+.social section{position:absolute;left:var(--edge);background:linear-gradient(105deg,#221b16f5,#171412db);border:1px solid #a07b48;border-radius:5px;box-shadow:0 2px 6px #0007;padding:5px}
+#hud .social button{background:linear-gradient(#56412e,#30241c);border:1px solid #997446;border-radius:3px;padding:2px 8px;color:#ffdc92;white-space:nowrap}
+#hud .social button:disabled{pointer-events:none;background:transparent;border-color:transparent}
+.realmChat{bottom:var(--edge);width:clamp(260px,calc(50vw - 250px),380px)}
+.realmChat form,.companions header,.invite{display:flex;gap:5px;align-items:center;justify-content:space-between}
+.realmChat input{pointer-events:auto;min-width:0;flex:1;background:#100f0d99;border:0;padding:5px;color:#fff3cc;font:inherit;outline-color:#e3bf78}
+.realmChat input::placeholder{color:#cbbda1}
+.messages{line-height:1.25;overflow-wrap:anywhere}
+.messages:not(:empty){padding:2px 4px 6px}
+.messages b{color:#ffcf76}
+.messages .group{color:#78e8c8}
+.realmChat.writing{width:min(420px,94vw);pointer-events:auto;background:#1c1613f7}
+.writing .messages{max-height:30dvh;overflow:auto;user-select:text;scrollbar-color:#ab854b #211813}
+.companions{top:196px;width:165px;color:#ffe3a1;max-height:max(112px,calc(100dvh - 350px));overflow:auto;pointer-events:auto;scrollbar-width:thin}
+.member{display:grid;grid-template-columns:1fr auto;gap:1px 5px;margin-top:4px}
+.member span,.playerMenu strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member small{align-self:center}
+.health{grid-column:1/-1;height:12px;border:1px solid #9c7146;border-radius:3px;background:linear-gradient(90deg,#c53c2f var(--hp),#190d09 var(--hp));box-shadow:inset 0 2px #ffffff30,inset 0 -3px #0003}
+.social .playerMenu,.offline-menu .playerMenu{position:fixed;width:175px;max-height:85dvh;overflow:auto;padding:9px;pointer-events:auto;z-index:65}
+#hud .offline-menu .playerMenu button{color:#ffd9a4;background:#3f2918;border:1px solid #987646}
+.playerMenu strong{display:block;text-align:center;padding:3px;color:var(--gold)}
+#hud .playerMenu button{width:100%;margin-top:4px;text-align:left;padding:6px 9px}
+#hud .playerMenu .attack{color:#ffada2}
+@media(max-width:959px),(max-height:620px){
+  .social .realmChat{bottom:122px;width:min(300px,80vw)}
+  .social .companions{top:145px;width:147px;max-height:max(80px,calc(100dvh - 415px));font-size:14px}
+}
+@media(max-height:490px){
+  .social .companions{top:110px;max-height:max(65px,calc(100dvh - 290px))}
+  .social .realmChat{bottom:95px;width:36vw;font-size:14px}
+  .social .realmChat.writing{width:min(380px,90vw)}
+}
+@media(min-width:960px) and (min-height:621px){
+}
+@media(max-width:670px) and (min-height:501px){
+  .social .realmChat{bottom:calc(var(--dock-h) + 107px);width:min(290px,94vw);padding:3px;font-size:14px}
+  .social .realmChat.writing{width:94vw}
+  .social .companions{top:156px;max-height:max(72px,calc(100dvh - var(--dock-h) - 349px));width:136px}
+}
+@media(max-width:670px) and (min-height:501px){
+  .realmChat:not(.writing) form button:disabled{display:none}
+  .social .realmChat:not(.writing) input{font-size:14px;min-height:29px}
+  .social .companions{top:calc(var(--map-top) + 155px);width:122px;max-height:max(80px,calc(100dvh - var(--dock-h) - var(--foot) - 336px))}
+  .social .companions .member{font-size:13px}
+}
+@media(max-width:670px),(max-height:500px){
+  .social .realmChat.writing{bottom:max(var(--foot,8px),calc(var(--keyboard,0px) + 8px));left:3vw;width:94vw;padding:6px}
+  body:has(.realmChat.writing) #hud{z-index:70}
+  #hud .social .realmChat.writing button,#hud .social .realmChat.writing input{min-height:40px}
+  #hud .social .playerMenu button{min-height:42px}
+  #hud .social .invite button{min-height:34px;padding:2px 4px}
+}
+.social .realmChat{pointer-events:auto}
+.realmChat .chatTabs{display:flex;gap:3px}
+#hud .chatTabs button{flex:1;padding:3px 5px;font-size:14px;background:#191510;color:#e4cba1;border-color:#705433}
+#hud .chatTabs button[aria-pressed=true]{background:linear-gradient(#a57c42,#684721);color:#fff4cc;border-color:#d9af73}
+#hud .chatTabs button:last-child{margin-left:5px;flex:none}
+.realmChat form[hidden],.realmChat:not(.writing) .send,.realmChat.collapsed :is(form,.messages),.realmChat.collapsed .chatTabs button:not(:last-child){display:none}
+.social .realmChat.collapsed{width:auto;padding:0;background:none;border:0}
+#hud .realmChat.collapsed button:last-child{margin:0;padding:5px 12px}
+.realmChat .messages{max-height:5.5em;overflow:auto;scrollbar-width:thin;scrollbar-color:#ab854b #211813;overscroll-behavior:contain;color:#fff1d9;user-select:text;touch-action:pan-y}
+.realmChat.writing .messages{max-height:28dvh}
+.messages .reward{color:#ffdc89}
+.messages .kill{color:#ffab89}
+.messages .quiet{color:#c2af95;font-style:italic}
+@media(max-width:670px),(max-height:500px){
+  .social .realmChat:not(.writing,.collapsed){width:min(290px,94vw);padding:3px;font-size:14px}
+  .realmChat:not(.writing) .messages{max-height:3em}
+  #hud .chatTabs button{min-height:29px}
+}
+@media(max-width:670px) and (min-height:501px){
+  .social .realmChat:not(.writing){bottom:calc(var(--dock-h) + var(--foot) + 101px)}
+}
+
+#hud .realmChat .clientVersion{position:absolute;bottom:calc(100% + 4px);left:0;color:#ffdc92;background:#100f18e8;border:1px solid #997446;border-radius:4px;font:600 12px/18px system-ui;padding:1px 6px;white-space:nowrap;pointer-events:none}
+
+/* Let idle chat pass field clicks through. Focus a tab to scroll the history. */
+#hud .social .realmChat:not(.writing):not(:focus-within),
+#hud .social .realmChat:not(.writing):not(:focus-within) .messages,
+#hud .social .realmChat:not(.writing):not(:focus-within) .messages *{pointer-events:none}
+#hud .social .realmChat :is(.chatTabs,form){pointer-events:auto}

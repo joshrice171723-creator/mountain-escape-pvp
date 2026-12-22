@@ -1,0 +1,131 @@
+import {shortcutLanding,linkTicks} from './grid-links.js'
+import data from './district-data.json' with {type:'json'}
+import {Game} from './game.js'
+import {pilotGround,pilotTravel,pilotLanes,pilotTrees,pilotClear,pilotCover,pilotWet,pilotBlocked} from './pilot-ground.js'
+
+// Compact records omit Widow Glen. Never infer zone IDs from array positions.
+const zones=[
+  ['07','Bone Hollow',359,29,1,1,0],
+  ['08','Flint Ridge',111,34,1,0,2],
+  ['09','Old Cairns',319,34,2,1,2],
+  ['10','Crag Pass',161,39,2,1,0]
+]
+const errors=new Map(), trees=new Map(pilotTrees.map(t=>[t.name,t]))
+let checks=0
+function check(ok,id,...at){
+  checks++
+  if(ok)return
+  const entry=errors.get(id)??{count:0,at:at.map(n=>typeof n==='number'?+n.toFixed(4):n)}
+  entry.count++
+  errors.set(id,entry)
+}
+const close=(a,b,eps=.002)=>Number.isFinite(a)&&Math.abs(a-b)<=eps
+function passage(id,x,z,u,v,shotY){
+  for(const [a,b,c,d] of [[x,z,u,v],[u,v,x,z]]){
+    check(pilotClear(a,b,c,d),id+' blocked',a,b,c,d)
+    if(shotY!=null)check(!pilotCover(a,shotY,b,c,shotY,d),id+' shot',a,b,c,d)
+  }
+}
+function lane(id,{width,points_XZY:path}){
+  check(width>0&&path.length>=2,id+' dimensions')
+  for(const [x,z,y] of path)check(close(pilotTravel(x,z,id==='08 Crownspan'),y),id+' tread',x,z,y,pilotTravel(x,z,id==='08 Crownspan'))
+  for(let i=1;i<path.length;i++){
+    const [x,z]=path[i-1],[u,v]=path[i],len=Math.hypot(u-x,v-z)
+    if(!len){check(false,id+' collapsed',x,z);continue}
+    for(const k of [-.5,0,.5]){
+      const dx=k*width*(v-z)/len,dz=k*width*(x-u)/len
+      if(id==='08 Crownspan'){
+        check(pilotClear(x+dx,z+dz,u+dx,v+dz,true)&&pilotClear(u+dx,v+dz,x+dx,z+dz,true),id+' deck',x,z)
+      }else passage(id+' '+k,x+dx,z+dz,u+dx,v+dz)
+    }
+  }
+}
+
+function site(p){
+  const [x,z]=p.opening_XZ, y=p.pad_Y+1.5
+  if(p.kind==='solid'){
+    const [w,n,e,s]=p.bounds_XZ
+    passage(p.name+' apron',x-1.5,z+1,x+1.5,z+1,y)
+    check(pilotBlocked((w+e)/2,(n+s)/2),p.name+' solid',x,z)
+    for(const [a,b] of [[s+.2,n-.2],[n-.2,s+.2]])
+      check(pilotCover(x,p.pad_Y+.5,a,x,p.pad_Y+.5,b),p.name+' cover',x,a,b)
+    return
+  }
+  for(const [mouth,sign] of [[p.opening_XZ,1],[p.exit_XZ,-1]]){
+    if(!mouth)continue
+    const [u,v]=mouth
+    check(close(pilotTravel(u,v),p.pad_Y,.025),p.name+' pad',u,v,pilotTravel(u,v))
+    if(p.kind==='ring'){
+      // The central cache is solid. Stop before its hull on each radial walk.
+      const [w,n,e,s]=p.bounds_XZ,dx=(w+e)/2-u,dz=(n+s)/2-v
+      const t=1-4/Math.hypot(dx,dz)
+      passage(p.name,u,v,u+t*dx,v+t*dz,y)
+    }else for(const k of [-1,0,1]){
+      const a=u+k*(p.clear_width/2-.02)
+      passage(p.name,a,v+sign*.25,a,v-sign*(p.thickness+.1),y)
+    }
+  }
+  if(p.exit_XZ&&p.kind!=='ring')passage(p.name+' aisle',x,z,...p.exit_XZ,y)
+}
+
+function lock(r){
+  for(const [start,end] of [r.shortcut_XZY,r.shortcut_XZY.slice().reverse()]){
+    const {x,z}=shortcutLanding(...start),{x:u,z:v}=shortcutLanding(...end),g=new Game({server:true,shared:true})
+    Object.assign(g.hero,{x,z,upper:false,player:true,route:null})
+    g.actors=[g.hero];g.rivals=[]
+    g.agilityLevel=r.level-1
+    g.agilityXP=20*(g.agilityLevel-1)**2
+    check(!pilotClear(x,z,u,v),r.id+' direct bypass',x,z)
+    check(!g.useShortcut(r.id),r.id+' level bypass',x,z)
+    g.iceMember=true
+    g.agilityLevel=r.level+30
+    g.agilityXP=20*(g.agilityLevel-1)**2
+    g.combatTimer=8
+    check(g.useShortcut(r.id),r.id+' combat entry',x,z,g.events.at(-1)?.text)
+    for(let i=0;i<linkTicks(r.action_s)&&g.shortcut;i++)g.tick(.6,false)
+    check(!g.shortcut&&close(g.hero.x,u)&&close(g.hero.z,v),r.id+' landing',x,z,g.hero.x,g.hero.z)
+  }
+}
+
+for(const [id,name,plants,homes,ponds,crossings,trails] of zones){
+  const d=data.districts.find(row=>row.district===name)
+  if(!d){check(false,id+' missing district');continue}
+  const s=d.survey,{structures,water}=s.construction
+  const lanes=pilotLanes.filter(l=>l.districtId===id)
+  const counts=[s.planting.length,s.spawns.length,water.ponds.length,water.crossings.length,
+    lanes.filter(l=>l.climb).length,structures.length,s.ground_shortcuts.length]
+  check(counts.join() === [plants,homes,ponds,crossings,trails,3,id==='10'?1:0].join(),id+' counts',...counts)
+  for(const {x,z,name} of s.planting){
+    const t=trees.get(name)
+    check(t?.x===x&&t.z===z&&pilotBlocked(x,z),id+' trunk',name,x,z)
+  }
+  for(const p of water.ponds){
+    check(close(pilotGround(p.x,p.z),p.bed_Y)&&pilotWet(p.x,p.z)&&pilotBlocked(p.x,p.z),p.name+' bed',p.x,p.z)
+  }
+  const expected=[...d.routes,...s.construction.paths.filter(p=>p.points_XZY),...water.crossings,...s.climbs.flatMap(c=>c.trails),
+    ...s.ground_shortcuts.map(t=>({name:t.id+' ordinary',width:t.ordinary_width_u}))]
+  for(const r of expected){
+    const l=lanes.find(a=>a.name===r.name)
+    check(l?.width===r.width,id+' lane '+r.name,l?.width,r.width)
+    if(l)lane(id+' '+r.name,l)
+  }
+  structures.forEach(site)
+  s.ground_shortcuts.forEach(lock)
+}
+
+// Both sides of internal joins, including the pilot. Sample only the built side at -560.
+function seam(x,z,dx,dz){
+  for(const read of [pilotGround,pilotTravel]){
+    const y=read(x,z)
+    for(const sign of [-1,1]){
+      const a=x+sign*dx,b=z+sign*dz
+      if(b< -560)continue
+      check(close(read(a,b),y,.01),read.name+' seam',x,z,y,read(a,b))
+    }
+  }
+}
+for(const z of [-336,-448,-560])for(let x=-425;x<=425;x+=5)seam(x,z,0,.0001)
+for(let z=-560;z<=-336;z+=2)seam(0,z,.0001,0)
+console.log('M04',checks,'checks',errors.size,'failure groups')
+for(const [id,{count,at}] of errors)console.error(id,count,...at)
+if(errors.size)process.exitCode=1

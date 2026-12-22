@@ -1,0 +1,31 @@
+Mountain Escape PvP | Third-party notices
+
+Runtime
+
+Node.js v24.22.3 for Windows x64 includes third-party components.
+See app/Node-LICENSE.txt for their complete notices.
+The ws WebSocket library uses the MIT license. See app/ws-LICENSE.txt.
+
+Rendering
+
+Three.js and its add-ons use the MIT license. See Notices/Three-MIT.txt.
+Three.js includes Mapbox Earcut 3.0.1. See Notices/Earcut-ISC.txt.
+
+The Three.js RoomEnvironment implementation draws on the model-viewer
+EnvironmentScene component. Copyright 2021 Google LLC. All Rights Reserved.
+See Notices/Apache-2.0.txt for the Apache License, Version 2.0.
+https://github.com/google/model-viewer/blob/master/packages/model-viewer/src/three-components/EnvironmentScene.ts
+
+The Three.js closest-point triangle algorithm credits Christer Ericson,
+Real-Time Collision Detection, section 5.1.5. Morgan Kaufmann Publishers,
+copyright 2005 Elsevier Inc.
+
+Typefaces
+
+Cinzel and Barlow Condensed come from Fontsource. Both fonts use the
+SIL Open Font License 1.1. See Notices/Cinzel-OFL.txt and
+Notices/Barlow-Condensed-OFL.txt.
+
+Build tools
+
+The game uses esbuild to bundle code. See Notices/esbuild-MIT.txt.

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riftmarch · Enter the Wilds</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090e1b;color:#fff3d9;font:16px Georgia,serif;min-height:100svh;display:flex;flex-direction:column}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#090f21cc,transparent 22%,transparent 75%,#080e1caa),linear-gradient(90deg,transparent 36%,#080e1b44 54%,#080d1bd9 80%),url(/sunset.webp) 40% center/cover}
+header,nav,.brand,.tabs,.ornament{display:flex;align-items:center}header{justify-content:space-between;padding:25px 5vw;gap:16px}nav{gap:3vw}a,button{color:inherit;text-decoration:none;font:inherit;cursor:pointer}button{border:0;background:none;padding:0}a:hover,button:hover{color:#ffd67d}svg{width:42px;height:42px;color:#ffdc8f}.brand{font-size:22px;text-transform:uppercase;letter-spacing:.12em;gap:12px;text-shadow:0 2px 5px #000}nav a{font-size:17px;text-shadow:0 2px 5px #000}
+main{margin:auto 7vw auto auto;width:min(410px,40vw);padding:28px 0 9vh;text-align:center}
+.ornament{color:#efbd6e;justify-content:center;gap:14px}.ornament:before,.ornament:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#dca351)}.ornament:after{transform:rotate(180deg)}
+h1{font-size:clamp(40px,4.5vw,72px);font-weight:normal;line-height:1;margin:16px 0 34px;letter-spacing:-.04em;text-shadow:0 3px 18px #03050b}
+.tabs{margin-bottom:24px}.tabs button{flex:1;padding:12px 0;border-bottom:1px solid #a79b874f;color:#c4c8d2}.tabs [aria-pressed=true]{border-color:#ffc570;color:#ffda95;background:linear-gradient(transparent,#eeb8691a)}
+label{display:block;text-align:left;margin:18px 0 8px;font:600 13px system-ui;letter-spacing:.04em}
+input{width:100%;padding:14px 16px;background:#080f20bf;border:1px solid #948162;border-radius:3px;color:#fff;font-size:17px}input:focus{outline:2px solid #ffdc93}
+.secret{position:relative}.secret button{position:absolute;right:0;height:100%;padding:0 16px;color:#ebc889;font-size:14px}#password{padding-right:72px}
+.primary{display:block;width:100%;padding:16px;margin:24px 0 16px;color:#29190c;font:bold 18px Georgia;background:linear-gradient(#ffe6a0,#e4a347);box-shadow:inset 0 0 0 2px #ffda88,inset 0 0 0 3px #a56b28,0 5px 24px #0005;border-radius:3px}.primary:hover{color:#160e04;filter:brightness(1.1)}
+p{font:14px/1.5 system-ui;color:#e2dfdb}#error{color:#ffb6a3}#guest,#logout{color:#f7d698}#who{font:26px Georgia;overflow-wrap:anywhere}button:disabled{opacity:.55} [hidden]{display:none!important}
+@media(max-width:760px){body:before{background:linear-gradient(#070d1d88,transparent 13%,#090e1bea 39%,#090e1b 68%),url(/sunset.webp) 20% top/auto 47% no-repeat}header{flex-wrap:wrap;justify-content:center;gap:10px;padding:14px}nav{gap:24px}nav a{font-size:15px}main{margin:15svh auto auto;width:min(88vw,400px);padding:0 0 24px}h1{margin:8px 0 16px}.brand{font-size:18px}}
+</style></head><body>
+<header><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" stroke="currentColor" fill="none"/><path fill="#d89640" d="M9 9L24 19 39 9 29 24 39 39 24 29 9 39 19 24Z"/><path fill="currentColor" d="M24 0L29 19 48 24 29 29 24 48 19 29 0 24 19 19Z"/><path fill="#253450" d="M24 16L29 24 24 32 19 24Z"/></svg>Riftmarch</div>
+<nav><a href="/loot#item">Field Guide</a></nav></header>
+<main><div class="ornament" aria-hidden="true">✦</div><h1>Enter the Wilds</h1>
+<section id="member" hidden><p>Signed in as</p><div id="who"></div><p>Choose a character. Each has a separate save.</p><button class="primary" id="normal">Player 1</button><p>Normal health, stamina and progression.</p><button class="primary" id="omni">Omnipotent</button><p>Unlimited health and stamina, map travel and test shop.</p><button id="logout">Switch account</button></section>
+<form id="access" method="post" action="/account/login">
+<div class="tabs"><button type="button" id="login" aria-pressed="true">Sign in</button><button type="button" id="register" aria-pressed="false">Create account</button></div>
+<label for="username">Username</label><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required pattern="[a-zA-Z0-9_]{3,24}" title="3–24 letters, numbers or underscores" maxlength="24">
+<label for="password">Password</label><div class="secret"><input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"><button type="button" id="show">Show</button></div>
+<p id="hint" hidden>Use 3–24 letters, numbers or underscores for your name. Choose a password with at least 8 characters. New accounts start with a new character. There’s no password recovery.</p>
+<button class="primary" id="submitBtn">Sign in</button><a id="guest" hidden href="/play">Continue current character</a></form>
+<p role="alert" id="error"></p></main>
+<script>
+const by=id=>document.getElementById(id),form=by('access'),pass=by('password')
+let mode='login',busy=false
+function select(value){
+ if(busy)return
+ mode=value
+ for(const id of ['register','login'])by(id).setAttribute('aria-pressed',id===mode)
+ by('hint').hidden=mode==='login'
+ pass.autocomplete=mode==='login'?'current-password':'new-password'
+ pass.value='';pass.type='password';by('show').textContent='Show'
+ by('submitBtn').textContent=by(mode).textContent
+ by('error').textContent=''
+}
+for(const id of ['register','login'])by(id).onclick=()=>select(id)
+by('show').onclick=()=>{pass.type=pass.type==='password'?'text':'password';by('show').textContent=pass.type==='password'?'Show':'Hide'}
+async function account(action,data={}){
+ if(busy)return
+ busy=true;by('error').textContent=''
+ by('submitBtn').disabled=by('logout').disabled=true
+ try{
+  const response=await fetch('/account/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  const result=await response.json()
+  if(!response.ok){by('error').textContent=result.error||'Unable to sign in.';return}
+  if(action==='character'){location.assign('/play');return}
+  if(action==='logout'){location.replace('/welcome');return}
+  pass.value='';by('who').textContent=result.username||''
+  form.hidden=!!result.username;by('member').hidden=!result.username;by('guest').hidden=!result.guest
+ }catch{by('error').textContent='The realm is unreachable. Please try again.'}
+ finally{busy=false;by('submitBtn').disabled=by('logout').disabled=false}
+}
+form.onsubmit=e=>{e.preventDefault();account(mode,{username:by('username').value,password:pass.value})}
+by('normal').onclick=()=>account('character',{slot:'player'})
+by('omni').onclick=()=>account('character',{slot:'omni'})
+by('logout').onclick=()=>account('logout')
+account('status')
+</script></body></html>

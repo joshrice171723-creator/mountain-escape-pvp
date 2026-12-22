@@ -1,0 +1,192 @@
+/* The original painted panels are sliced into reusable parts. Every URL is embedded in the offline game. */
+:root{
+ --hide-art:url('./hud-art/hide.webp');
+ --paper-art:url('./hud-art/paper.webp');
+ --key-art:url('./hud-art/key.webp');
+ --rim-art:url('./hud-art/rim.webp');
+ --stone-top:url('./hud-art/crown.webp');
+ --stone-base:url('./hud-art/sill.webp');
+ --stone-left:url('./hud-art/left.webp');
+ --stone-right:url('./hud-art/right.webp');
+ --satchel:linear-gradient(#30333780,#24283285),var(--hide-art) center / 100% 100%;
+ --carved-plate:linear-gradient(#160d0855,#160d0885),var(--key-art) center / 100% 100%;
+ --vellum:linear-gradient(#fff6d74a,#fff6d72c),var(--paper-art) center / 100% 100%;
+ --paint-body:600 16px/1.2 "Barlow Condensed",Arial,sans-serif;
+ --paint-title:700 18px/1.15 Georgia,serif
+}
+/* Shared inventory, equipment, skills, spells and prayer folio. The columns
+   and keycaps stretch independently of the five by seven hit grid. */
+html body #field-dock[data-panel]>section{
+ --post:clamp(22px,calc(var(--dock-w) * .098),36px);isolation:isolate;background:var(--satchel)!important;
+ border:1px solid #180e08;outline:1px solid #25180e;box-shadow:inset 0 0 16px 3px #180c09,0 4px 13px #13090488;
+ border-radius:6px;color:#ffefcb
+}
+html body #field-dock[data-panel]>section:before,html body #field-dock[data-panel]>section:after{
+ width:var(--post);border:0;box-shadow:none;top:var(--tab);bottom:var(--tab);
+ background:var(--stone-left) center/100% 100% no-repeat
+}
+html body #field-dock[data-panel]>section:after{background-image:var(--stone-right)}
+html body #field-dock[data-panel] #dock-content.fp-body{
+ background:transparent!important;box-shadow:inset 0 2px 9px #150904a6,inset 0 -3px 6px #1b0a065c;
+ scrollbar-color:#a58362 #2a1911;color:#fff2d2
+}
+html body #field-dock[data-panel] :is(#menus,.pack-nav){
+ border:none!important;box-shadow:none;background:var(--stone-top) center/100% 100%;isolation:isolate
+}
+html body #field-dock[data-panel] .pack-nav{background:var(--stone-base) center/100% 100%}
+html body #field-dock[data-panel] :is(#menus .menuBtn,.pack-nav button){
+ border:0;background:transparent;filter:none;box-shadow:none;border-radius:13%;transition:background-color .12s
+}
+html body #field-dock[data-panel] #menus .menuBtn.selected{
+ background:radial-gradient(ellipse at center,#501c10c9 35%,#812916b3 77%,#4011068c);
+ box-shadow:inset 0 1px 7px #240b09,inset 0 -3px #ecbb6f;filter:none
+}
+html body #field-dock[data-panel] :is(#menus .menuBtn,.pack-nav button) svg.enamel-symbol{
+ filter:drop-shadow(0 1px 1px #100802) drop-shadow(1px 0 #27180c);
+ width:calc(var(--tab) - 11px);height:calc(var(--tab) - 11px)
+}
+html body #field-dock[data-panel] .pack-nav button svg.enamel-symbol{width:calc(var(--tab) - 14px);height:calc(var(--tab) - 14px)}
+html body #field-dock[data-panel] :is(#menus .menuBtn,.pack-nav button):hover{background-color:#f8d2912b}
+html body #field-dock[data-panel=inventory] #dock-content .fp-grid.field-pack{
+ background:none!important;border:0;box-shadow:none!important;isolation:isolate
+}
+html body #field-dock[data-panel=inventory] #dock-content .fp-grid.field-pack :is(.fp-cell,.fp-vacant){
+ background:none!important;box-shadow:none!important;outline:0;border:none!important
+}
+html body #field-dock[data-panel=inventory] #dock-content .fp-grid.field-pack .fp-cell:is(:hover,:focus-within,.food-selected,.pack-target){
+ background:radial-gradient(ellipse,#ffc16255 22%,#fcaf3f12 65%,transparent 74%)!important
+}
+html body #field-dock[data-panel=inventory] #dock-content .fp-grid.field-pack :is(.pack-target,.food-selected){
+ box-shadow:inset 0 0 0 2px #f0c37d,inset 0 0 8px #917249!important
+}
+html body #field-dock[data-panel=inventory] #dock-content .fp-grid.field-pack .pack-target{box-shadow:inset 0 0 0 2px #9be8eb!important}
+html body #field-dock[data-panel=inventory] #dock-content .field-pack .fp-slot svg{
+ max-width:51px;max-height:48px;filter:drop-shadow(0 1px #1c100b) drop-shadow(1px 2px 1px #1309069e)
+}
+html body #field-dock[data-panel=inventory] #dock-content .field-pack .fp-slot b{
+ position:absolute!important;inset:1px auto auto 4px!important;background:transparent!important;
+ font:700 15px/1 Georgia,serif!important;color:#ffde76!important;width:max-content!important;letter-spacing:0!important;
+ padding:0 1px!important;z-index:3;pointer-events:none;
+ text-shadow:0 2px 1px #171007,1px 0 #171007,-1px 0 #171007,0 -1px #171007,0 1px 4px #0f0805!important
+}
+html.touch-play:not(.dock-folded) body #field-dock[data-panel]>section{
+ --post:clamp(12px,min(5vw,4.65vh),25px);padding:5px var(--post) 7px!important;
+ border:1px solid #261708!important;outline:1px solid #261708!important;border-radius:6px!important;
+ box-shadow:0 4px 14px #100906ab,inset 0 0 8px 1px #190e08!important;
+ background:var(--stone-left) left center/var(--post) 100% no-repeat,var(--stone-right) right center/var(--post) 100% no-repeat,var(--satchel)!important
+}
+html.touch-play body #field-dock[data-panel] section header{
+ background:linear-gradient(#3e2f258c,#281b158c),var(--key-art) center / 100% 100%!important;
+ border:0!important;color:#ffe1a9;padding:0 4px 0 9px!important;box-shadow:0 2px 3px #170d0a88
+}
+html.touch-play body #field-dock[data-panel] section header button[data-action=fold]{
+ color:#ffeaba;border:0;box-shadow:none;background:none;text-shadow:0 2px #241205
+}
+html.touch-play body #field-dock[data-panel=inventory] #dock-content .field-pack .fp-slot b{font-size:13px!important;inset:1px auto auto 1px!important}
+html.touch-play body #touch-layout :is(.tl-right,.tl-left,.tl-quick,.tl-more) button{
+ border:1px solid #271a11;border-radius:12%;background:var(--carved-plate);
+ box-shadow:0 2px 5px #1910077d,inset 0 1px #d8b48a66;color:#fff0d6;text-shadow:0 2px 2px #23130a
+}
+html.touch-play body #touch-layout :is(.tl-right,.tl-left,.tl-quick,.tl-more) button:is([aria-pressed=true],[aria-expanded=true],:active){
+ background:linear-gradient(#a5441f8c,#591e11b8),var(--key-art) center/100% 100%;
+ box-shadow:inset 0 0 0 1px #ffd785,inset 0 2px 5px #150b06,0 0 6px #ffdc9180
+}
+html.touch-play #touch-layout button svg{filter:drop-shadow(1px 2px 1px #1a0c08)}
+/* Gems, prongs and shadow on the paper doll are separate from slot input. */
+html body #field-dock #dock-content .worn-body .gear-piece{
+ border:1px solid #332014;border-radius:8%;box-shadow:inset 0 2px 6px #180f0bcb,0 1px #ae8658;
+ background:linear-gradient(#301f16a8,#34271b91),var(--key-art) center/100% 100%
+}
+html body #field-dock #dock-content .worn-body .gear-piece.empty svg{color:#1e130d;opacity:.94;filter:drop-shadow(0 1px #c193638c)}
+html body #field-dock #dock-content .worn-body .gear-piece:not(.empty) svg{filter:drop-shadow(0 2px 1px #1a0c07)}
+html body #field-dock #dock-content .worn-body .gear-piece:hover{border-color:#f6c27b}
+html body #field-dock #dock-content :is(.gear-report,.growth) summary,
+html body #field-dock #dock-content .combat-choice .gear-controls button{
+ background:var(--carved-plate);border-color:#352116;box-shadow:0 2px 3px #22120d88;color:#ffe9bc;text-shadow:1px 1px 2px #241409
+}
+html body #field-dock #dock-content .combat-choice .gear-controls button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffd48d;background:linear-gradient(#732c13aa,#541f0fcc),var(--key-art) center/100% 100%}
+html body #field-dock #dock-content .battle-stats{background:#271b13a8!important;border:1px solid #ad84536b}
+html body #field-dock #dock-content :is(.battle-stats,.gear-report,.prayer-book,.rune-sheet){color:#ffe9c3}
+/* Skill selection and reference pages. */
+html body #field-dock[data-panel=skills] .skill-matrix{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:3px;gap:1px 2px}
+html body #field-dock[data-panel=skills] #dock-content .skill-matrix button{
+ display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;
+ min-height:39px;gap:0 4px;align-content:center;justify-content:center;
+ border-bottom:1px solid #edbf7833;box-shadow:inset 0 -1px #160f0b44;
+ background:radial-gradient(ellipse at 50% 28%,#98683424,transparent 84%);padding:1px 0
+}
+html body #field-dock[data-panel=skills] #dock-content .skill-matrix svg{width:24px;height:24px;filter:drop-shadow(0 2px 1px #190e09)}
+html body #field-dock[data-panel=skills] #dock-content .skill-matrix button span{display:block;font:600 clamp(12px,4.7cqw,15px)/1 "Barlow Condensed",sans-serif;color:#ffe9c9}
+html body #field-dock[data-panel=skills] #dock-content .skill-matrix button b{font:700 15px/1 "Barlow Condensed",sans-serif;color:#ffd685}
+html body #field-dock[data-panel=skills] #dock-content .skill-matrix button:hover{background:radial-gradient(ellipse at top,#e2b87250,transparent 90%)}
+html body #field-dock[data-panel=skills] #dock-content .fp-strip{font-size:14px;padding:0;line-height:1.07}
+html body #field-dock[data-panel=skills] #dock-content .fp-note{font-size:13px;margin:2px 0;line-height:1.12}
+html.touch-play body #field-dock[data-panel=skills] #dock-content .skill-matrix button{min-height:47px}
+html.touch-play #field-dock #dock-content .field-pack .fp-cell .offhand{
+ position:absolute;inset:0 0 auto auto;min-width:0;min-height:0;width:min(44%,22px);height:min(46%,22px);
+ padding:0;display:grid;place-items:center;font:700 12px/1 "Barlow Condensed",sans-serif;touch-action:manipulation
+}
+html.touch-play #field-dock #dock-content .field-pack .fp-cell .fp-info{
+ width:min(43%,20px);height:min(43%,20px);min-width:0;min-height:0;top:0;left:0;
+ font-size:12px;padding:0
+}
+html body #field-dock[data-panel] :is(#menus .menuBtn,.pack-nav button) svg.painted-item{
+ filter:drop-shadow(0 1px #130b05) drop-shadow(1px 1px 2px #1d100ad1);width:calc(var(--tab) - 6px);height:calc(var(--tab) - 6px)
+}
+html body #field-dock[data-panel] .pack-nav button svg.painted-item{width:calc(var(--tab) - 9px);height:calc(var(--tab) - 9px)}
+html body #field-dock[data-panel] :is(.fp-info,.offhand){background:#432b18;color:#ffe59b;border:1px solid #cca76b}
+.skill-volume .skill-binding{
+ background:var(--satchel);border-radius:6px;box-shadow:0 20px 62px #000b,inset 0 0 0 2px #201007,0 0 0 1px #3d2912
+}
+.skill-volume .skill-binding:before{
+ content:"";position:absolute;inset:0;z-index:3;border:7px solid transparent;border-image:var(--rim-art) 32 / 7px stretch;pointer-events:none
+}
+.skill-volume .skill-toolbar{padding:0 6px}
+.skill-volume .skill-left{background:linear-gradient(90deg,#70422238,transparent 12%,#6a461009 78%,#62381566 98%,#331802aa),var(--vellum)}
+.skill-volume .skill-right{background:linear-gradient(90deg,#6331108c,transparent 10% 92%,#8b58182b),var(--vellum)}
+.skill-volume .skill-tools{background:linear-gradient(#fff1cc19,#fff4c92e),var(--paper-art) center / 111% auto}
+.skill-volume .skill-toolbar select,.skill-volume .skill-medal{background:linear-gradient(#1e1a1582,#28180d80),var(--key-art) center/100% 100%}
+.skill-volume .skill-medal svg{width:86%;height:86%}
+.skill-volume .skill-crest{background:var(--satchel)}
+.skill-volume .skill-filters button[aria-pressed=true],.skill-volume .skill-train:enabled{
+ background:var(--carved-plate);box-shadow:0 2px 2px #442a105c;border-color:#4d321e;color:#fff2d4;text-shadow:0 1px 2px #160e06
+}
+.skill-volume .skill-next{margin:15px 0 8px;padding-top:9px;border-top:1px solid var(--line)}
+.skill-volume .skill-next span{display:block;color:#7c4f26;font:small-caps 700 16px/1 Georgia,serif}
+.skill-volume .skill-next button{display:flex;gap:9px;align-items:center;margin:5px auto 0;text-align:left;font-size:16px}
+.skill-volume .skill-next button:hover{color:#773318}
+.skill-volume .skill-next button svg{flex:none;width:32px;height:32px;filter:drop-shadow(0 1px 1px #44200a66)}
+@media(max-width:680px){
+ .skill-volume .skill-page{background:var(--vellum)}
+ .skill-volume .skill-tools{background-size:109% 130%}
+}
+@media(max-width:500px){
+ .skill-toolbar [data-return]{font:700 15px var(--book-font)}
+}
+
+html body #field-dock[data-panel=skills] #dock-content .rankline,
+html body #field-dock[data-panel=skills] #dock-content .rank-head{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;color:#efd4a7;padding:5px 3px 7px;
+ font:700 16px/1 "Barlow Condensed",sans-serif;border-bottom:3px double #d1a86775
+}
+html body #field-dock[data-panel=skills] #dock-content .rankline b{color:#ffe293;font:bold 16px Georgia}
+html body #field-dock[data-panel=skills] #dock-content .rank-head{justify-content:flex-start;gap:12px}
+html body #field-dock[data-panel=skills] #dock-content .skill-matrix button{
+ min-height:clamp(38px,calc((var(--dock-h) - 147px) / 8),54px);padding:2px 0
+}
+html body #field-dock[data-panel=skills] #dock-content .skill-matrix button svg{width:26px;height:26px}
+html body #field-dock[data-panel=skills] #dock-content .skill-matrix .skill-tool{
+ background:radial-gradient(ellipse at bottom,#c6803640,transparent 90%);
+ border-block:1px solid #d7a76766;border-radius:2px
+}
+html body #field-dock[data-panel=skills] #dock-content .skill-matrix .skill-tool span{color:#ffd186}
+html body #field-dock[data-panel=skills] #dock-content .skill-matrix .skill-tool svg:only-of-type{justify-self:center}
+html body #field-dock[data-panel=skills] #dock-content [data-action=fieldTraps] svg{grid-column:1/-1}
+html body #field-dock[data-panel=skills] #dock-content .skill-matrix button:hover{border-color:#deb971;background-color:#c18a4830}
+html.touch-play body #field-dock[data-panel=skills] #dock-content .skill-matrix button{min-height:49px}
+@media(min-height:740px){
+ html:not(.touch-play) body #field-dock[data-panel=skills] #dock-content .skill-matrix button{padding:0;min-height:45px}
+}
+@media(min-height:880px) and (min-width:1500px){
+ html:not(.touch-play) body #field-dock[data-panel=skills] #dock-content .skill-matrix button{min-height:47px}
+}

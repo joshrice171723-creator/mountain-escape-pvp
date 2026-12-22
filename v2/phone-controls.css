@@ -1,0 +1,64 @@
+#walkStick{display:none}
+@scope (html.mobile-device){
+@media(any-pointer:coarse) and (max-width:1100px) and (max-height:1000px){
+ #hud{--edge:max(10px,env(safe-area-inset-left));--right:max(10px,env(safe-area-inset-right));--foot:max(9px,env(safe-area-inset-bottom));--slot:42px}
+ #hud #walkStick{position:absolute;display:grid;place-items:center;left:var(--edge);bottom:var(--foot);width:clamp(94px,26dvh,122px);aspect-ratio:1;border:2px solid #f1c876ab;border-radius:50%;background:radial-gradient(circle,#151d3255 47%,#10172b99 49%,#07112570 67%,#e3b26880 70%);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+ #walkStick span{width:38%;aspect-ratio:1;border-radius:50%;border:2px solid #ffd99d;background:radial-gradient(circle at 35% 28%,#647898,#162035 75%);box-shadow:0 3px 8px #0009}
+ #walkStick.held span{border-color:white}
+ #hud #actions,#hud #menus{position:absolute!important;left:auto!important;right:var(--right)!important;transform:none!important;width:max-content!important;max-width:none!important;margin:0!important}
+ #hud #actions{bottom:var(--foot)!important}
+ #hud #menus{bottom:calc(var(--foot) + 62px)!important;display:flex;gap:3px}
+ #hud #menus button,#hud #belt button{width:var(--slot)!important;height:var(--slot)!important;min-width:0!important;padding:3px!important}
+ #hud #menus button :is(kbd,small),#hud #belt kbd{display:none}
+ #hud #menus button svg{max-height:23px}
+ #hud #starter{bottom:116px!important;left:auto!important;right:0!important;transform:none!important}
+ #hud .social .realmChat:not(.writing){left:var(--edge)!important;bottom:calc(var(--foot) + clamp(94px,26dvh,122px) + 9px)!important;transform:none!important;max-width:min(350px,90vw)!important}
+ #hud #vitals{left:var(--edge)!important;top:max(6px,env(safe-area-inset-top))!important;transform:scale(.58)!important;transform-origin:top left}
+ #hud #utilities{right:var(--right)!important}
+ #hud #combatStrip{bottom:115px!important}
+ #hud:has(#starter:not([hidden])) #combatStrip{bottom:155px!important}
+}
+}
+@scope (html.mobile-device){
+@media(any-pointer:coarse) and (max-width:540px) and (orientation:portrait){
+ #hud{--slot:clamp(36px,10vw,44px)}
+ #hud #walkStick{width:clamp(86px,25vw,110px)}
+ #hud #zone{top:111px!important;left:8px!important;transform:scale(.53)!important;transform-origin:top left}
+}
+}
+@scope (html.mobile-device){
+@media(any-pointer:coarse) and (max-width:1100px) and (max-height:1000px){
+ html body #world{height:100dvh!important;width:100%!important;inset:0!important}
+ html.dock-folded body #field-dock section{position:fixed!important;top:auto!important;bottom:calc(65px + env(safe-area-inset-bottom))!important;right:max(10px,env(safe-area-inset-right))!important;left:auto!important;width:min(222px,63vw)!important;height:54px!important;max-height:54px!important;transform:none!important;padding:0!important}
+ html.dock-folded #field-dock #menus{margin:3px!important;gap:3px!important}
+ html.dock-folded #field-dock #menus button{min-width:0!important;min-height:40px!important;height:42px!important;font-size:12px!important}
+ html.dock-folded #field-dock #menus svg{height:22px!important;width:22px!important}
+ html.dock-folded #hud #actions{display:flex!important}
+ html:not(.dock-folded) #hud #actions{visibility:hidden}
+ html:not(.dock-folded) #field-dock section{bottom:var(--foot,8px)!important;max-height:68dvh!important}
+ #hud #combatStrip{right:0!important;left:auto!important;transform:none!important}
+}
+}
+
+@scope (html.mobile-device){
+@media(any-pointer:coarse) and (max-width:540px) and (orientation:portrait){
+ #hud #actions #combatStrip{position:absolute!important;bottom:119px!important;right:0!important;left:auto!important;width:max-content!important}
+ #hud:has(#starter:not([hidden])) #actions #combatStrip{bottom:158px!important}
+ #hud #actions #starter{position:absolute!important}
+ #hud #belt{gap:2px!important;padding:4px!important}
+ #hud #belt button{width:clamp(32px,10.7vw,43px)!important;min-width:0!important}
+}
+}
+
+html body #hud #actions #belt button.special-energy-slot>b:last-child{
+ display:block!important;position:absolute;inset:auto 1px 1px auto;pointer-events:none;
+ font:bold 12px/15px Arial;color:#ffdf87;background:#101625ed;padding:0 2px;
+ border-radius:4px;border-bottom:2px solid #4bc8f6;white-space:nowrap
+}
+@scope (html.mobile-device){
+@media(any-pointer:coarse) and (orientation:landscape){
+ html body #hud #actions #combatStrip #special:not([hidden]){
+   visibility:visible;min-height:44px;pointer-events:auto
+ }
+}
+}

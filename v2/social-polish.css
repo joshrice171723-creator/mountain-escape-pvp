@@ -1,0 +1,93 @@
+/* Shared frame. Preserve the journal and trade layouts, including live pack access. */
+#journal[open], #player-trade section {
+  --line: #a78b64;
+  --dust: #d0c9bb;
+  --parchment: #fff2d3;
+  --ink: #090f1b;
+  --recess: radial-gradient(ellipse at top, #172134, #090e19 90%);
+  --rim: inset 0 1px #fff1d033, inset 0 -2px #02050dcc, 0 2px 3px #0008;
+  --key: linear-gradient(#283246, #151d2d 48%, #0e1422 52%, #161e2e);
+  color: var(--parchment);
+  color-scheme: dark;
+  border: 3px solid transparent;
+  border-radius: 11px;
+  outline: 1px solid #21130c;
+  outline-offset: 0;
+  background:
+    radial-gradient(circle at 7px 7px, #fff 1px, #36afff 2px, #143d92 4px, #ffdc87 5px, transparent 6px) padding-box,
+    radial-gradient(circle at calc(100% - 7px) 7px, #fff 1px, #36afff 2px, #143d92 4px, #ffdc87 5px, transparent 6px) padding-box,
+    linear-gradient(120deg, #1c2538, #101625 45%, #0c111d) padding-box,
+    linear-gradient(135deg, #fff5ba, #a76120 16%, #ffdb7e 31%, #654022 52%, #ffe5a3 75%, #96511e 96%, #ffde83) border-box;
+  box-shadow: inset 0 0 0 2px #090b12, inset 0 0 0 3px #886538, 0 4px 0 #382214, 0 12px 28px #000b;
+  text-shadow: 0 2px 2px #03060c;
+  scrollbar-color: #a58654 #090e18;
+}
+#journal::backdrop { background: #05091980 }
+#journal[open] > header, #player-trade h2, #journal .ex-heading, #journal .arena-header {
+  color: #ffdf91;
+  background: linear-gradient(90deg, transparent, #25304988, transparent);
+  border-bottom: 1px solid #a68758;
+  text-shadow: 0 2px 1px #000, 0 0 8px #fbaf3330;
+}
+#journal[open] .journal-body, #player-trade article {
+  background: #090f1b;
+  scrollbar-color: #a58654 #090e18;
+  border-color: #77664f;
+}
+#journal :is(.arena-stakes,.arena-equipment,.arena-rules,.arena-pack,.ex-side,.ex-table,.ex-guide,.ex-pack,.ex-footer,.journey article,.battle-stats div),
+#player-trade .trade-sides > div {
+  border-color: #947853;
+  border-radius: 5px;
+  background: var(--recess);
+  box-shadow: inset 0 1px #fff1d026, inset 0 0 12px #01030a99;
+}
+#journal[open] :is(input,select), #player-trade :is(input,select) {
+  color: #fff3db;
+  background-color: #090e19;
+  background-image: none;
+  border-color: #ad9778;
+  box-shadow: inset 0 2px 6px #0009;
+}
+#journal[open] :is(header,nav,.journey,.arena,.town-exchange) button:not(.arena-danger),
+#player-trade :is(footer,.trade-controls) button {
+  background: var(--key);
+  color: #fff4d9;
+  border-color: #ab916e;
+  border-radius: 5px;
+  box-shadow: var(--rim);
+  text-shadow: 0 1px 2px #000;
+}
+#journal[open] > header button:not(.arena-danger) { color: #ffcf74; border-color: #daaa56 }
+#journal[open] .arena .arena-grid button, #journal .arena-gear span, #journal .peer-gear span {
+  background: var(--recess);
+  border-color: #9e8565;
+  box-shadow: inset 0 0 7px #000a, 0 1px #fff1d022;
+}
+#journal[open] :is(nav,.arena,.town-exchange) button[aria-pressed=true] {
+  border-color: #ffd46b;
+  color: #fff7dc;
+  background: linear-gradient(#62431f, #251b16 60%, #50321b);
+  box-shadow: inset 0 0 0 1px #ffdd85, inset 0 0 9px #f694215c, 0 0 7px #ffad32a1;
+}
+#journal[open] :is(.arena,.town-exchange) button:is(.arena-primary,.ex-action):enabled,
+#player-trade footer button:first-child:not(:only-child):enabled {
+  border: 1px solid #ffda82;
+  color: #281501;
+  background: linear-gradient(#ffecac, #f9be4b 46%, #d99126 51%, #ffcc63);
+  box-shadow: inset 0 0 0 1px #703e0c, inset 0 2px #fff8c4, 0 2px 0 #693a15, 0 3px 5px #0009;
+  text-shadow: 0 1px #ffedaf;
+  font-weight: 700;
+}
+:is(#journal,#player-trade) button:enabled:hover { border-color: #ffe09a }
+:is(#journal,#player-trade) button:focus-visible { outline: 2px solid #8ad8ff; outline-offset: 1px }
+
+
+#journal[open]>:is(nav,.journal-body)[hidden],#journal header .realm-back[hidden]{display:none}
+#journal[open]>header span{flex:1;padding-inline:8px}
+#journal[open] .realm-back{font:26px/1 Georgia,serif}
+#journal[open][data-page=menu]{width:min(520px,95vw);height:auto;max-height:94dvh;overflow:auto}
+#journal[open][data-page=menu]>nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px}
+#journal[open][data-page=menu]>nav button{display:flex;align-items:center;gap:12px;min-height:clamp(48px,10dvh,76px);font:700 clamp(15px,3.7vw,19px) 'Barlow Condensed',sans-serif;text-align:left;border-radius:7px;background:linear-gradient(120deg,#263957,#0c1424)}
+#journal[open][data-page=menu]>nav button:hover{border-color:#ffde86;background:linear-gradient(120deg,#354c71,#17253a)}
+#journal[open][data-page=menu]>nav svg{display:block;flex:none;width:clamp(23px,6vw,36px);height:auto}
+#journal[open]:is([data-page=party],[data-page=travel],[data-page=territories]){width:min(465px,95vw);height:auto;max-height:90dvh}

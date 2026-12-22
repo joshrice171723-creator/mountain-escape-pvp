@@ -1,0 +1,344 @@
+{
+  "revision": "09",
+  "progress": [
+    {
+      "id": "M00",
+      "status": "Verified",
+      "revision": "fbcac8f77f0ade13aabeb2d992cc64ca541449676e2416e7e484f8844a7a797f",
+      "evidence": "STATE.md M00 · 302 files and isolated saves restored and verified."
+    },
+    {
+      "id": "M01",
+      "status": "Verified",
+      "revision": "ef457e334f85ae0b16fee07fd5efa51c77a1761d59ab48d234d0b541df0b6120",
+      "evidence": "STATE.md M01 · 20 districts, 60 footprints, 43 routes, 40 shortcuts, 15 summits and 165 boundary cases."
+    },
+    {
+      "id": "M02",
+      "status": "Verified",
+      "revision": "d1030679fac19ef4daed9ac4634b7132abebdbaf8d80971a2a0f34873af0b588",
+      "evidence": "STATE.md M02. Cloud pilot, owner map click, role checks and reload passed. Owner previews deferred to M14."
+    },
+    {
+      "id": "M03",
+      "status": "Verified",
+      "revision": "f1bb8bd95b1c400745ea2b9849beea9dfcbe5659f5129f1539d37c8f2fbb8324",
+      "evidence": "STATE.md M03. Cloud geometry, movement, patrols, 3 towers, reconnect and map refresh passed."
+    },
+    {
+      "id": "M04",
+      "status": "Verified",
+      "revision": "38c88f73d66119f35a3a88318071d74eed74417db4f31a48acfb973d622c2121",
+      "evidence": "STATE.md M04. 5438 district checks, 131 movement cases, five towers, Red Divide gate and map refresh passed."
+    },
+    {
+      "id": "M05",
+      "status": "Verified",
+      "revision": "9ce314328df498476213579c3e66ded0c93033098da091f1f0cae8673e362015",
+      "evidence": "STATE.md M05. 38520 district checks, 217 movement cases, 45 structure checks, private map and reload passed."
+    },
+    {
+      "id": "M06",
+      "status": "Verified",
+      "revision": "2aa1e768804f3d7ff4662d9882d4787f4a31a0017d06768cb75a88859aab9cc8",
+      "evidence": "STATE.md M06. 26951 district checks, 277 movement cases, six towers, three summit restrictions, the private map and reload passed."
+    },
+    {
+      "id": "M07",
+      "status": "Verified",
+      "revision": "ee2641a00c074a8052568140db0e7a8aa6477f3dd1680b1f5f44519fe97e93da",
+      "evidence": "STATE.md M07. 268 destinations reached both ways at Agility 1 without shortcuts. All 43 routes, 16 crossings, 28 borders and five fort links passed."
+    },
+    {
+      "id": "M08",
+      "status": "Verified",
+      "revision": "f36e410a7e23a1097f37c2dab3688327d3dc6021182236c23380bda951ca4bcd",
+      "evidence": "STATE.md M08. All 545 homes assigned in staging. 20 planned appearance changes, 148 reserves, 27 instance actors preserved. Activation waits until M10."
+    },
+    {
+      "id": "M09",
+      "status": "Verified",
+      "revision": "d8bd596c4d753ade9982d7dbe89dc788d3e14342ccfaec99dcf565d01b4986e0",
+      "evidence": "STATE.md M09. The starter course from spawn, 30 summit round trips, 240 shortcut trials, all three summit restores, forged claims and energy checks passed."
+    },
+    {
+      "id": "M10",
+      "status": "Verified",
+      "revision": "080a6718e23e4ecb3360f4e8f1a99b7731589fb5b0112bc2635e0e6e3860d2b4",
+      "evidence": "STATE.md M10. 545 assigned homes and 27 preserved instance actors. The empty world has 440 regular slots, 70 visible rivals and nine named bosses. 148 surplus actors stay dormant."
+    },
+    {
+      "id": "M11",
+      "status": "Verified",
+      "revision": "db2cd420135a2c3c3c0ef9c9683b6738505d8eb15090a6ec2f26b4fc2adce168",
+      "evidence": "STATE.md M11. Six sites, 8 Sunspire guards, contested timer, cooldown, bank retries, reconnect, guard suppression and reward receipt checks passed."
+    },
+    {
+      "id": "M12",
+      "status": "In progress",
+      "revision": "912e3c495cae34a558cbb2508438b05c5273cc6d68830bc81280ab8c2915efc5",
+      "evidence": "STATE.md M12. Candidate 09.11.2. Verified 43 short round trips, account recovery and two concurrent fights. Full acceptance pending.",
+      "reducedEvidence": "STATE.md M12. Candidate 09.11.2. Verified 43 short round trips, account recovery and two concurrent fights. Full acceptance pending."
+    },
+    {
+      "id": "M12A",
+      "status": "In progress",
+      "revision": "40d1c7cd825b379dfcf2916b50e945bcf19e65153bac7e30876288cf2eaca85a",
+      "evidence": "09.12A.3 private. All 60 traversals and 30 local clicks passed. Review slope and coverage deviations in Mountain-plan.md.",
+      "pilotApproval": "Owner approved Cloudstep expansion across the Wilderness."
+    },
+    {
+      "id": "M12B",
+      "status": "In progress",
+      "revision": "10ceb83d741ff8726af33d9b9e307c3adcb1ed04187689356519b288b7b3e32c",
+      "evidence": "09.12A.14 private review. Skywatch, Vesper, Fire Gate Key, northern spacing, 37 ground shortcuts and seven production skills. See STATE.md. Dusk Court extends 146 × 120 u. Twelve walkable rows rise 24.3 u. Eight stairways, eight stone screens, one east gate. Keep the dry causeway and perimeter lane. Block the pool. Owner approved this scale as the grand landmark reference. Numeric score remains open."
+    },
+    {
+      "id": "M12C",
+      "status": "In progress",
+      "revision": "",
+      "evidence": "Glider timing, combat access and travel on all three routes tested. Visual review open."
+    },
+    {
+      "id": "M12D",
+      "status": "In progress",
+      "revision": "",
+      "evidence": "Ridge routing and summit approach checks. Field review remains open."
+    },
+    {
+      "id": "M12E",
+      "status": "In progress",
+      "revision": "",
+      "evidence": "Population and hazards in game. Field checks for aiming and combat remain open."
+    },
+    {
+      "id": "M12F",
+      "status": "In progress",
+      "revision": "",
+      "evidence": "57 directed Agility journeys checked. Owner review of flagged routes remains open."
+    },
+    {
+      "id": "M12G",
+      "status": "In progress",
+      "revision": "",
+      "evidence": "Castle stair returns, roof clearance and summit restrictions tested. World checks remain open."
+    },
+    {
+      "id": "M12H",
+      "revision": "",
+      "status": "In progress",
+      "evidence": "Initial combat and mastery build in place. Gear and skill guidance under review."
+    },
+    {
+      "id": "M12I",
+      "revision": "",
+      "status": "In progress",
+      "evidence": "Encounter and cover checks under M12L. Field verification remains open."
+    },
+    {
+      "id": "M12J",
+      "revision": "",
+      "status": "Pending",
+      "evidence": "Separate database evaluation reserved for later. No migration authorized."
+    },
+    {
+      "id": "M12K",
+      "revision": "",
+      "status": "In progress",
+      "evidence": "Grid runtime in place. Current-build performance diagnostics only. Historical comparisons retired by owner."
+    },
+    {
+      "id": "M12L",
+      "revision": "",
+      "status": "In progress",
+      "evidence": "L01–27 first build. L28 replay, L29 scenarios and L30 isolated restore checks under review. No live migration."
+    }
+  ],
+  "outsidePlan": [
+    {
+      "id": "M14",
+      "status": "Pending",
+      "revision": "",
+      "evidence": "Drafts paused during M12A. Preserve previous work and ratings."
+    },
+    {
+      "id": "M13",
+      "status": "Pending",
+      "revision": "",
+      "evidence": ""
+    }
+  ],
+  "steamReadiness": {
+    "name": "Mountain Escape PvP",
+    "version": "09.12A.88",
+    "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+    "stage": "../graphics/stage-v88-c",
+    "package": "Mountain-Escape-PvP-V88.zip",
+    "zipSha256": "270d4e456f44093ad702ae31e702606ed6179de1a4f5aadd8f338ba15b29dc32",
+    "budget": {
+      "start": 55,
+      "resetUTC": "2026-12-26T22:12:57Z",
+      "windDown": 63,
+      "target": 64,
+      "ceiling": 65,
+      "renew": false,
+      "observed": 58
+    },
+    "batches": [
+      {
+        "owner": "Director",
+        "name": "Recovery and inventory",
+        "inputs": "V.87 manifest and served game",
+        "downstream": "All changes",
+        "revision": "1c0e90b2-6b13-4bdf-a3e0-abab7c6eb43a",
+        "evidence": "recovery87.tar.gz · field/locations.json",
+        "verdict": "Verified",
+        "outcome": "924 hashes matched. Preserved a 936-file source checkpoint. Enumerated 75 locations and 196 creature groups.",
+        "next": "Retain isolated copies. Link verified routes to each affected location."
+      },
+      {
+        "owner": "Field",
+        "name": "Passes and summits",
+        "inputs": "District mesh, navigation and paired movement",
+        "downstream": "Pursuit, fishing, summit art",
+        "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+        "evidence": "field/terrain.md · field/terrain-play.json",
+        "verdict": "Changed",
+        "outcome": "Cleared Skyreach, Copper Crown and Tusk Run. Fixed the P4 rim and the Ember Hill junction. Verified 12 ordinary ascents and 448 directed legs.",
+        "next": "Check remote visual seams and inaccessible cliff tiles."
+      },
+      {
+        "owner": "Field",
+        "name": "Mines and dungeon access",
+        "inputs": "Four mines, nine private dungeons, ore, packs",
+        "downstream": "Party progression and rewards",
+        "revision": "e0f2111d-1d63-4558-8887-b6dcee4c2ae3",
+        "evidence": "field/encounters.md · field/encounters.json",
+        "verdict": "Partial",
+        "outcome": "36 linked pulls passed. One and five members entered. Six were denied. Synthetic rosters. Preserved quiet training and tested both run steps.",
+        "next": "Test full parties. Verify Icefall membership policy. Check every encounter in motion."
+      },
+      {
+        "owner": "Combat",
+        "name": "Stats and progression",
+        "inputs": "Combat formulas, XP charts, save schema",
+        "downstream": "Combat, shop, UI and death",
+        "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+        "evidence": "combat/coverage.json · combat/status-after.json",
+        "verdict": "Changed",
+        "outcome": "Fixed vitality equipment, inactive spellbook accuracy, Vanish reload, and healing after lethal damage. Checked 611 gear records, 99 XP thresholds and 22 skill displays.",
+        "next": "Check sustained training, immunity, cleanses, and stacking across all effects."
+      },
+      {
+        "owner": "Combat",
+        "name": "Encounter pacing",
+        "inputs": "Four builds, multiple levels, 36 matchups",
+        "downstream": "Supply and reward balance",
+        "revision": "e0f2111d-1d63-4558-8887-b6dcee4c2ae3",
+        "evidence": "combat/journeys.json · combat/journeys.md",
+        "verdict": "Partial",
+        "outcome": "3,456 isolated seeded fights finished. One level-40 caster needed the last rune. Each starts healthy with supplies.",
+        "next": "Compare continuous play, attrition and time away from enemies."
+      },
+      {
+        "owner": "Combat",
+        "name": "Crafting and loot",
+        "inputs": "15 skills, 465 unlocks, 254 shop purchases",
+        "downstream": "Progression and sale economy",
+        "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+        "evidence": "combat/economy.json · drop-progression-test.mjs",
+        "verdict": "Changed",
+        "outcome": "Reduced a level-7 starter guard’s gear ceiling. Only r165 changed in 279,258 tested outcomes. Kept the bounty and supply rewards.",
+        "next": "Check supply routes, trades and progression outside the sample."
+      },
+      {
+        "owner": "Pair QA",
+        "name": "Legacy expectations",
+        "inputs": "Six failed suites and timing rules",
+        "downstream": "Player-facing gear stats",
+        "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+        "evidence": "pair/legacy-qa.md · sets-test.mjs",
+        "verdict": "Changed",
+        "outcome": "Six corrected suites passed. Gear panel distinguishes pre-rounding speed from actual ticks. Dragonsteel remains three ticks with or without the set under neutral conditions.",
+        "next": "Review whether the set needs a new bonus without changing the clock."
+      },
+      {
+        "owner": "Director and lobby",
+        "name": "Private worlds",
+        "inputs": "Realm workers, lobby, browser identity and SQLite",
+        "downstream": "Windows play and Steam adapter",
+        "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+        "evidence": "client-c/result.json · pair/lifecycle.log",
+        "verdict": "Verified",
+        "outcome": "Two isolated player profiles played together on one host. Desktop and landscape phone emulation passed join, count, host exit and return. No Steam transport.",
+        "next": "Validate native Edge and two distinct hardware devices."
+      },
+      {
+        "owner": "Pair QA and director",
+        "name": "Recovery and trade",
+        "inputs": "Packaged server, travel, profiles, saves, inventory",
+        "downstream": "Character safety",
+        "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+        "evidence": "pair/interruption.log · pair/dungeon-transfer.md · pair/packaged-c.json",
+        "verdict": "Verified",
+        "outcome": "Interrupted trades canceled. Completed trades survived once. Fixed reserved dungeon re-entry, sealed items and unreleased graves after switching worlds. Two earned inventories, bank, XP, market and positions survived three starts.",
+        "next": "Check power loss during disk I/O and device failure. Crossing used seeded Agility and approach coordinates."
+      },
+      {
+        "owner": "Windows",
+        "name": "Portable Windows client",
+        "inputs": "Private HTML, packaged Realm, Node and Edge",
+        "downstream": "Windows playtest",
+        "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+        "evidence": "win/recovery.log · win/rights.md · Windows device check",
+        "verdict": "Partial",
+        "outcome": "ZIP hash and official Node signature matched. Native Windows fixture backup, restore and rollback passed. Gameplay used extracted code under Linux Chromium.",
+        "next": "Native Windows play, actual Edge identities, update and clean uninstall are unverified."
+      },
+      {
+        "owner": "Director",
+        "name": "Graphics and loading",
+        "inputs": "Matched low-preset measurements at Alderwatch",
+        "downstream": "Rendering and camera checks",
+        "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+        "evidence": "client-b/render.json · client-c/render.json",
+        "verdict": "Changed",
+        "outcome": "On software rendering, first draw fell from 855,818 to 422,849 triangles. The first frame on the packaged host took 38.5 seconds. No hardware FPS claim.",
+        "next": "Fix wall and chest obstructions. Measure on target graphics hardware."
+      },
+      {
+        "owner": "Director",
+        "name": "First trip and reload",
+        "inputs": "New profile in extracted game. Mouse and keyboard only",
+        "downstream": "Onboarding, banking and HUD",
+        "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+        "evidence": "outing-c/result.json · outing-c/route-proof.jpg",
+        "verdict": "Verified",
+        "outcome": "Found the guide, claimed gear, walked into PvP, mined two iron ore and banked them. Reload preserved the spot (3.5, 2.5), equipment, 20 Mining XP and both ores.",
+        "next": "Inspect camera obstruction at the west iron rock and bank. Test on a physical phone and tablet."
+      },
+      {
+        "owner": "Director",
+        "name": "Private activation",
+        "inputs": "946 verified source files and recovered candidate",
+        "downstream": "Owner review and regression reference",
+        "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+        "evidence": "activation-c.json · source-88.tar.gz",
+        "verdict": "Verified",
+        "outcome": "V.88 activated privately. Realm and both Adventure URLs matched the candidate with no-store headers. Preserved an independently verified 957-file archive.",
+        "next": "Retain V.88 while preparing the next increment."
+      },
+      {
+        "owner": "Director",
+        "name": "Steam and release gates",
+        "inputs": "Access, provenance, hardware, rights and formal M12 prerequisites",
+        "downstream": "Steam Playtest then paid Early Access",
+        "revision": "38012b54-7638-4fa6-a1c5-0b11d22ad8ba",
+        "evidence": "win/rights.md · Milestone-progress.json",
+        "verdict": "Blocked",
+        "outcome": "No private Steam App ID or entitled two-machine test is configured. Physical hardware and provenance remain open. No public changes.",
+        "next": "Supply official test access, decide membership rules and verify assets. Obtain separate release approval."
+      }
+    ]
+  }
+}

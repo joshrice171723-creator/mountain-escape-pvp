@@ -1,0 +1,171 @@
+#review{position:fixed;inset:0;display:grid;grid-template:82px minmax(0,1fr)/clamp(220px,20vw,320px) minmax(0,1fr);background:#111725;color:#ffefcf;font:600 18px 'Barlow Condensed',sans-serif}
+#review *{box-sizing:border-box}
+#review header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:16px;border-bottom:1px solid #937347;background:#171a24}
+#review h1,#review h2{margin:0;font:700 23px Cinzel,serif}
+#review small{color:#d2ae6a;font-size:13px;letter-spacing:2px;text-transform:uppercase}
+#review nav,#stageControl{display:flex;gap:5px}
+#review button,#review a,#review input{font:inherit;border:1px solid transparent;border-radius:5px;background:transparent;color:inherit;cursor:pointer;padding:9px 13px;text-decoration:none}
+#review button:hover,#review button[aria-pressed=true]{background:#57422e;color:#ffda90;border-color:#af8953}
+#review a{border-color:#9a7948;color:#f4ce86;white-space:nowrap}
+#review aside{display:flex;flex-direction:column;padding:14px 10px;gap:12px;min-height:0;background:#151b28;border-right:1px solid #5f513c}
+#review input{background:#0e1320;border-color:#564d45;min-width:0;cursor:text}
+#roster{overflow:auto;scrollbar-width:thin;scrollbar-color:#956c39 transparent}
+#roster button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;min-height:45px}
+#roster svg,#roster small{width:30px;flex:none}
+#stage{position:relative;min-height:0;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#stageTitle{position:absolute;text-align:center;top:0;left:0;right:0;padding:20px 10px 52px;background:linear-gradient(#10141fff,#10141faa 55%,transparent);text-shadow:0 2px 4px #000;pointer-events:none}
+#review h2{font-size:clamp(23px,2.2vw,36px)}
+#review p{font-size:17px;margin:2px auto;max-width:630px;color:#ece4d8}
+#stageControl{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:7px;background:#141925f5;box-shadow:0 4px 20px #0006;border:1px solid #b79663;border-radius:9px;white-space:nowrap}
+#stageControl button{background:#292d3b;border-color:#4e4c51}
+#stageControl :is(#prev,#next){font:24px/1 Arial;color:#ffdc94;padding-inline:20px}
+@media(max-width:1030px){#review header{gap:6px;padding:0 12px}#review button,#review a{padding:8px;font-size:16px}#review h1{font-size:17px}}
+@media(max-width:790px){
+ #review{grid-template:96px minmax(0,1fr) 110px/100%}
+ #review header{display:grid;grid-template-columns:1fr auto;padding:5px 9px}
+ #review header small{display:none}
+ #review nav{grid-row:2;grid-column:1/-1;overflow:auto;gap:1px}
+ #review aside{grid-row:3;padding:5px;gap:4px}
+ #roster{display:flex;gap:4px}
+ #roster button{white-space:nowrap;width:auto;gap:4px}
+ #stageControl{gap:2px;padding:3px;bottom:6px}
+ #stageControl button,#stageControl :is(#prev,#next){padding:6px;font-size:14px}
+ #stageTitle{padding:9px 5px 24px}
+ #review p{font-size:14px}
+}
+
+#review #paintSource{position:absolute;bottom:85px;left:50%;transform:translateX(-50%);background:#111622dd;color:#f1d7aa;padding:5px 10px;border-radius:5px;white-space:nowrap;font-size:11px;letter-spacing:1px}
+#review select{padding:8px;color:#ffdfa5;border:1px solid #71573a;border-radius:5px;font:inherit;background:#202332}
+#roster button[data-score]:after{content:attr(data-score);margin-left:auto;font-size:14px;border:1px solid #976d34;padding:2px 5px;border-radius:4px;color:#ffd17c}
+#voting{position:absolute;bottom:89px;left:50%;transform:translateX(-50%);padding:6px;border:1px solid #8e7651;border-radius:8px;background:#101724ed;width:min(96%,456px)}
+#scores{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+#scores button{background:#2c3040;border:1px solid #505360;padding:4px 0;font-size:17px;font-variant-numeric:tabular-nums}
+#scores button:nth-child(-n+7){border-bottom:2px solid #c57a60}
+#scores button:nth-child(n+9){border-bottom:2px solid #63bde7}
+#scores button[aria-pressed=true]{background:#f5c675;color:#211d22;border-color:#ffebba}
+#scoreNote{display:flex;align-items:center;gap:7px;padding-top:4px}
+#review #reviewLogin:not([hidden]){display:block;text-align:center;white-space:normal}
+#voting:has(#reviewLogin:not([hidden])) :is(#scores,#scoreNote){display:none}
+#scoreNote input{flex:1;padding:3px 8px;font-size:15px}
+#review #decision{letter-spacing:.5px;color:#ffda80}
+#review #decision[data-status=redo]{color:#ffb9a3}
+#review #decision[data-status=good]{color:#90d3ff}
+#review #paintSource{bottom:175px}
+@media(max-width:790px){
+ #review aside{display:grid;grid-template-columns:minmax(0,1fr) 43%;grid-template-rows:40px 1fr}
+ #roster{grid-column:1/-1}
+ #review select{font-size:15px}
+ #voting{bottom:61px}
+ #review #paintSource{bottom:146px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #review{grid-template:52px minmax(0,1fr)/170px 1fr}
+ #review header{display:flex;gap:3px}
+ #review header>div{display:none}
+ #review aside{grid-row:2;display:flex}
+ #roster{display:block}
+ #stageControl{bottom:4px;padding:3px}
+ #voting{bottom:49px}
+ #review #paintSource,#review #stageTitle p,#review #counter{display:none}
+ #stageTitle{padding:4px}
+ #stageControl button,#stageControl :is(#prev,#next){padding:5px;font-size:14px}
+}
+
+#review #pose{position:absolute;right:10px;top:10px;min-width:55px;background:#222937eb;color:#ffe2a2;border:1px solid #aa8650;border-radius:6px}
+@media(max-width:790px){#review #pose{top:62px;right:5px;padding:5px}}
+
+#fitSlots:not([hidden]){display:flex;position:absolute;flex-direction:column;gap:4px;right:10px;top:62px;max-height:calc(100% - 240px);overflow-y:auto;padding:4px;background:#131923da;border-radius:7px}
+#review #fitSlots button{flex:none;font-size:15px;padding:5px 9px}
+@media(max-width:790px),(max-height:540px){
+ #review #fitSlots button{font-size:12px;padding:3px}
+ #fitSlots:not([hidden]){right:4px;top:48px;max-height:max(46px,calc(100% - 194px));gap:1px}
+}
+
+#suitMaterial:not([hidden]){position:absolute;bottom:85px;left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:4px;border:1px solid #9d7840;border-radius:9px;background:#151a26ed}
+#suitMaterial select{width:155px;text-align:center;font-size:17px}
+#suitMaterial button{min-width:38px;font-size:19px;padding:4px 9px}
+@media(max-width:790px),(max-height:540px){#suitMaterial:not([hidden]){bottom:53px}#suitMaterial select{font-size:14px;padding:3px;width:130px}}
+
+#suitOptions:not([hidden]){position:absolute;bottom:139px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(95%,600px);gap:5px;background:#141923ed;border:1px solid #927144;border-radius:9px;padding:7px;box-sizing:border-box}
+#suitOptions label{color:#f7cf82;font-size:13px;text-transform:uppercase;letter-spacing:1px;text-align:left}
+#suitOptions select{display:block;width:100%;min-width:0;padding:5px;font-size:15px;text-transform:capitalize}
+#suitOptions select:disabled{opacity:.5}
+@media(max-width:790px),(max-height:540px){#suitOptions:not([hidden]){bottom:100px;padding:3px;gap:2px}#suitOptions select{font-size:13px;padding:3px 0}#suitOptions label{font-size:11px}}
+
+#stage.baseBody #stageTitle{padding-bottom:20px}
+#stage.baseBody #stageTitle p{color:#eed6a9;letter-spacing:.025em}
+@media(max-width:790px){
+ #stage.baseBody #stageTitle{padding:6px 54px 18px}
+ #stage.baseBody #stageTitle h2{font-size:20px}
+ #stage.baseBody #pose{top:10px}
+}
+
+#characterFit:not([hidden]){position:absolute;left:10px;top:10px;display:grid;gap:4px;z-index:3}
+#review #characterFit select{background:#162338;color:#ffdc96;border:1px solid #aa8750;border-radius:5px;padding:5px;font:600 16px 'Barlow Condensed';width:114px}
+@media(max-width:790px){#characterFit:not([hidden]){left:4px;top:4px}#review #characterFit select{width:87px;font-size:13px;padding:3px}#stage:has(#characterFit:not([hidden])) #stageTitle{padding-left:94px;padding-right:57px}}
+
+#review #armorCategory{color:#ffda88;border-color:#ab8147}
+#review #armorCategory[hidden]{display:none}
+@media(max-width:760px) and (orientation:portrait){
+ #review aside:has(#armorCategory:not([hidden])){display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:40px 1fr}
+ #review aside:has(#armorCategory:not([hidden])) :is(input,select){width:100%;min-width:0;padding:3px;font-size:13px}
+}
+
+#tierPicker:not([hidden]){display:grid;gap:5px;flex:none;border-block:1px solid #66533b;padding:7px 0}
+#tierPicker label{display:grid;gap:2px;color:#f1c67b;font-size:14px;min-width:0}
+#tierPicker select{width:100%;min-width:0;padding:4px;font-size:15px}
+#review #characterFit select{width:127px}
+@media(max-width:760px) and (orientation:portrait){
+ #review aside:has(#tierPicker:not([hidden])){grid-template-rows:32px 39px 1fr}
+ #tierPicker:not([hidden]){grid-column:1/-1;grid-template-columns:1fr 1fr;padding:0}
+ #tierPicker label{font-size:0}
+ #review #characterFit select{width:94px}
+}
+
+#review #characterFit button{font-size:15px;padding:5px;color:#ffdfa7;background:#271d23;border:1px solid #c09452}
+#review #characterFit button[aria-pressed=true]{background:#702134}
+#review #characterFit button[hidden]{display:none}
+@media(max-width:760px){#review #characterFit button{font-size:12px;padding:3px}}
+
+#attackTiming:not([hidden]){display:inline-flex;align-items:center;gap:12px;position:relative;margin-top:8px;padding:6px 12px 9px;background:#111828f5;border:1px solid #977844;border-radius:8px;overflow:hidden;pointer-events:auto;color:#ffe0a2;font-variant-numeric:tabular-nums}
+#review #targetRange{width:clamp(80px,14vw,220px);padding:0;cursor:pointer;accent-color:#edb958}
+#review #attackSpeed{padding:4px 6px}
+#flightMeter{position:absolute;bottom:0;left:0;width:100%;height:3px;transform-origin:left;background:linear-gradient(90deg,#b47728,#ffdc80)}
+#stage:has(#attackTiming:not([hidden])) canvas{cursor:default}
+@media(max-width:790px){
+ #review aside:has(#attackKind:not([hidden])){grid-template-columns:1fr 1fr 1fr}
+ #review aside:has(#attackKind:not([hidden])) :is(input,select){min-width:0;width:100%;font-size:13px;padding:3px}
+ #attackTiming:not([hidden]){gap:6px;padding:4px 6px 7px;font-size:14px}
+ #review #attackSpeed{padding:3px;font-size:13px}
+}
+
+#mobStats{color:#ffda91;font-size:17px;font-variant-numeric:tabular-nums;margin-top:4px;text-transform:capitalize}
+#combatCard{position:absolute;right:12px;top:75px;z-index:4;width:min(215px,31%);max-height:calc(100% - 245px);overflow:auto;padding:10px 12px;background:#101724ee;border:1px solid #987849;border-radius:8px;font-size:16px;color:#ecdfc9}
+#combatCard summary{color:#ffdb8a;cursor:pointer}
+#combatCard dl{display:grid;grid-template-columns:1fr auto;gap:3px 6px;margin:9px 0;text-transform:capitalize}
+#combatCard dd{margin:0;text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+#combatCard strong{color:#ffdb8a}
+#review #combatCard p{font-size:14px;color:#bdcadd;margin-top:6px}
+#combatCard:not([open]){width:auto}
+
+#armorSetSelect{display:none}
+@media(max-width:790px) and (orientation:portrait),(max-width:790px) and (min-height:521px){
+ #review.armorLineup{grid-template-rows:96px 48px minmax(0,1fr) auto;max-height:100dvh}
+ #review.armorLineup #armorSetSelect{display:block;grid-row:2;align-self:center;justify-self:center;width:calc(100% - 16px);height:44px;padding:4px 12px;font-size:18px;color:#ffdf94;background:#232939;border:1px solid #b28a4d}
+ #review.armorLineup #stage{grid-row:3}
+ #review.armorLineup aside{grid-row:4;grid-template-rows:40px auto;gap:4px;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
+ #review.armorLineup #roster,#review.armorLineup #stageTitle{display:none}
+ #review.armorLineup #tierPicker:not([hidden]){grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+ #review.armorLineup #tierPicker label{font-size:0;min-width:0}
+ #review.armorLineup aside :is(select,input){min-width:0;width:100%;height:40px;font-size:16px;padding:4px}
+ #review.armorLineup #pose{top:5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #review.armorLineup #armorSetSelect{display:block;position:absolute;left:5px;top:55px;width:160px;height:40px;z-index:5;font-size:16px}
+ #review.armorLineup aside{padding-top:48px;overflow-y:auto}
+ #review.armorLineup #roster{display:none}
+}
+@media(max-width:790px) and (orientation:landscape) and (max-height:520px){
+ #review.armorLineup #tierPicker label{font-size:12px}
+}

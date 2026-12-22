@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171513">
+<title>Mountain Escape PvP</title>
+<!--CSS-->
+</head>
+<body>
+<main id="world" aria-label="Mountain Escape PvP game world"></main>
+<div id="hud">
+  <div id="vitals">
+    <div class="rim vitalsBox"><div class="meter life" role="img" aria-label="Health"><div></div><span data-art="heart"></span><strong></strong></div>
+      <div class="meter mana" role="meter" aria-label="Mana" aria-valuemin="0" aria-valuemax="100"><div></div><b></b></div>
+      </div>
+    <div id="portrait" data-art="portrait"></div>
+    <div id="combatLvl" title="Combat level"><span data-art="skull"></span><b></b></div>
+    <div id="wallet"><div id="wallet-gold" title="Gold"><span data-art="gold"></span><em></em></div><i></i><span id="crossed" data-art="sword"></span><strong></strong><button id="retaliate" type="button" aria-label="Auto-retaliate" aria-pressed="false" title="Auto-retaliate when attacked while idle">Auto off</button></div>
+    <button id="run" class="rim" aria-label="Toggle run (R)" title="Toggle run (R)">
+      <kbd>R</kbd><span>Run</span><span class="meter energy"><div></div><b></b></span>
+    </button>
+    <button id="saveStatus" class="rim" aria-label="Save progress" title="Save now. Open Controls &amp; saves for backups.">Save</button>
+    <div id="risk" hidden></div>
+  </div>
+  <div id="zone"><div><h1>Alderwatch</h1><small><span></span><b></b></small><div id="range"></div><div id="combatArea" style="font-size:13px;font-weight:bold;letter-spacing:1px"></div></div></div>
+  <div id="utilities"><button id="sound" class="rim" aria-label="Mute sound"></button><button id="music" class="rim" aria-label="Mute music">♫</button><button id="guide" title="Controls &amp; saves (?)" class="rim" aria-label="Controls &amp; saves">?</button>
+    <button id="visitBank" class="rim" title="Walk to the bank (B)" aria-label="Visit bank (B)">
+      <svg viewBox="0 0 24 22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#21120e" d="M0 5L4 1H20L24 5V20H0Z"/><path fill="#a95725" d="M2 6L5 3H19L22 6V18H2Z"/><path fill="#713917" d="M2 12H22V18H2Z"/><path fill="#ffce62" d="M2 8H22V10H2ZM4 3H7V18H4ZM17 3H20V18H17ZM9 8H15V14H9Z"/><path fill="#fff3ad" d="M4 3H20V5H4Z"/><path fill="#352013" d="M11 10H13V13H11Z"/></svg>Bank</button></div>
+  <div id="battleLog" role="log" aria-live="polite"></div>
+  <div id="actions"><div id="combatStrip"><button id="special" type="button" aria-keyshortcuts="X" hidden><kbd>X</kbd> Spec <strong></strong></button></div><div id="belt" class="rim"></div></div>
+  <div id="menus"></div>
+</div>
+<script>
+if(!location.pathname.startsWith('/adventure')&&(location.hash==='#test'||location.pathname==='/live')){
+  const report=stage=>{
+    if(location.protocol==='http:'&&location.hostname==='127.0.0.1')
+      fetch('/startup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({stage:String(stage).slice(0,150),hidden:document.hidden})}).catch(()=>{})
+  }
+  report('start')
+  const status=document.createElement('div')
+  status.style.cssText='position:fixed;top:35%;left:50%;transform:translateX(-50%);z-index:2147483647;background:#121827;color:#ffe1a2;padding:16px;border:1px solid #c29b56;border-radius:8px;font:16px system-ui'
+  document.body.append(status)
+  status.textContent='Connecting to Mountain Escape…'
+  let failed=false
+  function error(message){
+    if(failed)return
+    failed=true
+    report('error '+message)
+    status.textContent='Game stopped · '+String(message).slice(0,180)
+    document.body.append(status)
+    const retry=document.createElement('button')
+    retry.textContent='Reload'
+    retry.onclick=()=>location.reload()
+    status.append(' ',retry)
+  }
+  window.addEventListener('error',e=>{if(e.message)error(e.lineno+':'+e.colno+' '+e.message+' '+String(e.error?.stack??'').split('\n').slice(1,4).join(' ').slice(0,140))})
+  window.addEventListener('unhandledrejection',e=>error(e.reason?.message??e.reason))
+  document.addEventListener('webglcontextlost',()=>error('Graphics connection lost'),true)
+  document.addEventListener('webglcontextrestored',()=>location.reload(),true)
+  window.realmStartStage=stage=>{
+    if(!failed){
+      report(stage||'first frame')
+      if(stage)status.textContent=stage
+      else{status.remove();delete window.realmStartStage}
+    }
+  }
+}
+</script>
+<script>
+// Keep the existing hosted Solo activity counter off local files and private realms.
+if(document.documentElement.dataset.mode==='solo'&&location.hostname==='mountain-escape-pvp.trt53.chatgpt.site'){
+  const activity=document.createElement('script')
+  activity.src="/activity.js"
+  document.head.append(activity)
+}
+</script>
+<!--JS-->
+</body>
+</html>
+

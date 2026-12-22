@@ -1,0 +1,32 @@
+/* Single, short-lived and non-interactive. Keep combat, map and pack controls in place. */
+#hud #training-gain{position:absolute;top:139px;left:22px;pointer-events:none;z-index:1;width:202px;border:1px solid #9e7d4a;box-shadow:inset 0 0 0 2px #17100d,0 3px 10px #0006;background:linear-gradient(110deg,#17283af5,#0d1823e6);border-radius:5px;padding:7px 10px;color:#ffecbe;font:600 16px/1.2 'Barlow Condensed',sans-serif}
+#hud #training-gain[hidden]{display:none}
+#hud #training-gain.level-up{border-color:#f7cc63;background:linear-gradient(110deg,#3c3017f2,#13261eef)}
+#hud #training-gain span{display:flex;gap:6px;align-items:center}
+#hud #training-gain span svg{width:22px;height:22px;flex:none;filter:drop-shadow(0 1px 1px #100)}
+#hud #training-gain b{font-size:1em;font-weight:700}
+#hud #training-gain em{font-style:normal;white-space:nowrap;color:#a8ebc8;margin-left:auto}
+#hud #training-gain small{color:#dce7f0;font-size:.91em}
+#hud #training-gain.level-up small{color:#ffdb77}
+#hud #training-gain>div{height:5px;background:#080e14;border-radius:2px;overflow:hidden;margin:4px 0 2px}
+#hud #training-gain i{display:block;height:100%;background:linear-gradient(#f7d37f,#d58732)}
+#hud #training-gain footer{margin-top:4px;border-top:1px solid #d5bc8140;padding-top:3px;color:#dce1ea;font-size:.93em}
+@media(max-height:615px),(max-width:810px){
+ #hud #training-gain{top:112px;left:14px;font-size:14px;width:174px;padding:5px 8px}
+ #hud #training-gain span svg{width:18px;height:18px}
+}
+html.touch-play #hud #training-gain{
+ left:var(--tl-content-left);top:var(--tl-content-top);width:min(192px,var(--tl-content-w));font-size:14px;
+ box-sizing:border-box;overflow-wrap:anywhere
+}
+@media (max-height:510px),(max-width:400px){
+ html.touch-play #hud #training-gain{font-size:13px;padding:5px}
+ html.touch-play #hud #training-gain footer,html.touch-play #hud #training-gain>div{display:none}
+}
+@media (orientation:portrait){
+ html.touch-play:not(.dock-folded) #hud #training-gain{visibility:hidden}
+}
+@media(prefers-reduced-motion:no-preference){
+ #hud #training-gain{animation:gain-in .18s ease-out}
+ @keyframes gain-in{from{opacity:0;transform:translateY(5px)}}
+}

@@ -1,0 +1,60 @@
+/* Keep the playfield clear. Use one dark frame for each group of controls. */
+#hud{--surface:linear-gradient(160deg,#29232af5,#161821f7 64%,#15131af7);--line:#af8851;--ivory:#fff0cf}
+#hud .action-caption{display:none}
+#hud #belt,#hud .social .realmChat:not(.collapsed),#hud #utilities{
+ background:var(--surface);border:1px solid var(--line);border-radius:9px;
+ box-shadow:0 0 0 2px #170f0c,inset 0 1px #ffe8a52b,0 4px 12px #140b0a70
+}
+#hud #belt .hudSlot:not(.selected){
+ border:1px solid #806443;background:radial-gradient(ellipse at top,#414554,#20212d 77%);
+ box-shadow:inset 0 1px #ffffff26,0 1px 2px #100a05
+}
+#hud #belt .hudSlot.selected{border-color:#ffde8a;background:radial-gradient(ellipse at 50% 15%,#a77430,#513018 80%);box-shadow:inset 0 -3px #ffc757,0 0 6px #eaa63b66}
+#hud #belt .hudSlot kbd{color:#fce7bc;background:#171720;border-color:#997445}
+#hud #belt .hudSlot.selected kbd{color:#291606;background:#ffdb88}
+#hud #utilities button:not(#visitBank){border:1px solid #927046;background:linear-gradient(#40373a,#241f26);box-shadow:inset 0 1px #ffeab526,0 1px 2px #0008;color:#ffe3a4}
+#hud #utilities #visitBank{background:linear-gradient(#58412b,#30221a);border:1px solid #d3a35e;box-shadow:0 0 0 2px #1d140e,0 3px 7px #0006}
+#hud .social .realmChat .chatTabs button{background:none;border:0;border-radius:3px;color:#ddcbb1}
+#hud .social .realmChat .chatTabs button[aria-pressed=true]{color:#ffdf9c;background:#ffbf481a;box-shadow:inset 0 -2px #ffc66b}
+#hud .realmChat .chatTabs{border-bottom:1px solid #ffffff20}
+#hud .realmChat form{background:#0e0e16b5;border:1px solid #a28b6855;border-radius:5px;padding-inline:5px}
+#hud .realmChat input{background:transparent;color:var(--ivory)}
+#hud .realmChat .messages{line-height:1.35;color:#f5e8d4}
+#hud .realmChat .messages b{color:#f8ca74}
+@media(min-width:1020px) and (min-height:650px){
+ #hud #belt{gap:7px;padding:8px}
+ #hud #belt .hudSlot{width:clamp(56px,4.7vw,76px);height:clamp(68px,5.3vw,85px);padding-bottom:16px}
+ #hud #belt .hudSlot svg{height:85%;width:80%}
+ #hud #belt .action-caption{display:block;position:absolute;bottom:5px;inset-inline:0;font:700 15px/1 'Barlow Condensed',sans-serif;color:var(--ivory);letter-spacing:.35px}
+ #hud #belt .hudSlot.selected .action-caption{color:#ffe399}
+ #hud #belt .hudSlot b:not(:empty){bottom:20px;right:1px;font-size:14px;height:17px;background:#12111bea;border:none}
+ #hud #belt .hudSlot kbd{top:0;left:0;font-size:14px;height:18px;min-width:16px}
+ #hud #stance{background:#211e25;padding:6px 15px 7px;border-radius:7px 7px 0 0;color:#ffdf97}
+ #hud #starter:not([hidden]){font-size:17px;min-height:36px;padding:3px 12px}
+ #hud #starter span{width:25px;height:25px}
+ #hud .social .realmChat:not(.collapsed,.writing){width:clamp(270px,26vw,424px);padding:7px;font-size:16px}
+ #hud .social .chatTabs button{font-size:16px;min-height:30px}
+ #hud .realmChat .messages:not(:empty){padding:7px 6px;min-height:54px}
+ #hud .realmChat input{min-height:31px}
+ #hud #utilities:has(#graphics){display:grid;grid-template-columns:repeat(4,1fr);width:max(154px,var(--map-size));padding:5px;gap:4px}
+ #hud #utilities button:not(#visitBank){width:100%;height:32px;border-radius:5px;font-size:20px}
+ #hud #utilities #visitBank{top:calc(100% + 6px);height:31px;border-radius:6px}
+ #hud #visitBank:after{content:'B';position:absolute;right:8px;color:#e4c48a;font-size:13px}
+}
+@media(min-width:1500px) and (min-height:900px){
+ :root{--map-size:clamp(175px,10.5vw,212px)}
+ #hud .social .realmChat:not(.collapsed,.writing){font-size:18px}
+ #hud #utilities button:not(#visitBank){height:38px}
+}
+@media(max-width:1019px),(max-height:649px){
+ #hud #utilities{background:none;border:0;box-shadow:none}
+}
+@media (max-height:500px) and (orientation:landscape){
+ #hud:has(#starter:not([hidden])) .social .realmChat:not(.writing){bottom:123px}
+ #hud .social .realmChat:not(.writing,.collapsed) .messages{max-height:2.7em}
+ #hud .social .realmChat:not(.writing,.collapsed){max-width:35vw}
+ #hud .social .realmChat:not(.writing) .chatTabs button{padding-inline:2px;font-size:13px}
+}
+@media (max-width:670px) and (min-height:501px){
+ #hud .social .realmChat:not(.writing) .messages{max-height:2.7em}
+}

@@ -1,0 +1,116 @@
+[
+  {
+    "id": "06-grotto",
+    "revision": "09.02.1",
+    "title": "The spider grotto",
+    "x": 141.9,
+    "z": -249.73,
+    "lookX": 140,
+    "lookZ": -265,
+    "change": "Walk under the limestone arch and out through the second mouth.",
+    "checks": [
+      "Does the opening read clearly at a run?",
+      "Can you see the far exit past the hanging silk?",
+      "Does the rock feel connected to the hillside?"
+    ],
+    "zone": "Widow Glen",
+    "reference": "Player view · rotate and walk around the site."
+  },
+  {
+    "id": "06-crownspan",
+    "revision": "09.02.1",
+    "title": "Crownspan · south landing",
+    "x": 243,
+    "z": -253.218,
+    "lookX": 266,
+    "lookZ": -350,
+    "change": "The high road crosses the gorge on a 99.48 u suspended deck.",
+    "checks": [
+      "Compare the deck width to your character.",
+      "Look down the sagging span and check both hand ropes.",
+      "Turn toward the stair exit. Is the choice clear?"
+    ],
+    "zone": "Widow Glen",
+    "reference": "Player view · rotate and walk around the site."
+  },
+  {
+    "id": "06-underpass",
+    "revision": "09.02.1",
+    "title": "Beneath Crownspan",
+    "x": 254.45,
+    "z": -301.38,
+    "lookX": 258.95,
+    "lookZ": -320.35,
+    "change": "Look up from the lower road. The bridge crosses above you.",
+    "checks": [
+      "Check the height of the opening and the valley walls.",
+      "Follow the lower path. Can you distinguish both exits?"
+    ],
+    "zone": "Widow Glen",
+    "reference": "Player view · rotate and walk around the site."
+  },
+  {
+    "id": "06-silkline",
+    "revision": "09.02.1",
+    "title": "Silkline crossing",
+    "x": 53,
+    "z": -258,
+    "lookX": 81,
+    "lookZ": -258,
+    "change": "P15 now has a carved basin, a narrow crossing and a bank detour.",
+    "checks": [
+      "Compare the route over the water with the longer bank route.",
+      "Look for floating wood and abrupt shoreline edges."
+    ],
+    "zone": "Widow Glen",
+    "reference": "Player view · rotate and walk around the site."
+  },
+  {
+    "id": "06-ruin",
+    "revision": "09.02.1",
+    "title": "The broken columns",
+    "x": 103,
+    "z": -250,
+    "lookX": 97,
+    "lookZ": -253,
+    "change": "The limestone ruin breaks the view along the western slope.",
+    "checks": [
+      "Check how the broken silhouettes frame the hill.",
+      "Look for a usable retreat past the columns."
+    ],
+    "zone": "Widow Glen",
+    "reference": "Player view · rotate and walk around the site."
+  },
+  {
+    "id": "06-webfield",
+    "revision": "09.02.1",
+    "title": "Web field",
+    "x": 180,
+    "z": -271,
+    "lookX": 180,
+    "lookZ": -280,
+    "change": "Stakes and silk define the sides of the spider field.",
+    "checks": [
+      "Can you read the central route from the approach?",
+      "Check whether the strands obscure another player."
+    ],
+    "zone": "Widow Glen",
+    "reference": "Player view · rotate and walk around the site."
+  },
+  {
+    "id": "06-flint",
+    "revision": "09.02.1",
+    "title": "Crownspan · north landing",
+    "x": 266,
+    "z": -350,
+    "lookX": 243,
+    "lookZ": -253.218,
+    "change": "Look back from Flint Ridge toward Widow Glen.",
+    "checks": [
+      "Check both ways off the bridge.",
+      "Does the skyline make the two ends easy to distinguish?"
+    ],
+    "zone": "Flint Ridge",
+    "reference": "Player view · rotate and walk around the site."
+  }
+]

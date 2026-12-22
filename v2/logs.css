@@ -1,0 +1,11 @@
+#journal .journal-body:has(.log-list){display:flex;flex-direction:column;gap:6px}
+.log-filters{display:flex;align-items:center;gap:5px}
+.log-filters button{flex:1}
+.log-filters small,.log-list time{color:#d9bb89}
+.log-list{position:relative;overflow:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:0;scrollbar-color:#987042 #201108}
+.log-list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;border-top:1px solid #60422b;padding:7px 3px;overflow-wrap:anywhere}
+.log-list time{font:normal 12px/1.7 monospace}
+.log-list .loss{color:#ffac98}
+.log-list .gain{color:#aaedc1}
+.log-list .action{color:#e0c7a3}
+@media(max-width:450px){#journal nav{flex-wrap:wrap}#journal nav button{flex:1 0 auto;padding-inline:4px;font-size:14px}.log-list li{gap:6px;padding-inline:0}.log-list time{font-size:11px}}

@@ -1,0 +1,159 @@
+/* Character selection and the shared pre-world room. */
+dialog.adventure-home{
+  --gold:#ffd789;--muted:#dac8b7;--ink:#150f15;
+  background:#101321 url('./sunset.webp') center center/cover no-repeat;
+  color:#fff1d8;scrollbar-color:#976d43 #12101b;
+}
+dialog.adventure-home:before{
+  background:linear-gradient(90deg,#0c0b14fc 0%,#100e18ed 24%,#14101aac 36%,transparent 60%),
+    linear-gradient(0deg,#080b17ef 0%,#0f102447 21%,transparent 55%,#12101b1a);
+}
+dialog.adventure-home .camp{
+  width:clamp(316px,32vw,456px);padding:26px 0;margin:auto 0 auto clamp(26px,6.2vw,140px);
+  display:block;position:relative;z-index:2
+}
+dialog.adventure-home h1{
+  text-align:left;font-size:clamp(36px,min(4.12vw,7.35vh),74px);letter-spacing:-.045em;
+  filter:drop-shadow(0 3px 7px #03010c)
+}
+.adventure-home .camp .crest{margin:clamp(12px,2.9vh,32px) 0}
+.adventure-home .camp h2{font-size:clamp(19px,2vw,27px);letter-spacing:.015em}
+.adventure-home .adventure .choices{gap:clamp(9px,1.6vh,15px)}
+.adventure-home .adventure :is(button,input),.figure-mode,.room-panel,.room-toggle{
+  background:linear-gradient(130deg,#302432ea,#171624ec),#191321;
+  border:1px solid #9a744e;border-radius:3px;
+  box-shadow:inset 0 0 0 3px #160e1699,inset 0 0 0 4px #eab97922,0 4px 14px #0a030f70;
+}
+.adventure-home .adventure button{
+  font:700 16px/1.27 Cinzel,Georgia,serif;color:#ffe4b2;
+  min-height:48px;letter-spacing:.016em;cursor:pointer
+}
+.adventure-home .adventure input{padding:12px 14px;background:#110e1aeb}
+.adventure-home .adventure label{font:600 14px/1.65 system-ui}
+.adventure-home .adventure button.primary{
+  color:#331905;border-color:#ffe59b;
+  background:linear-gradient(135deg,#fff2ba44,transparent 45%),linear-gradient(#ffdf96,#eaa449);
+  box-shadow:inset 0 0 0 3px #eed18c,inset 0 0 0 4px #8b471e8c,0 5px 16px #16091066
+}
+.adventure-home .adventure :is(.new-character,.switch,.back){border:none;box-shadow:none;background:none;color:var(--gold)}
+.adventure-home .adventure .new-character:before{content:'＋';margin-right:10px}
+.adventure-home .adventure .identity{
+  display:flex;gap:10px;justify-content:space-between;align-items:center;
+  padding-bottom:4px;border-bottom:1px solid #efc77e5e;
+}
+.adventure-home .adventure .identity strong{font:700 21px/1.25 Cinzel,serif;overflow-wrap:anywhere}
+.adventure-home .adventure .switch{font:600 14px system-ui;width:auto;padding:6px 0;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+.adventure-home .camp footer{font:500 12px/1.3 system-ui;color:#c6b8b5;margin-top:14px;letter-spacing:.045em}
+.character-list{display:grid;gap:9px;max-height:clamp(134px,32dvh,328px);overflow-y:auto;padding:2px}
+.adventure-home .character-list button.character-row{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px;min-height:74px}
+.character-row .sigil{
+  width:37px;height:44px;display:grid;place-items:center;color:#ffdf9d;flex:none;
+  clip-path:polygon(0 9%,50% 0,100% 9%,95% 72%,50% 100%,5% 72%);
+  font:700 21px Cinzel,serif;text-shadow:0 2px 2px #180710;
+  background:linear-gradient(130deg,#a05c35,#62301f 48%,#411d1c 49%,#824828);
+}
+.adventure-home .character-row :is(strong,small){display:block;overflow-wrap:anywhere}
+.adventure-home .character-row small{font:500 13px/1.5 system-ui;letter-spacing:0}
+.adventure-home .character-list .character-row[aria-pressed=true]{
+  background:linear-gradient(115deg,#61382be8,#2a1d23ed);border-color:#ffce74;
+  box-shadow:inset 0 0 0 3px #331817,inset 0 0 0 4px #efb6697a
+}
+.character-row[aria-pressed=true]:after{content:'◆';margin-left:auto;font-size:12px;color:#ffc369}
+.figure-showcase{
+  position:fixed;inset:3dvh 5vw 9dvh 42vw;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.figure-showcase[hidden],.figure-showcase [hidden],.room-dock[hidden],.room-dock [hidden]{display:none!important}
+.figure-stage{
+  position:relative;flex:1;width:100%;min-height:0;
+  filter:drop-shadow(0 15px 10px #0806139c);
+  background:radial-gradient(ellipse 42% 46% at 50% 52%,#ffb1603b 10%,transparent 96%)
+}
+.adventure-home .figure-stage canvas.camp-figure{
+  position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;z-index:1;pointer-events:auto;object-fit:fill
+}
+.figure-stage canvas:active{cursor:grabbing}
+.figure-caption{
+  display:grid;grid-template-columns:42px minmax(175px,auto) 42px;column-gap:10px;place-items:center;
+  color:#fff3cc;font:700 clamp(22px,2.4vw,39px)/1.1 Cinzel,serif;
+  text-shadow:0 2px 6px #02010c,0 0 16px #060215;max-width:100%;text-align:center;
+}
+.figure-name{grid-area:1/2;overflow-wrap:anywhere}
+.figure-level{grid-area:2/2;color:#ffe0a8;font:600 15px/1.6 system-ui}
+.figure-caption button.turn{background:none;box-shadow:none;border:none;color:var(--gold);font:32px/1 Georgia;cursor:pointer;width:42px;height:44px;grid-row:1/3}
+.figure-caption .turn:last-child{grid-column:3}
+.figure-mode{margin-top:11px;padding:3px;display:flex;border-radius:4px}
+.figure-mode button{min-height:36px;padding:4px 18px;color:#e9d5b3;font:600 14px system-ui;background:none;border:none;cursor:pointer}
+.figure-mode button[aria-pressed=true]{background:linear-gradient(#ffe2a8,#d69a55);color:#311d14;border-radius:2px}
+.room-dock{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));right:24px;z-index:5}
+.room-toggle,.room-panel{color:#ffe4ac;cursor:pointer;padding:12px 18px;font:600 15px/1.25 system-ui}
+.room-toggle:before{content:'◈';margin-right:8px}
+.room-panel{
+  cursor:auto;display:flex;flex-direction:column;gap:8px;
+  width:min(398px,92vw);height:min(400px,80dvh);
+  background:linear-gradient(130deg,#291c22fa,#111323fc);box-shadow:0 10px 34px #08060d99;
+  box-sizing:border-box;text-align:left;isolation:isolate
+}
+.room-heading,.room-compose{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.room-heading strong{font:700 19px Cinzel,serif}
+.room-count,.room-status{font:13px/1.4 system-ui;color:#eed4ab;max-height:38px;overflow:auto}
+.room-history{flex:1;min-height:0;overflow:auto;color:#ede5db;font:15px/1.48 system-ui;overflow-wrap:anywhere;border-block:1px solid #a784584a;padding:8px 0;user-select:text}
+.room-history b{color:#ffd888}.room-history .own b{color:#9cd7ff}
+.room-history em{font:12px system-ui;color:#cca87e;margin-right:5px}
+.room-panel button,.room-panel input{color:#fff1d3;font:600 15px system-ui;padding:8px;border:1px solid #9a704a;background:#120e14;min-height:40px;box-sizing:border-box}
+.room-panel input{flex:1;min-width:0;width:100%}
+.room-panel button{cursor:pointer}.room-panel button.room-send{color:#22120e;background:#efbd78;padding:8px 14px}
+.room-panel button.room-close{border:0;background:none;min-width:40px;font-size:24px;line-height:1;padding:0}
+@media(max-width:980px){
+  .figure-showcase{inset:4dvh 0 13dvh 44vw}
+  dialog.adventure-home .camp{margin-left:4vw;width:min(37vw,370px)}
+  .adventure-home .adventure button{font-size:14px}
+  .room-dock{right:12px;bottom:10px}
+}
+@media(max-height:620px) and (min-width:641px){
+  dialog.adventure-home .camp{padding:12px 0;width:min(43vw,390px)}
+  dialog.adventure-home h1{font-size:26px}
+  .adventure-home h1 br{display:none}
+  .adventure-home h1 br:after{content:' '}
+  .adventure-home .camp .crest,.adventure-home .camp footer{display:none}
+  .adventure-home .camp header{margin-bottom:10px}
+  .adventure-home .adventure .choices{gap:6px}
+  .adventure-home .adventure button{min-height:36px;padding:6px 10px}
+  .adventure-home .adventure .identity .switch{min-height:32px}
+  .adventure-home .adventure .route small{display:none}
+  .character-list{max-height:30dvh}
+  .adventure-home .character-list button.character-row{min-height:58px;padding:6px 12px}
+  .figure-showcase{inset:0 0 47px 48vw}
+  .figure-caption{font-size:18px}.figure-mode{margin-top:1px}
+  .figure-level{font-size:12px}.figure-mode button{min-height:32px}
+  .room-toggle{padding:8px 14px}
+}
+@media(max-width:640px) and (min-height:541px){
+  dialog.adventure-home[open]{display:flex;flex-direction:column;justify-content:flex-start;background-position:55% center}
+  dialog.adventure-home:before{background:linear-gradient(0deg,#0b0a16 9%,#0c0b18d9 40%,transparent 76%)}
+  dialog.adventure-home .camp{width:90%;max-width:410px;margin:6px auto 0;padding:0 0 66px}
+  dialog.adventure-home .camp header{position:absolute;top:-10000px}
+  .figure-showcase{position:relative;inset:auto;order:-1;flex:none;width:100%;height:clamp(245px,46dvh,435px)}
+  .figure-caption{font-size:21px}.figure-mode{margin-top:4px}
+  .figure-level{font-size:13px}.figure-mode button{min-height:32px}
+  .adventure-home .adventure .route{padding:7px 12px;min-height:44px}
+  .adventure-home .adventure .route small{font-size:12px}
+  .character-list{max-height:151px}
+}
+
+.room-dock.in-world{bottom:clamp(140px,24vh,260px);left:14px;right:auto;z-index:90;color:#ffe4ac}
+.in-world .room-panel{height:min(360px,59dvh)}
+@media(max-height:550px){
+  .room-dock.in-world{bottom:12px}
+  .in-world .room-panel{height:min(360px,90dvh)}
+  dialog.adventure-home .character-list{max-height:max(128px,31dvh)}
+}
+@media(max-width:640px){.adventure-home .character-list{max-height:166px}}
+.adventure-home .world-count{font-size:14px;color:var(--gold)}
+
+.adventure-home .look-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.adventure-home .look-options label{display:grid;gap:4px;color:#f5d69d;font-size:14px;min-width:0}
+.adventure-home .look-options select{box-sizing:border-box;min-width:0;width:100%;min-height:38px;color:#fff3dd;background:#102236;border:1px solid #a58252;padding:5px;border-radius:4px;font:15px system-ui}
+.adventure-home .look-options select:disabled{opacity:.45}
+.adventure-home .look-options select:focus-visible{outline:2px solid #f5c778;outline-offset:1px}
+.adventure-home .camp-figure.portrait-view{mask-image:linear-gradient(black 76%,transparent 100%)}

@@ -1,0 +1,153 @@
+Area,Enemy,Style,Attack tiles,Detection tiles (design target)
+"Ashen Vault","Ash jackals","melee",1,6
+"Ashen Vault","Cinder magistrate","melee",1,10
+"Ashen Vault","Coin mimics","melee",1,3
+"Ashen Vault","Oath mages","magic",6,8
+"Ashen Vault","Seal thieves","ranged",4,6
+"Ashen Vault","Vault guards","melee",1,8
+"Ashfall","Crown of Cinders","magic",10,12
+"Ashfall","Ember husks","melee",1,7
+"Ashfall","Hellhounds","melee",1,9
+"Ashfall","M1 Coalmaw","melee",1,10
+"Ashfall","M2 Brass Widow","ranged",8,10
+"Ashfall","M3 Red Bishop","magic",8,10
+"Ashfall","M4 Ash Regent","melee",1,11
+"Ashfall","Pyre knights","melee",1,8
+"Ashfall","Rune drakes","magic",6,9
+"Blackpine Keep","Bolt crews","ranged",7,9
+"Blackpine Keep","Cell rats","melee",1,3
+"Blackpine Keep","Iron wardens","melee",1,8
+"Blackpine Keep","M1 Gaoler Tarn","melee",1,10
+"Blackpine Keep","M2 Captain Vey","ranged",8,10
+"Blackpine Keep","Marshal Venn","melee",1,11
+"Blackpine Keep","Pine sentries","melee",1,7
+"Dusk Court","Choir shades","magic",5,7
+"Dusk Court","Court duelists","melee",1,8
+"Dusk Court","Drowned ushers","melee",1,8
+"Dusk Court","M1 Cantor Iri","magic",8,10
+"Dusk Court","M2 Silent Judge","melee",1,11
+"Dusk Court","The Last Juror","magic",10,12
+"Dusk Court","Veil archers","ranged",8,10
+"Emberwatch","Cinder dogs","melee",1,6
+"Emberwatch","Cinderlings","magic",4,6
+"Emberwatch","Coal mites","melee",1,4
+"Emberwatch","Kiln adepts","magic",5,7
+"Emberwatch","Slag trolls","ranged",5,8
+"Icefall","Choir Matriarch","magic",10,12
+"Icefall","Frost skeletons","magic",5,7
+"Icefall","Glacier giants","melee",1,9
+"Icefall","Ice dragons","magic",6,9
+"Icefall","Ice spiders","melee",1,5
+"Icefall","M1 Rimehorn","melee",1,10
+"Icefall","M2 Pale Wyrm","magic",6,9
+"Icefall","M3 Glass Herald","magic",8,10
+"Juniper Gate","Foam vipers","ranged",4,6
+"Juniper Gate","Lock keepers","melee",1,7
+"Juniper Gate","Mill eels","magic",4,6
+"Juniper Gate","Mill thieves","melee",1,5
+"Juniper Gate","Reed eels","melee",1,5
+"Surface and mines","Abyssal sentinel","melee",1,10
+"Surface and mines","Amber boar Captain","melee",1,5
+"Surface and mines","Amber boar","melee",1,4
+"Surface and mines","Amber golem Captain","melee",1,7
+"Surface and mines","Amber golem","melee",1,6
+"Surface and mines","Amber wolf","melee",1,5
+"Surface and mines","Amethyst Hydra","Boss warning",15,15
+"Surface and mines","Ashen boar Captain","melee",1,8
+"Surface and mines","Ashen boar","melee",1,7
+"Surface and mines","Ashen golem Captain","melee",1,10
+"Surface and mines","Ashen golem","melee",1,9
+"Surface and mines","Ashen wolf Captain","melee",1,9
+"Surface and mines","Ashen wolf","melee",1,8
+"Surface and mines","Basalt Golem Captain","melee",1,10
+"Surface and mines","Basalt Golem","melee",1,9
+"Surface and mines","Basalt Knuckle","melee",1,8
+"Surface and mines","Bone Guard Captain","melee",1,7
+"Surface and mines","Bone Guard","melee",1,6
+"Surface and mines","Briar Archer Guard","ranged",7,10
+"Surface and mines","Briar Archer","ranged",7,9
+"Surface and mines","Cinder Hound","melee",1,9
+"Surface and mines","Cinderweb","melee",1,6
+"Surface and mines","Crypt Mage Captain","magic",6,9
+"Surface and mines","Crypt Mage","magic",6,8
+"Surface and mines","Duskhorn","melee",1,6
+"Surface and mines","Elder Rift Wyrm","magic",6,9
+"Surface and mines","Ember Hatchling","Boss warning",15,11
+"Surface and mines","Ember Mage","magic",6,8
+"Surface and mines","Faultline Titan","Boss warning",10,10
+"Surface and mines","Featherfang Guard","melee",1,8
+"Surface and mines","Fire Dragon Captain","magic",6,10
+"Surface and mines","Fire Dragon","magic",6,9
+"Surface and mines","Flinttusk Guard","melee",1,7
+"Surface and mines","Flinttusk","melee",1,6
+"Surface and mines","Frost Giant","melee",1,9
+"Surface and mines","Frost Hound","melee",1,9
+"Surface and mines","Frost boar","melee",1,8
+"Surface and mines","Frost golem Captain","melee",1,11
+"Surface and mines","Frost golem","melee",1,10
+"Surface and mines","Frost wolf","melee",1,9
+"Surface and mines","Glacier Golem Captain","melee",1,10
+"Surface and mines","Glacier Golem","melee",1,9
+"Surface and mines","Grave Lantern","melee",1,8
+"Surface and mines","Hollow Howl","melee",1,7
+"Surface and mines","Ice Dragon Captain","magic",6,10
+"Surface and mines","Ice Dragon","magic",6,9
+"Surface and mines","Ice Giant Captain","melee",1,9
+"Surface and mines","Ice Giant","melee",1,8
+"Surface and mines","Ice Mage Captain","magic",6,9
+"Surface and mines","Ice Mage","magic",6,8
+"Surface and mines","Ice Spider","melee",1,5
+"Surface and mines","Ironbound golem","melee",1,7
+"Surface and mines","Ironpine boar Captain","melee",1,6
+"Surface and mines","Ironpine boar","melee",1,5
+"Surface and mines","Ironpine golem Captain","melee",1,8
+"Surface and mines","Ironpine golem","melee",1,7
+"Surface and mines","Ironpine wolf Captain","melee",1,7
+"Surface and mines","Ironpine wolf","melee",1,6
+"Surface and mines","Kaia Moonclaw","Boss warning",10,9
+"Surface and mines","Lava Spider","melee",1,4
+"Surface and mines","Lava spider Captain","melee",1,6
+"Surface and mines","Lava spider","melee",1,5
+"Surface and mines","Magma Giant Captain","melee",1,10
+"Surface and mines","Magma Giant","melee",1,9
+"Surface and mines","Nyra Moonclaw","Boss warning",10,9
+"Surface and mines","Poison spider Captain","melee",1,5
+"Surface and mines","Poison spider","melee",1,4
+"Surface and mines","Rainfang Guard","melee",1,8
+"Surface and mines","Rainfang","melee",1,7
+"Surface and mines","Redcliff boar","melee",1,6
+"Surface and mines","Redcliff golem Captain","melee",1,9
+"Surface and mines","Redcliff golem","melee",1,8
+"Surface and mines","Redcliff wolf Captain","melee",1,8
+"Surface and mines","Redcliff wolf","melee",1,7
+"Surface and mines","Selene Moonclaw","Boss warning",10,10
+"Surface and mines","Shadow spider Captain","melee",1,7
+"Surface and mines","Shadow spider","melee",1,6
+"Surface and mines","Skyhold Warden","Boss warning",10,8
+"Surface and mines","Sun Giant Captain","melee",1,9
+"Surface and mines","Sun Giant","melee",1,8
+"Surface and mines","Sunspire Knight","melee",1,8
+"Surface and mines","The Bell Archer Guard","melee",1,11
+"Surface and mines","The Bell Archer","melee",1,10
+"Surface and mines","The Ice Mason","melee",1,8
+"Surface and mines","The Rampart Breaker","melee",1,9
+"Surface and mines","The Thunder Shepherd Guard","melee",1,10
+"Surface and mines","The Thunder Shepherd","melee",1,9
+"Surface and mines","Thorn Archer Captain","ranged",7,10
+"Surface and mines","Thorn Archer","ranged",7,9
+"Surface and mines","Thornjaw Guard","melee",1,8
+"Surface and mines","Thornjaw","melee",1,7
+"Surface and mines","Twin Azure Drake","Boss warning",15,13
+"Surface and mines","Vesper, the Last Dragon","Boss warning",15,15
+"Surface and mines","Void stalker","melee",1,9
+"Surface and mines","Whiteout","melee",1,8
+"The Rift","Echo archers","ranged",7,9
+"The Rift","Echo wisps","magic",4,6
+"The Rift","Hollow scouts","melee",1,7
+"The Rift","Rift hounds","melee",1,8
+"The Rift","Shardlings","melee",1,4
+"Thornwatch","Bark guards","melee",1,6
+"Thornwatch","Briar kits","melee",1,3
+"Thornwatch","Briar scouts","ranged",5,8
+"Thornwatch","Nettle wolves","melee",1,7
+"Thornwatch","Thorn beetles","melee",1,4

@@ -1,0 +1,26 @@
+#hud #actions #belt,#hud #actions #stance,#hud #actions #special{
+  background:linear-gradient(165deg,#18243b,#090f1c 70%);
+  border:1px solid #f0c275;color:#ffedbf;
+  box-shadow:inset 0 0 0 2px #050811,inset 0 0 0 3px #836035,0 0 0 1px #251609,0 3px 5px #0008
+}
+#hud #actions #belt{border-radius:10px}
+#hud #actions #belt:before,#hud #actions #belt:after{background:linear-gradient(135deg,#f5fcff,#1685ff 46%,#042778 55%,#1981eb)}
+#hud #actions #belt .hudSlot{
+  border-color:#d7ac71;background:radial-gradient(ellipse at bottom,#1e2c47,#080d19);
+  box-shadow:inset 0 0 0 2px #060b13,0 0 0 1px #02050c
+}
+#hud #actions #belt .hudSlot:is(.selected,:hover,:focus-visible){
+  border-color:#fff4ae;box-shadow:inset 0 0 10px #fba82a99,0 0 0 1px #ffaa14,0 0 8px #ffc747
+}
+#hud #actions #belt kbd{background:#0c1320;border:1px solid #dbb66f;color:#fff4ce;border-radius:4px}
+#hud #actions #stance,#hud #actions #special{border-radius:20px;margin-bottom:3px}
+#hud #actions #special:not([hidden]){display:flex;align-items:center;gap:4px;padding-inline:9px;font-variant-numeric:tabular-nums}
+#hud #actions #special strong{color:#ffebaf;font-size:14px;white-space:nowrap}
+#hud #actions #special[aria-pressed=true]{border-color:#fff8c5;box-shadow:0 0 9px #ffb523,inset 0 0 8px #ffc02d77}
+#hud #actions #special:disabled strong{color:#d5dbea}
+#special .charge{
+  width:clamp(38px,6vw,90px);height:11px;border-radius:3px;
+  background:linear-gradient(#b2ffff,#05d8ff 44%,#017aff 82%,#0140cd) left center/var(--charge) 100% no-repeat,#233752;
+  mask:repeating-linear-gradient(to right,#000 0 calc(10% - 1px),transparent calc(10% - 1px) 10%)
+}
+@media(max-width:600px){#hud #actions #special kbd{display:none}#hud #actions #special strong{font-size:12px}}

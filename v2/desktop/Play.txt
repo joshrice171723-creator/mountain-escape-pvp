@@ -1,0 +1,50 @@
+Mountain Escape PvP | Private Windows x64 prototype
+
+Extract the whole ZIP. Install Microsoft Edge if needed.
+Open Mountain Escape PvP.cmd. Leave the console and game window open.
+The first launcher runs the local server on 127.0.0.1 port 43188.
+Only this PC can connect. Steam, LAN and internet invitations are unavailable.
+
+Play alone or test two players
+
+1. Choose Play solo, or choose Host a world for a two-player test.
+   Name the world, select Invite only and choose Start hosting.
+2. Open World controls in the settings panel. Copy the invite code.
+   To open a solo world, select Invite only and choose Apply first.
+3. Open Second local test player.cmd from the same folder after the host starts.
+   This opens another Edge profile on the same server. Use a different player name.
+4. Choose Join a world. Paste the code and choose Join.
+   Listed worlds also appear in the local browser without a code.
+5. Use World controls to change access, Leave world as a guest or End session as host.
+   End session closes that world for everyone. Keep the first window open until done.
+
+Close the second window first. Close the first game window to save and stop the server.
+If Edge stays in the background, press Enter in the first console after closing both windows.
+Use one window per profile. Edge policies that override profile folders can prevent separate identities.
+
+Backup and restore
+
+Close both game windows and consoles first. Run Save Recovery.cmd.
+Choose B to back up both dedicated Edge profiles and all worlds on this PC.
+Wait for "Verified backup" before updating. Keep these folders private.
+
+%LOCALAPPDATA%\Mountain Escape PvP\Private
+%LOCALAPPDATA%\Mountain Escape PvP\Backups
+
+If a player disappears, stop playing. Choose R and select a backup made before the loss.
+Check the UTC timestamp. Type RESTORE to replace both profiles and all worlds together.
+Reopen the game using each player's original launcher. Check both characters.
+To undo, choose R again and select the previous snapshot created during the restore.
+Damaged or incomplete previous files remain on disk but may fail validation.
+
+Backups contain personal browser data. Use only snapshots you made on this PC.
+Keep the same Windows account. A backup cannot renew an expired guest cookie.
+Edge security or profile policies may prevent recovery. Never clear game browser data.
+This tool needs room for full copies and does not protect against disk loss.
+
+Update or uninstall
+
+Back up before updating. Extract the new ZIP to a separate folder outside the save folders.
+Keep the old package and backup until you verify both characters.
+To uninstall, close both windows and remove only the extracted game folder.
+Saves and backups stay in the folders above. Microsoft Edge is shared with other apps.

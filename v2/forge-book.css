@@ -1,0 +1,41 @@
+/* An in-world workstation. Keep the character, carried gear and exit visible. */
+#field-panels[data-panel=forge]{justify-content:flex-start}
+#field-panels[data-panel=forge]>section{width:min(414px,100%);max-height:min(674px,calc(100dvh - 32px))}
+#field-panels[data-panel=forge] .fp-body{padding:10px 10px 12px}
+#field-panels[data-panel=forge] .forge-book{font-size:17px;font-weight:600}
+#field-panels .forge-skill,#field-panels .forge-kit{display:flex;align-items:center;gap:8px;padding:5px 9px;background:#111b28;color:#ffdb82}
+#field-panels .forge-skill span:last-child{margin-left:auto}
+#field-panels .forge-skill span{color:#f2e5c8}
+#field-panels .forge-kit{font-size:16px;background:#1b2634;color:#d3dfec;border-bottom:1px solid #826340}
+#field-panels .forge-kit svg{width:23px;height:23px}
+#field-panels .forge-kit b{color:#ffda7d;margin-left:auto}
+#field-panels .forge-tabs,#field-panels .forge-metals{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:8px}
+#field-panels .forge-metals{grid-template-columns:repeat(4,1fr);margin-top:4px;font-size:15px}
+#field-panels :is(.forge-tabs,.forge-metals) button{min-height:37px;background:linear-gradient(#32291f,#221912);border:1px solid #806145;color:#ead4b0}
+#field-panels .forge-metals button{min-height:32px}
+#field-panels .forge-metals b{color:#a9ddf0}
+#field-panels :is(.forge-tabs,.forge-metals) button[aria-pressed=true]{background:linear-gradient(#86532d,#553118);border-color:#e9b961;box-shadow:inset 0 -2px 0 #eab055;color:#fff2c0}
+#field-panels .forge-note{font-size:16px;line-height:1.2;min-height:35px;padding:8px 3px;color:#ffe6a3}
+#field-panels .forge-row{display:grid;grid-template-columns:43px minmax(0,1fr) 78px;gap:9px;align-items:center;background:linear-gradient(120deg,#1e1a1a,#29201e);border:1px solid #725233;border-radius:3px;margin-bottom:5px;padding:7px 8px}
+#field-panels .forge-row.ready{background:linear-gradient(120deg,#202e3d,#112022);border-color:#bc9954}
+#field-panels .forge-row b{font-size:18px;color:#ffe3a2}
+#field-panels .forge-row small{display:block;line-height:1.18;font-size:15px;color:#decdb8}
+#field-panels .forge-row .enough{color:#b7eba0}
+#field-panels .forge-row .short{color:#ffc6a5}
+#field-panels .forge-row .fp-act{min-height:43px;font-size:16px;line-height:1.05;padding:6px}
+#field-panels .forge-row button:disabled{opacity:1;color:#deceb9;background:#302722;border-color:#665142;filter:none;box-shadow:none}
+#field-panels .forge-art{display:grid;place-items:center;aspect-ratio:1;border:1px solid #927047;border-radius:5px;background:radial-gradient(ellipse at center,#4a4650,#151a26 80%)}
+#field-panels .forge-art svg{width:37px;height:37px}
+#field-panels .forge-row.ready .forge-art{border-color:#d9ae63}
+@media(max-width:490px),(max-height:530px){
+ #field-panels[data-panel=forge]{padding:7px 9px}
+ #field-panels[data-panel=forge]>section{max-height:calc(100dvh - 18px)}
+ #field-panels[data-panel=forge] header{padding:2px 7px}
+ #field-panels[data-panel=forge] .fp-body{padding:4px 5px}
+ #field-panels[data-panel=forge] .forge-book{font-size:15px}
+ #field-panels .forge-row{padding:5px 4px;grid-template-columns:34px minmax(0,1fr) 68px;gap:6px}
+ #field-panels .forge-art svg{width:30px;height:30px}
+ #field-panels .forge-skill,#field-panels .forge-kit{gap:6px;padding:3px 6px}
+ #field-panels .forge-note{font-size:15px;padding:5px 2px;min-height:26px}
+ #field-panels .forge-metals{font-size:14px}
+}

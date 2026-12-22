@@ -1,0 +1,55 @@
+#hud #utilities:has(#graphics){right:var(--map-right);transform:none}
+#hud #utilities #graphics{padding:5px}
+#hud #graphics-panel{
+  position:fixed;inset:auto;margin:0;z-index:150;right:var(--map-right);
+  top:min(calc(var(--map-top) + var(--map-size) + 60px),max(8px,100dvh - 610px));
+  width:min(296px,calc(100vw - 2 * var(--map-right)));max-height:calc(100dvh - 16px);
+  overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding:12px 15px 15px;
+  font:600 18px/1.2 'Barlow Condensed',sans-serif;color:#fff1ce
+}
+#graphics-panel header,#graphics-panel>label{display:flex;align-items:center;gap:9px}
+#graphics-panel header{justify-content:space-between;font:700 19px Cinzel,serif;color:var(--gold)}
+#hud #graphics-panel header button{border:0;background:none;width:34px;height:34px;font:26px/1 sans-serif}
+#graphics-panel fieldset{margin:4px 0 0;padding:0;border:0;min-width:0}
+#graphics-panel legend{padding:0;margin-bottom:6px}
+#graphics-panel fieldset div{display:grid;grid-template-columns:1fr 1.3fr 1fr 1fr;gap:3px}
+#graphics-panel label{position:relative;cursor:pointer}
+#graphics-panel input[type=radio]{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+#graphics-panel span{display:block;text-align:center;background:#20150e;border:1px solid #997041;border-radius:4px;line-height:36px;font-size:16px}
+#graphics-panel input:checked+span{background:linear-gradient(#ffebaa,#d69844);color:#25170b;text-shadow:none;font-weight:700}
+#graphics-panel input:focus-visible+span{outline:2px solid white;outline-offset:1px}
+#graphics-panel p,#graphics-panel footer{font-size:16px;color:#ebd1a5;margin:9px 0 0}
+#graphics-panel>label{min-height:40px}
+#graphics-panel #front-light,#graphics-panel #weather-effects{accent-color:#f0bc59;width:19px;height:19px;margin:0;cursor:pointer}
+#graphics-panel #weather-state{margin-left:auto;color:var(--gold)}
+#graphics-panel #weather-note{margin:-2px 0 5px 28px;font-size:15px}
+#graphics-panel footer{margin:0;border-top:1px solid #936a39;padding-top:9px}
+@media(max-height:460px){#hud #utilities #visitBank{max-width:78px}}
+
+#hud #graphics-panel #view-outfit{width:100%;border:1px solid #c1904f;border-radius:4px;background:linear-gradient(#624327,#362211);color:var(--gold);min-height:36px;margin:0 0 10px}
+
+
+#graphics-panel fieldset.look div{grid-template-columns:1fr 1fr;margin-bottom:9px}
+
+#graphics-panel .sample-looks[hidden]{display:none}
+#graphics-panel .sample-looks div{grid-template-columns:1fr 1fr;gap:6px}
+#graphics-panel .sample-looks button{position:static;width:100%;height:36px;background:linear-gradient(#38556b,#1c2b3f);color:#ffdf9e;border:1px solid #c99554;border-radius:4px;cursor:pointer;font:inherit}
+#graphics-panel .sample-looks button:hover{filter:brightness(1.25)}
+
+#graphics-panel .sample-looks a{display:block;text-align:center;padding:10px 4px;color:#ffdf9e;font-size:16px;text-underline-offset:3px}
+
+#graphics-panel .studio-looks{margin-top:6px}
+#graphics-panel .studio-looks button{background:linear-gradient(#65422d,#342317)}
+#graphics-panel .sample-looks output{display:block;text-align:center;font-size:15px;margin-top:5px;color:#ead8ae}
+@media (min-width:720px){
+ #hud #graphics-panel{right:calc(var(--map-right) + max(150px,var(--map-size)) + 12px);top:var(--map-top);max-height:calc(100dvh - var(--map-top) - 10px)}
+}
+
+
+html:not(.show-counters) body :is(#frameRate,.clientVersion){display:none!important}
+html.hide-game-ui body :is(#hud,#field-dock,#miniMap,.room-dock),
+html.hide-game-ui body #world>div{display:none!important}
+html.hide-game-ui body #world{
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+  box-shadow:none!important;outline:0!important
+}

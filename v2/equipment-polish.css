@@ -1,0 +1,61 @@
+/* The dock frame stays fixed. Only the contents scroll on smaller screens. */
+#field-dock:is([data-panel=equipment],[data-panel=inventory]) .fp-body {
+  background:linear-gradient(160deg,#251b16,#171419);
+  color:#fff1d2;
+}
+#field-dock .gear-layout {grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#field-dock .gear-piece,#field-dock .fp-cell {
+  background:radial-gradient(ellipse at top,#343846,#171b26);
+  border:1px solid #977244;
+  box-shadow:inset 0 0 0 1px #100d0b;
+  color:#fff1d2;
+}
+#field-dock .gear-piece {grid-template-columns:minmax(0,1fr);min-height:76px}
+#field-dock .gear-piece.empty,#field-dock .fp-vacant {
+  background:linear-gradient(#1a1411,#2b2019);
+  border-color:#644b32;
+}
+#field-dock .gear-piece.empty svg {opacity:.62}
+#field-dock .gear-piece [data-action=unequip],#field-dock .fp-cell .fp-slot {
+  padding:3px;white-space:normal;color:inherit;
+}
+#field-dock :is(.gear-piece,.fp-cell) strong {
+  white-space:normal;overflow-wrap:anywhere;overflow:visible;
+  font-size:14px;line-height:1.07;text-wrap:balance;
+}
+#field-dock[data-panel=inventory] .fp-grid {
+  height:auto;min-height:100%;grid-template-rows:none;grid-auto-rows:minmax(max-content,1fr);
+}
+#field-dock .fp-grid :is(.fp-cell,.fp-vacant) {min-height:61px}
+#field-dock .gear-piece small {margin-top:2px;color:#ebcc94;font-size:13px}
+#field-dock .gear-piece.gear-disabled button:first-child {
+  background:linear-gradient(transparent 48%,#3b2122);
+}
+#field-dock .gear-piece.gear-disabled button:first-child small {color:#ffb69a}
+#field-dock .gear-piece.gear-disabled button:first-child svg {opacity:.8;filter:saturate(.6)}
+#field-dock .stance-row button,#field-dock #menus .menuBtn {
+  color:#efdbb6;background:linear-gradient(#392a21,#211814);
+  border:1px solid #80613e;box-shadow:none;
+}
+#field-dock .stance-row button[aria-pressed=true],#field-dock #menus .menuBtn.selected {
+  color:#fff6dc;background:linear-gradient(#765028,#472b16);
+  border-color:#e6b86b;box-shadow:inset 0 -2px #ffcf79;
+}
+#field-dock .stance-tip {margin:4px 0 6px;color:#f2d8a5;line-height:1.15}
+#field-dock .battle-stats {
+  background:#181a22;border:1px solid #87643c;
+  color:#e7ca99;font-size:14px;padding:6px 8px;
+}
+#field-dock .battle-stats div {
+  gap:2px 14px;padding:4px 0;border-block:1px solid #56412d;
+}
+#field-dock .battle-stats span {display:flex;justify-content:space-between;gap:4px}
+#field-dock .battle-stats b {color:#ffda8d;font-variant-numeric:tabular-nums}
+#field-dock :is(.gear-piece:not(.empty),.fp-cell,.stance-row button):is(:hover,:focus-within),
+#field-dock #menus .menuBtn:hover {border-color:#ffda8d}
+@media (max-height:500px) and (orientation:landscape){
+ #field-dock .stance-row button {font-size:12px; padding-inline:1px}
+ #field-dock .stance-tip {font-size:12px}
+ #field-dock .gear-piece {min-height:60px}
+ #field-dock .gear-piece svg {height:25px;width:25px}
+}

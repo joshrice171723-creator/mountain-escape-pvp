@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+const data=new Map()
+globalThis.localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}
+globalThis.document={documentElement:{dataset:{mode:'solo'}}}
+globalThis.location={search:'?profile=dev',hash:''}
+const {soloGame}=await import('./solo-profiles.js')
+const {ritual}=await import('./vesper-ritual-check.mjs')
+const {inDome}=await import('./prison-site.js')
+const {iceAccess}=await import('./ice-access.js')
+const {soloKey}=await import('./play-mode.js')
+assert(soloKey.endsWith('-dev'))
+let now=Date.now()
+Date.now=()=>now
+let game=soloGame()
+const dragon=()=>game.rivals.find(a=>a.boss==='dragon')
+assert(game.iceMember)
+assert(game.socialAction('ownerMap',-13,-865,false))
+assert(!inDome(game.hero.x,game.hero.z))
+assert(!game.prison.allowed(game.hero,dragon()))
+function save(){
+  assert(game.save(),game.saveIssue)
+  const saved=JSON.parse(data.get(soloKey))
+  assert(!saved.rivals.some(a=>a.wardIndex!=null))
+  assert(!saved.rivals.some(a=>'gateTick' in a))
+}
+ritual(game,dragon(),()=>game.update(.6))
+Object.assign(game.hero,{x:-12.5,z:-861.5})
+dragon().hp=400
+save()
+game=soloGame()
+assert.equal(game.prisonPhase,'bound')
+assert(!inDome(game.hero.x,game.hero.z))
+assert.equal(dragon().hp,dragon().maxHp)
+assert.equal(game.rivals.filter(a=>a.wardIndex!=null).length,5)
+ritual(game,dragon(),()=>game.update(.6))
+Object.assign(game.hero,{x:-12.5,z:-861.5})
+for(let i=0;i<2;i++)game.update(.6)
+assert.equal(dragon().warning?.name,'Dragonfire')
+game.die(dragon(),game.hero)
+assert.equal(game.prisonPhase,'open')
+assert.equal(game.icefallSeconds,60)
+save()
+now+=17000
+game=soloGame()
+assert.equal(game.prisonPhase,'open')
+assert.equal(game.icefallSeconds,43)
+Object.assign(game.hero,{x:-12.5,z:-895.5})
+assert(iceAccess(game,-12.5,-896.5,true))
+now+=43000
+assert(!iceAccess(game,-12.5,-896.5,true))
+game.update(.6)
+assert.equal(game.prisonPhase,'bound')
+assert.equal(game.prisonLiving,31)
+assert.equal(dragon().hp,dragon().maxHp)
+console.log('Solo Dev map, ritual, reload protection, real Dragonfire, saved gate expiry and rebind passed')

@@ -1,0 +1,197 @@
+/* World controls share the inventory's gilt edges. Keep the canvas hit areas intact. */
+:root {
+  --world-gilt: linear-gradient(155deg,#fff1a4,#bd7925 26%,#694016 44%,#ffda68 70%,#895021 90%,#ffe294);
+  --world-enamel: linear-gradient(165deg,#1c263d,#101625 48%,#080d18);
+  --world-edge: inset 0 1px #fff6c52e,inset 0 -2px #020611,0 0 0 1px #160f09,0 3px 6px #05061080;
+}
+#hud #vitals :is(.vitalsBox,#combatLvl,#wallet,#run,#saveStatus:not([data-issue=true])),
+#hud .social .realmChat:not(.collapsed),
+:is(#field-panels,#field-dock)[data-panel=map] section {
+  background:var(--world-enamel) padding-box,var(--world-gilt) border-box;
+  border-color:transparent;
+  box-shadow:var(--world-edge);
+  color:#ffe7aa;
+}
+#hud #vitals #portrait {
+  background:radial-gradient(circle at 42% 32%,#418ac6,#122e59 55%,#060b19 75%) padding-box,var(--world-gilt) border-box;
+  box-shadow:0 0 0 2px #100d0b,0 3px 7px #040714aa,inset 0 0 0 2px #09111e;
+}
+#hud #vitals .meter {
+  border-radius:4px;
+  box-shadow:0 0 0 1px #725941,inset 0 2px 5px #01040b;
+  background:#080d18;
+}
+#hud #vitals .life>div {
+  background:linear-gradient(#ffb99a,#fa5343 10%,#db2429 46%,#a11020 51%,#c51d29 85%,#6a101c);
+}
+#hud #vitals .experience>div {
+  background:linear-gradient(#b7faff,#24dfff 22%,#0299fa 52%,#0653c7 87%,#07347b);
+}
+#hud #vitals .energy>div {
+  background:linear-gradient(#fff3b0,#ffca4c 18%,#d7901c 48%,#a65e12 55%,#ce811b);
+}
+#hud #vitals .meter b {text-shadow:0 1px 2px #030815,0 -1px 2px #030815}
+#hud #vitals #retaliate[aria-pressed=false],
+#hud .social .realmChat form {
+  background:#090f1d;
+  border-color:#77654d;
+  box-shadow:inset 0 2px 5px #02040c;
+}
+#hud .social .realmChat .chatTabs {border-bottom-color:#99713d99}
+#hud .social .realmChat .chatTabs button {color:#e7dcc2}
+#hud .social .realmChat .chatTabs button[aria-pressed=true] {
+  color:#fff0be;
+  background:linear-gradient(#66462266,#d890182b);
+  box-shadow:inset 0 -2px #ffce5c,inset 0 -6px 10px -6px #ffaf20;
+}
+#hud .social .realmChat input {box-shadow:none;color:#fff5df}
+#hud .social .realmChat input::placeholder {color:#b8becc}
+#hud .social .realmChat form:focus-within {border-color:#ffd16a}
+#hud .social .realmChat .messages b {color:#ffcf68}
+#miniMap #miniWalk {
+  box-shadow:0 0 0 1px #ffe192,0 0 0 3px #131928,0 0 0 4px #94632a;
+}
+/* The expand button has inline colors in map.js. */
+#miniMap :is(.mapZoom,#expandMap),
+:is(#field-panels,#field-dock) .fp-map-tip .mapZoom {
+  background:var(--world-enamel) padding-box,var(--world-gilt) border-box !important;
+  border-color:transparent !important;
+  color:#ffe49a !important;
+  box-shadow:var(--world-edge);
+}
+:is(#field-panels,#field-dock)[data-panel=map] canvas {
+  outline:1px solid #ce9c50;
+  box-shadow:0 0 0 3px #070b14,0 0 0 4px #71502b;
+}
+:is(#field-panels,#field-dock)[data-panel=map] .fp-map-tip {color:#ffe6ad}
+:is(#miniMap,.fp-map-tip,#vitals,.chatTabs) button:enabled:hover {filter:brightness(1.22)}
+:is(#miniMap,.fp-map-tip,#vitals,.chatTabs) button:focus-visible {outline:2px solid #80dcff;outline-offset:2px}
+
+.runeBook .schools,.runeBook .sigils{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+.runeBook .sigils{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+.runeBook :is(.schools,.sigils) button{position:relative;min-height:36px;padding:2px;color:#ffe7b6;font:600 15px 'Barlow Condensed';border:1px solid #665335;border-radius:6px;background:#111928}
+.runeBook .sigils button{min-height:47px;background:radial-gradient(#304363,#0e1420)}
+.runeBook .sigils svg{width:32px;height:32px}
+.runeBook .sigils small{position:absolute;bottom:0;right:2px;color:white;text-shadow:1px 1px 2px black}
+.runeBook button.dim svg{filter:grayscale(1);opacity:.45}
+.runeBook button[aria-pressed=true]{border-color:#ffd783;box-shadow:inset 0 0 10px #ffae3466}
+.runeBook article{background:#101829;padding:10px;color:#efdfbd;border-top:1px solid #aa8441}
+.runeBook article span{display:flex;gap:5px;align-items:center}
+.runeBook article svg{width:22px;height:22px}
+.runeBook article .missing,.runeBook article button:disabled{color:#ff9088}
+.runeBook article button{display:block;width:100%;margin:8px 0}
+@media(min-width:901px){#hud{--slot:clamp(43px,min(4.5vw,7vh),68px);--edge:clamp(10px,1.4vw,24px)}}
+@media(max-width:670px) and (orientation:portrait){
+ #hud #actions,#hud #menus{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:98vw}
+ #hud #actions{bottom:calc(67px + env(safe-area-inset-bottom))}
+ #hud #menus{bottom:calc(5px + env(safe-area-inset-bottom));display:flex;gap:6px}
+ #hud .social .realmChat:not(.writing){bottom:calc(174px + env(safe-area-inset-bottom));max-width:55vw}
+ #hud #zone{top:135px;left:6px;transform:scale(.62);transform-origin:top left}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #hud #vitals{transform:scale(.58);transform-origin:top left}
+ #hud #zone{left:50%;top:3px;transform:translateX(-50%) scale(.61);transform-origin:top center}
+ #hud{--slot:clamp(30px,5vw,42px)}
+}
+
+#field-dock[data-panel=spells] #dock-content{overflow-y:auto;min-height:0;overscroll-behavior:contain}
+@media(max-width:670px) and (orientation:portrait){
+ #field-dock[data-panel] section{position:fixed!important;inset:auto 8px calc(175px + env(safe-area-inset-bottom)) auto!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 205px)!important;transform:none!important}
+ #field-dock[data-panel] #dock-content{overflow-y:auto;min-height:0}
+ #hud:has(#field-dock[data-panel]:not([hidden])) .realmChat:not(.writing){visibility:hidden}
+}
+
+#field-dock[data-panel=spells] .fp-body{overflow:hidden;scrollbar-gutter:auto;container-type:size}
+.custom-book{height:100%;display:grid;grid-template-rows:repeat(2,clamp(24px,11cqh,36px)) minmax(0,1fr) clamp(25px,11cqh,36px);gap:4px;color:#fae4b9;text-align:center;font:600 15px/1.12 'Barlow Condensed',sans-serif}
+.custom-book>div{display:flex;gap:4px;align-items:center;justify-content:center;min-height:0}
+.custom-book :is(button,select){font:inherit;flex:1;height:100%;min-width:0;min-height:0;background:linear-gradient(#25334b,#111828);color:#ffe6af;border:1px solid #776346;border-radius:5px;cursor:pointer;padding:0 3px}
+.custom-book button[aria-pressed=true]{border-color:#ffcf66;box-shadow:inset 0 0 11px #efa33872;background:#453020}
+.custom-book button:disabled{opacity:.58}
+.custom-book select{flex:2;background:#192536}
+.custom-book>div:last-child span{width:45%}
+.custom-book .pageset{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4px}
+.custom-book .pageset button{position:relative;display:grid;place-items:center;background:radial-gradient(#2b3b56,#101628);overflow:hidden}
+#field-dock .custom-book .pageset svg{width:clamp(20px,15cqh,39px);height:clamp(20px,15cqh,39px);max-height:100%;max-width:100%;margin:auto}
+.custom-book small{position:absolute;right:2px;bottom:1px;color:#fff4cf;font-size:12px;text-shadow:0 1px 2px black;background:#0b1322b8;border-radius:3px;padding:0 2px}
+.custom-book .locked small{color:#ff9b99}
+.custom-book .empty small{color:#ffc867}
+.custom-book .locked svg{opacity:.68}
+.custom-book.detail{grid-template-rows:14% minmax(0,1fr) 14%}
+.custom-book.detail .pageset{display:block;align-self:center;font-size:clamp(12px,6cqh,16px)}
+.custom-book.detail p{margin:4px 0;color:#bddaff}
+@container (max-height:230px){.custom-book{gap:2px;font-size:13px}.custom-book.detail svg{display:none!important}.custom-book small{font-size:10px}}
+
+#hud #leave-game{position:absolute;right:var(--edge);bottom:calc(var(--dock-h) + 19px);z-index:64;padding:5px 12px;font:700 16px 'Barlow Condensed';background:linear-gradient(#8b392c,#47191b);color:#fff3da;border:1px solid #f0c17c;border-radius:5px}
+@media(min-width:740px) and (min-height:520px) and (pointer:fine), (min-width:1101px) and (min-height:520px){
+ html{--rail:calc(var(--dock-w) + 22px);--foot:clamp(164px,18vh,174px);--dock-w:clamp(280px,33vw,480px)}
+ body{background:linear-gradient(120deg,#161e31,#0a101d 75%,#22273a)}
+ body #world{width:auto;height:auto;right:var(--rail);bottom:var(--foot);overflow:hidden;box-shadow:0 0 0 2px #d9ae63,0 0 0 5px #322417,0 0 0 6px #876a44}
+ #hud #zone{left:calc((100% - var(--rail))/2)}
+ #hud #actions{left:calc(100% - var(--rail) - 192px);bottom:14px;transform:translateX(-50%)}
+ #hud .social .realmChat:not(.collapsed){left:9px;bottom:8px;width:calc(100% - var(--rail) - 395px);height:calc(var(--foot) - 18px);display:flex;flex-direction:column;box-sizing:border-box;padding:5px 9px}
+ #hud .social .realmChat .messages{flex:1;min-height:0;overflow-y:auto;padding:2px 5px}
+ #hud .social .realmChat form[hidden]{display:none}
+ #field-dock[data-panel]{padding:0 10px 10px 0}
+ #hud #leave-game{bottom:auto;top:10px;right:calc(var(--rail) - 88px)}
+ #hud #miniMap{right:16px}
+ #hud #utilities{right:12px}
+}
+
+#field-dock #menus{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#field-dock #menus .menuBtn{min-width:0;padding-inline:0;font-size:clamp(12px,1.1vw,16px)}
+#hud #prayer-orb{position:absolute;top:calc(var(--map-top) + var(--map-size)*.51 - 23px);right:calc(var(--map-right) + var(--map-size) + 7px);z-index:67;border:2px solid #e4be74;border-radius:50%;width:49px;height:49px;display:grid;place-items:center;background:radial-gradient(circle,#12233f 57%,transparent 60%),conic-gradient(#78dcff var(--power),#382e2b 0);box-shadow:0 0 0 2px #211508,0 3px 6px #0009}
+#hud #prayer-orb svg{width:22px;height:22px;margin-top:3px}
+#hud #prayer-orb b{font:700 15px/14px 'Barlow Condensed';color:#fff6d7;margin-bottom:4px}
+#hud #prayer-orb[aria-pressed=true]{box-shadow:0 0 0 2px #fff1b5,0 0 16px 4px #efaa47}
+#hud #prayer-orb.low{border-color:#ff6953;animation:prayer-alert .85s ease-in-out infinite alternate}
+@keyframes prayer-alert{to{box-shadow:0 0 0 2px #ffbd85,0 0 12px 4px #db442c}}
+@media(prefers-reduced-motion:reduce){#hud #prayer-orb.low{animation:none}}
+#field-dock[data-panel=prayer] .fp-body{overflow:hidden;scrollbar-gutter:auto;container-type:size}
+.prayer-book{height:100%;display:grid;grid-template-rows:clamp(24px,12cqh,38px) minmax(0,1fr) minmax(32px,14cqh);gap:5px;color:#fae5bc;font:600 clamp(12px,5.2cqh,16px)/1 'Barlow Condensed',sans-serif}
+.prayer-book>div:first-child,.prayer-grid{display:grid;gap:4px;grid-template-columns:1fr 1.5fr 1fr}
+.prayer-book .prayer-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+.prayer-book button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:0;padding:1px 3px;cursor:pointer;background:linear-gradient(#213148,#10182a);border:1px solid #675d4e;border-radius:6px;color:#ffeac2;font:inherit}
+.prayer-book .prayer-grid button{justify-content:flex-start;text-align:left}
+#field-dock .prayer-grid svg{width:clamp(17px,10cqh,34px);height:auto;max-height:94%}
+.prayer-grid small{display:block;color:#b5cce5;font-size:.87em;margin-top:2px}
+.prayer-book button[aria-pressed=true]{border-color:#ffda75;background:linear-gradient(#70452a,#32241a);box-shadow:inset 0 0 10px #f9c45780}
+.prayer-book button.sealed small{color:#ff9993}
+.prayer-note{text-align:center;align-self:center;color:#c7dbf4}
+@container (max-height:205px){.prayer-grid small{display:none}.prayer-book{gap:2px;grid-template-rows:23px minmax(0,1fr) 27px}}
+@media(min-width:740px) and (min-height:520px) and (pointer:fine),(min-width:1101px) and (min-height:520px){
+ body:before{content:'';position:fixed;inset:0 0 0 auto;width:var(--rail);box-sizing:border-box;background:linear-gradient(90deg,#826138 0,#30241c 3px,#151f30 7px,#101624 50%,#20293c);border:2px solid #8c693e;box-shadow:inset 0 0 0 3px #100f15,inset 0 0 0 4px #4e4234;pointer-events:none}
+ body #world{outline:2px solid #dcb472;outline-offset:0}
+ #hud #utilities{transform:none}
+ #hud #prayer-orb{right:calc(var(--rail) - 77px);top:61px}
+ #hud #leave-game{top:16px}
+ #hud #zone{transform:translateX(-50%) scale(.81);transform-origin:top center}
+ #hud #actions{bottom:12px}
+ #hud .social .realmChat:not(.collapsed){border-radius:5px;background:linear-gradient(135deg,#182335,#101522);border:1px solid #bc985d}
+}
+@media(min-width:740px) and (max-width:1120px) and (min-height:520px) and (pointer:fine){
+ #hud #actions{transform:translateX(-50%) scale(.77);transform-origin:bottom center;left:calc(100% - var(--rail) - 150px)}
+ #hud .social .realmChat:not(.collapsed){width:calc(100% - var(--rail) - 315px)}
+ #hud #zone{left:calc((100% - var(--rail))*.69);top:8px}
+ #hud #vitals{transform:scale(.74);transform-origin:top left}
+}
+@media(max-width:739px),(max-height:519px),(pointer:coarse) and (max-width:1100px){
+ #hud #prayer-orb{transform:scale(.86);transform-origin:top right;top:calc(var(--map-top) + var(--map-size) + 6px)}
+ #field-dock[data-panel]>section{border:2px solid #ccaa72;background:#121c2c}
+ #hud .social .realmChat:not(.collapsed){border-top:2px solid #ccaa72}
+}
+
+@media(min-width:740px) and (max-width:900px) and (min-height:520px) and (pointer:fine){
+ html:root{--map-size:122px;--dock-w:clamp(239px,31vw,275px)}
+ #hud #miniMap{width:122px;height:122px}
+ #hud #utilities{width:149px;top:141px;right:14px}
+ #hud #zone{left:calc((100% - var(--rail))*.73);transform:translateX(-50%) scale(.63)}
+ #hud #vitals{transform:scale(.63)}
+ #hud .social .realmChat:not(.collapsed){width:calc(100% - var(--rail) - 262px);font-size:13px}
+ #hud #actions{left:calc(100% - var(--rail) - 126px);transform:translateX(-50%) scale(.70)}
+ #field-dock #menus .menuBtn{font-size:11px}
+ #field-dock #menus kbd{display:none}
+}
+@media(max-width:739px),(max-height:519px),(pointer:coarse) and (max-width:1100px){
+ #hud #prayer-orb{top:calc(var(--map-top) + var(--map-size)*.5 - 21px);right:calc(var(--map-size) + var(--map-right) + 1px)}
+ #hud #leave-game{font-size:13px;padding:3px 7px}
+}
