@@ -11,7 +11,13 @@ const take=(id,n=1)=>{
 }
 take('plate1',2)
 assert.equal(a.equipped.armor,'plate1')
-assert.equal(a.defence,4)
+// Defence includes the rival's other equipped items. Iron plate averages 21, 20 and 12.
+assert.equal(ITEMS.plate1.stats.Defence,18)
+assert(!a.inactive?.includes('armor'))
+const otherDefence=Object.entries(a.equipped)
+  .filter(([slot])=>slot!=='armor'&&!a.inactive?.includes(slot))
+  .reduce((sum,[,id])=>sum+(ITEMS[id]?.stats.Defence||0),0)
+assert.equal(a.defence,otherDefence+18)
 take('greatSword1')
 take('sword2')
 assert.equal(a.equipped.weapon,'sword1')

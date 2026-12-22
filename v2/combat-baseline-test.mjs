@@ -227,7 +227,7 @@ function test(mode,g){
   assert.equal(g.combatStats(ice).matchedBonus,75)
   assert.equal(g.combatStats({...ice,player:true,species:null}).matchedBonus,0)
   equip('dagger8')
-  for(const [blessing,level,aim,power of [['edge3',70,20,23],['flight3',74,20,23],['ember3',77,25,4]]){
+  for(const [blessing,level,aim,power] of [['edge3',70,20,23],['flight3',74,20,23],['ember3',77,25,4]]){
     h.blessing=null;h.ward=null;h.wardCharge=100
     g.levels.prayer=level;g.levels.defence=69
     assert(g.setWard('melee'));assert(g.setWard(blessing))

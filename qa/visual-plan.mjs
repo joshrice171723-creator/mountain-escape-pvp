@@ -3,19 +3,19 @@ export const visualJobs = [
   {id:'visual-hud', label:'Gameplay, HUD and skill book'}
 ]
 
-export function visualProgram(jobId, runId, expectedGameHash, {css=''} = {}) {
+export function visualProgram(jobId, runId, expectedGameHash, {css='',version} = {}) {
   if (jobId !== 'visual-hud' || !/^qa-\d{13}$/.test(runId) || !/^[a-f0-9]{64}$/.test(expectedGameHash))
     throw Error('Invalid visual review request')
   // Apply only a local style sheet to the disposable page. No HTML, URL or imports.
   if (typeof css !== 'string' || Buffer.byteLength(css) > 16384 ||
       /[<\\\0]|@import|\b(?:url|image-set|src)\s*\(/i.test(css.replace(/\/\*[\s\S]*?\*\//g,'')))
     throw Error('Unsupported visual review stylesheet')
-  const input = JSON.stringify({job:jobId, runId, expectedGameHash, css})
+  const input = JSON.stringify({job:jobId, runId, expectedGameHash, css, version})
   return ';(' + runVisual.toString() + ')(' + input + ').then(result=>console.log(JSON.stringify(result)),()=>console.log(JSON.stringify({job:"visual-hud",status:"incomplete",summary:"Visual host or cleanup failed.",evidence:{screens:[]},images:[]})))'
 }
 
 // The host wrapper verifies the source fingerprint before and after this operation.
-async function runVisual({job,runId,expectedGameHash,css}) {
+async function runVisual({job,runId,expectedGameHash,css,version}) {
   const fs = require('node:fs'), os = require('node:os'), path = require('node:path')
   const {spawnSync} = require('node:child_process')
   const screens = [], images = []
@@ -43,7 +43,7 @@ async function runVisual({job,runId,expectedGameHash,css}) {
     fs.accessSync(executablePath,fs.constants.X_OK)
     stage = fs.mkdtempSync(path.resolve('../graphics',runId+'-visual-'))
     const env = {PATH:process.env.PATH, HOME:stage, LANG:'C.UTF-8',
-      RIFT_TEST_OUTPUT:stage, RIFTMARCH_DATA:path.join(stage,'data')}
+      RIFT_TEST_OUTPUT:stage,...(Number.isSafeInteger(version)?{RIFT_STAGE_VERSION:String(version)}:{}), RIFTMARCH_DATA:path.join(stage,'data')}
     const invoke = (script,timeout) => spawnSync(process.execPath,[script],
       {env,timeout,encoding:'utf8',maxBuffer:512*1024,killSignal:'SIGKILL'})
     phase = 'isolated build'

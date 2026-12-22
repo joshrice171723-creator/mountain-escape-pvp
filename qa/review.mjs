@@ -54,8 +54,8 @@ function compact(result){
     clipped:s.clipped,occluded:s.occluded,small:s.smallTargets,overlaps:s.overlaps,unnamed:s.unnamed,
     pack:s.pack,book:s.book,incomplete:s.incomplete,render:s.render,resize:s.resize?clip(s.resize,720):undefined,
     findings:s.findings.slice(0,4)}))})
-  if(job.startsWith('play-'))return JSON.stringify({job,status,summary,persona:e.persona,decisions:e.decisions,
-    rows:e.rows.map(({state:{events,items,...state},last})=>({state,items,events:events.slice(-2),last}))})
+  if(job.startsWith('play-'))return JSON.stringify({job,status,summary,persona:e.persona,objective:e.objective,limits:e.limits,decisions:e.decisions,
+    rows:e.rows.map(({state:{events,items,contact,hits,...state},last})=>({state,items,damageXPEvents:hits,byStyle:contact?.byStyle,lastOutcome:contact?.recent.at(-1),events:events.slice(-2),last}))})
   if(job==='dungeons'||job==='solo')return job+' '+e.comparison
   const rows=e.rows??e
   return JSON.stringify({job,status,summary,band:e.band,mode:e.mode,checks:e.checks,limits:clip(e.limits||[],400),

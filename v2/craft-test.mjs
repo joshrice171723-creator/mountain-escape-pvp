@@ -38,10 +38,12 @@ assert(g.bag.includes('rawFish1')&&!g.fishJob)
 assert(act('fish','cook','rawFish1',h.x,h.z))
 tickFishing(g,1.51,()=>0)
 assert(g.bag.includes('grilledFish1')&&g.bag.includes('roastMeat1'))
-h.hp=h.maxHp-30
-const before=h.hp
-g.use(g.bag.indexOf('roastMeat1'))
-assert.equal(h.hp,before+ITEMS.roastMeat1.stats.Healing)
+// A fresh character has 10 HP. Eat while alive and check both healing and consumption.
+h.hp=1
+const before=h.hp,meals=g.bag.filter(id=>id==='roastMeat1').length
+assert(g.use(g.bag.indexOf('roastMeat1')))
+assert.equal(h.hp,Math.min(h.maxHp,before+ITEMS.roastMeat1.stats.Healing))
+assert.equal(g.bag.filter(id=>id==='roastMeat1').length,meals-1)
 stand({x:7,z:-1.5})
 assert(act('mine','mine','east'))
 tickMining(g,3.3,()=>0)

@@ -36,7 +36,7 @@ const pages={overview:'Overview',newrun:'New run',math:'Math & rules',issues:'Bu
 Object.assign(paths,{activity:paths.play,combat:paths.fixes,progress:paths.arrow,economy:paths.spending,solo:paths.pin,multiplayer:paths.overview,performance:paths.check,versions:paths.tests})
 const plans={
   brief:['Automatic QA','The model chooses calculations, playtests and player profiles. It reads matching results before writing its report. Large dungeon comparisons can take hours. The report lists unsupported requests.'],
-  playboth:['Combat playtest · Solo and Realm','Check combat math. Then play with a fresh character in each mode. The model picks up to three batches of actions per mode.'],
+  playboth:['Combat playtest · Solo and Realm','Check combat math. Then play with a fresh character in each mode. Aim for 10 hits or misses per style per mode. Stop when progress stalls or a time, decision or cost limit applies. A $1 cap allows up to seven decisions per mode.'],
   checkup:['Play the game','The selected model chooses actions, checks the result, then adapts. One disposable character, up to three decisions.'],
   changed:['Recent changes','Focus on changed systems since a saved run. With no baseline, play one fresh character. Dungeon matrices stay off.'],
   combat:['Combat & leveling','Solo and Realm. Start with levels 1–50, then check through 99. Short training samples show pace, not time to max.'],
@@ -172,14 +172,25 @@ function bugList(){
   }).join('')||empty('issues','No matches','Change a filter to see more issues.'))
 }
 function gameplay(r){
-  const entry=r?.results?.find(x=>x.job.startsWith('play-'))
-  if(!entry)return ''
+  return (r?.results||[]).filter(x=>x.job.startsWith('play-')).map(gameplayPanel).join('')
+}
+function gameplayPanel(entry){
   const e=entry.evidence
   const rows=e.rows.map((x,i)=>[i?'After '+i:'Start',x.state.sec+'s',x.state.combat,x.state.health.join('/'),x.state.kills,x.state.food,x.state.gold,x.state.deaths])
-  return panel(head('What the player did',badges(entry.status))+'<p>'+esc(r.objective)+'</p>'+
+  const trace=e.rows.at(-1)?.state.contact
+  const reason={goal:'Goal reached',stalled:'No progress for three decisions',time:'Time limit',decisions:'Decision limit',budget:'Spending limit',api:'API stopped'}
+  const progress=e.objective
+  const counts=trace?['melee','ranged','magic'].map(s=>{
+    const c=trace.byStyle[s]||{},n=(c.hit||0)+(c.miss||0)
+    return [s,progress?n+' / '+progress.goal[s]:n,c.release||0,c.hit||0,c.miss||0,c.blocked||0,c.fizzle||0]
+  }):[]
+  return panel(head((e.mode==='realm'?'Realm':'Solo')+' gameplay',badges(entry.status))+
+    (trace?'<p>'+esc(reason[progress?.reason]||'Resolved attacks count hits and misses.')+'</p>'+
+      table(['Style','Resolved','Released','Hit','Miss','Blocked','Interrupted'],counts)+
+      detail('Recent targets and outcomes',trace.recent):'')+
     table(['Point','Game time','Level','HP','Kills','Food','Gold','Deaths'],rows)+
     e.decisions.map((d,i)=>'<details><summary>'+esc((i+1)+'. '+d.goal)+'</summary><p>'+esc(d.actions.join(' → '))+'</p><pre>'+
-      esc(JSON.stringify(e.rows[i+1]?.last||'Waiting for the outcome',null,2))+'</pre></details>').join(''))
+      esc(JSON.stringify(e.rows[i+1]?{actions:e.rows[i+1].last,contact:e.rows[i+1].state.contact,bag:e.rows[i+1].state.items,quiver:e.rows[i+1].state.quiver}:'Waiting for the outcome',null,2))+'</pre></details>').join(''))
 }
 function results(r,area='tests'){
   const part=(r?.results||[]).filter(x=>area==='tests'||scope[area]?.test(x.job))

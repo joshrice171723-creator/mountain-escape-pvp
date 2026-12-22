@@ -996,7 +996,9 @@ function createLayer(game,view,docked,onFold,saleQuantity=()=>''){
       return
     }
     const pile=current==='loot'?game.visibleLoot.find(p=>p.id===lootId):null
-    const stamp=current+!!game.fireKey+!!game.testUnlock+Object.keys(game.hero.boosts||{}).map(k=>k+boostPoints(game.hero,k)).join()+JSON.stringify(docked?[!!game.hero.skull,game.hero.quiver,game.hero.autocast,(current==='equipment')&&game.combatStats(game.opponent),game.social?.trade?.status==='open'?game.social.trade.mine:null,game.gold,game.xp,current==='skills'&&game.points,game.levels,current==='skills'&&game.skillXP,game.hero.stance,game.hero.style,game.bag,game.equipped,game.spell]:[game.gold,game.xp,game.levels,game.bag,game.equipped,!!game.hero.skull,current==='bank'&&[game.stash,banking,game.bankGold],game.kitClaimed,receipt,game.spell,pile?.items,pile?.gold,pile?.rarity,current==='shop'&&[shopMode,category,game.market]])
+    const foe=current==='equipment'?game.opponent:null
+    const report=current==='equipment'?[foe?.id,foe?.name,game.combatStats(foe)]:null
+    const stamp=current+!!game.fireKey+!!game.testUnlock+Object.keys(game.hero.boosts||{}).map(k=>k+boostPoints(game.hero,k)).join()+JSON.stringify(docked?[!!game.hero.skull,game.hero.quiver,game.hero.autocast,report,game.social?.trade?.status==='open'?game.social.trade.mine:null,game.gold,game.xp,current==='skills'&&game.points,game.levels,current==='skills'&&game.skillXP,game.hero.stance,game.hero.style,game.bag,game.equipped,game.spell]:[report,game.gold,game.xp,game.levels,game.bag,game.equipped,!!game.hero.skull,current==='bank'&&[game.stash,banking,game.bankGold],game.kitClaimed,receipt,game.spell,pile?.items,pile?.gold,pile?.rarity,current==='shop'&&[shopMode,category,game.market]])
     guideBook?.update()
     masteryBook?.update()
     traps?.update()

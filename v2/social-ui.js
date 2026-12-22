@@ -1,4 +1,4 @@
-import {clientVersion,clientStamp} from './client-version.js'
+import {releaseLabel,clientStamp} from './client-version.js'
 import {phoneQuery} from './phone-controls.js'
 import {FLIGHTS} from './glider.js'
 import {sparringPosts} from './duel-venue.js'
@@ -23,7 +23,7 @@ export function createSocialUI(game,arena){
   const root=element(hud,'div','social');
   const party=element(root,'section','companions');
   const chat=element(root,'section','realmChat');
-  element(chat,'span','clientVersion','V'+clientVersion+' · '+clientStamp+' · '+(location.pathname==='/adventure/play'?'Adventure':document.documentElement.dataset.mode==='solo'?'Solo':'Realm'))
+  element(chat,'span','clientVersion',releaseLabel+' · '+clientStamp+' · '+(location.pathname==='/adventure/play'?'Adventure':document.documentElement.dataset.mode==='solo'?'Solo':'Realm'))
   party.hidden=true;
   document.querySelector('#battleLog')?.remove();
   chat.setAttribute('aria-label','Realm messages');

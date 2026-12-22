@@ -37,12 +37,16 @@ export function combatSummary(s,target){
   if(s.ammoRecovery)rows['Ammo saved']=s.ammoRecovery+'%'
   if(s.armorPierce)rows['Armour bypass']=s.armorPierce+'%'
   if(s.weakness)rows['Openings']=s.weakness
-  if(s.matchedBonus)rows['Matched damage']='+'+s.matchedBonus+'%'
+  if(s.openingGain){
+    rows['Max hit bonus']='+'+s.openingGain
+    rows['Attack roll']='+'+s.matchedBonus+'%'
+  }
+  else if(s.matchedBonus)rows['Matched damage']='+'+s.matchedBonus+'%'
   if(s.extraChance&&s.previewMax!==s.previewLow)rows['Mastery roll']=Math.round(s.extraChance*100)+'% for cap '+s.previewMax+', otherwise '+s.previewLow
   if(s.spellPercent!=null)rows['Spell damage']='+'+s.spellPercent+'%'
   if(s.targetArmor){
     const values=Object.values(s.targetArmor),low=Math.min(...values)
-    if(low<Math.max(...values))rows['Weak to']=Object.keys(s.targetArmor).filter(k=>s.targetArmor[k]===low).join(' / ')
+    if(low<Math.max(...values))rows['Lowest defence']=Object.keys(s.targetArmor).filter(k=>s.targetArmor[k]===low).join(' / ')
   }
   if(s.set)rows['Set bonus']=setDescriptions[s.set-8]
   if((s.set===8||s.set===11)&&Number.isFinite(s.rawSpeed)){

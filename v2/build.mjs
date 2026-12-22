@@ -2,7 +2,7 @@ import {terrainWorkerDefine} from './terrain-worker-build.mjs'
 import { build } from 'esbuild';
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, realpathSync } from 'node:fs';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const modules = existsSync('node_modules/esbuild') ? 'node_modules' : '../node_modules';
@@ -19,7 +19,16 @@ async function lastRelease(){
   throw Error('Unknown published version; refusing to reuse a release number')
 }
 const previous=await lastRelease()
-const version='09.12A.'+(previous+1)
+// A later preview can coexist with the next release in QA. Promotion still
+// requires the immediate successor of the live release.
+const release=Number(process.env.RIFT_STAGE_VERSION??(previous+1))
+if(process.env.RIFT_STAGE_VERSION!==undefined){
+  if(!process.env.RIFT_TEST_OUTPUT||!Number.isSafeInteger(release)||release<=previous)
+    throw Error('Preview version requires a staging folder and a later release number')
+  await mkdir(output,{recursive:true})
+  if(realpathSync(output)===realpathSync(published))throw Error('Cannot override the published version')
+}
+const version='09.12A.'+release
 console.log('Preparing V'+version)
 const revision=crypto.randomUUID()
 const template = await readFile('index.html', 'utf8');
@@ -41,7 +50,7 @@ for(const marker of ['<!--CSS-->','<!--JS-->']){
 }
 if(/url\(\s*['"]?(?:https?:|\.\/|\.\.\/)/i.test(css)) throw Error('External CSS asset');
 const html = template.replace('<!--CSS-->', () => '<style>'+css+'</style>')
-  .replace('<!--JS-->', () => '<script>'+js+'</script>') + '\n<!-- Third-party licenses\n' + notices + '\n-->\n<!-- private-release: '+(previous+1)+' -->\n';
+  .replace('<!--JS-->', () => '<script>'+js+'</script>') + '\n<!-- Third-party licenses\n' + notices + '\n-->\n<!-- private-release: '+release+' -->\n';
 if(await lastRelease()!==previous)throw Error("Deployment changed while building. Rebuild against the new version.")
 await mkdir(output,{recursive:true});
 const modeMarker=' data-mode="solo"'

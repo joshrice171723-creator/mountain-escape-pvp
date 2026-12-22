@@ -82,7 +82,7 @@ export function combatStats(game,items,spells,opponent,a,mastery=false,release,a
   const w=a.armed?items[a.equipped.weapon]:null,off=a.inactive?.includes('shield')?null:items[a.equipped?.shield]
   const style=a.style,stance=a.stance||'balanced'
   const creature=!!a.species&&!a.training&&!a.rosterId,beast=!!b.species&&!b.training&&!b.rosterId&&!b.player
-  const profile=beast&&!creature?creatureProfile(b.name,b.form??b.species):null
+  const profile=beast&&!creature?creatureProfile(b.name,b.form??b.species,b.mineSlot):null
   const bolt=style==='ranged'&&w?.ammo==='bolt'
   const boltWeak=bolt&&profile?.bolts
   const armorPierce=bolt&&(boltWeak||profile?.family==='plate'||profile?.family==='scales')?(w.heavyBolt?65:40):0
@@ -125,7 +125,9 @@ export function combatStats(game,items,spells,opponent,a,mastery=false,release,a
   const matchedBonus=element||(boltWeak?25:profile?.type===type?profile.bonus:0)
   const baseRoll=Math.floor(aimLevel*Math.max(0,64+aim-attack)*(technique?.attackPercent??100)/100*
     (set===12?1.45:set===11?1.15:1)*(a.blessing==='focus'?1.08:1))
-  const attackRoll=baseRoll+Math.floor(baseRoll*(element||(boltWeak?20:0))/100)
+  const opening=style==='melee'&&profile?.type===type?profile.floor||0:0
+  const aimBonus=element||(boltWeak?20:opening?profile.bonus:0)
+  const attackRoll=baseRoll+Math.floor(baseRoll*aimBonus/100)
   const defenceRoll=Math.floor(defenceLevel*(64+armor)*exposure)
   const chance=hitChance(attackRoll,defenceRoll)
   const accuracy=Math.min(1,Math.max(0,chance*(mods.accuracy??1)))
@@ -153,9 +155,12 @@ export function combatStats(game,items,spells,opponent,a,mastery=false,release,a
   // Retain fractional mastery gains across rolls without fractional HP.
   const points=kitHit*passiveBonus(a,'power',b,w)
   const extraChance=points%100/100
-  const hitAt=n=>n+Math.floor((element?spell.damage:n)*matchedBonus/100)
+  // Only matching melee hits can use the mine opening. Never add more
+  // than the weapon's own hit cap, and keep the larger late-game bonus.
+  const hitAt=n=>n+Math.max(Math.min(n,opening),Math.floor((element?spell.damage:n)*matchedBonus/100))
   const lowHit=hitAt(kitHit+Math.floor(points/100))
-  const maxHit=hitAt(kitHit+Math.ceil(points/100))
+  const beforeOpening=kitHit+Math.ceil(points/100)
+  const maxHit=hitAt(beforeOpening)
   const pvp=display&&!!((hero||a.player||a.training||a.rosterId)&&(b===game.hero||b.player||b.training||b.rosterId))
   const ward=b.ward===style&&b.wardCharge>0
   const preview=raw=>pvp?pvpImpact(raw,ward):raw
@@ -170,7 +175,7 @@ export function combatStats(game,items,spells,opponent,a,mastery=false,release,a
   const windup=spell?.castTicks||0
   const speed=(period(rawSpeed)+windup)*.6
   return {set,windup,previewMax:preview(maxHit),previewLow:preview(lowHit),ammoBonus,ammoRecovery,ammoId:ammo,ammoName:items[ammo]?.name,
-    weakness:profile?weaknessText(profile):'',matchedBonus,armorPierce,lowHit,extraChance,maxHit,minHit,accuracy,accuracyBonus,speed,baseSpeed,rawSpeed,attackRoll,defenceRoll,normalHit,
+    weakness:profile?weaknessText(profile):'',matchedBonus,openingGain:opening?maxHit-beforeOpening:0,armorPierce,lowHit,extraChance,maxHit,minHit,accuracy,accuracyBonus,speed,baseSpeed,rawSpeed,attackRoll,defenceRoll,normalHit,
     strengthBonus:spell||creature?undefined:strengthBonus,spellPercent:spell&&!creature?spellPercent:undefined,
     targetArmor:b.species?b.resistances:undefined,resistances:a.resistances,dps:accuracy*average/speed,weight:a.weight,type,stance}
 }

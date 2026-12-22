@@ -207,7 +207,7 @@ async function conduct(job,target){
     }else if(['solo','dungeons'].includes(job))result=await trials(job,target)
     else{
       const args=[job,id,r.base.hash]
-      const code=job==='visual-hud'?visualProgram(...args):
+      const code=job==='visual-hud'?visualProgram(...args,{version:r.base.version}):
         combatJobs.includes(spec)?guardedProgram(combatProgram(...args)):
         socialJobs.includes(spec)?guardedProgram(socialProgram(...args)):standardProgram(...args)
       result=await runProgram(r,job,code,check,job==='visual-hud'?1200:720)
@@ -265,8 +265,9 @@ async function main(){
   }
   if(target&&r.plan.includes('math'))r.mathPlan=json('local/'+target.runId+'.json').mathPlan
   if(suite==='brief'&&!r.plan.length){r.status='Incomplete';r.summary='No supported tests matched these instructions.';return}
-  r.rounds=Math.max(1,Math.min(5,settings.maxDecisions||3,limitCents<35?1:limitCents<65?2:3))
-  if(suite!=='brief')r.objective=r.dungeonPlan?DungeonPlan.describe(r.dungeonPlan,catalog()):people[persona]
+  r.rounds=suite==='playboth'&&limitCents>=100?7:Math.max(1,Math.min(5,settings.maxDecisions||3,limitCents<35?1:limitCents<65?2:3))
+  if(suite==='playboth')r.objective='Record 10 resolved attacks per style in each mode. Pause on stalled progress or a limit.'
+  else if(suite!=='brief')r.objective=r.dungeonPlan?DungeonPlan.describe(r.dungeonPlan,catalog()):people[persona]
   const prior=suite!=='brief'&&!target&&history.find(x=>x.base.hash===r.base.hash&&x.tool===r.tool&&
     (x.instructions||'')===ticket.instructions&&x.persona===persona&&x.model===model&&x.effort===effort&&x.suite===suite&&JSON.stringify(x.plan)===JSON.stringify(r.plan)&&
     JSON.stringify(x.dungeonPlan??null)===JSON.stringify(r.dungeonPlan))

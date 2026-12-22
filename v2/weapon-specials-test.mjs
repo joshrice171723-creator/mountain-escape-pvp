@@ -75,8 +75,11 @@ for(const [mode,g] of [['Solo',new Game()],['Realm',realm.join('sample','Sample'
   g.levels.attack=79
   assert(!g.meetsRequirement('faultMaul'));g.levels.attack=80
   equip('faultMaul')
-  const maul=g.combatStats(enemy).maxHit
-  assert.equal(maul,20)
+  // A stone Construct takes a 50% crush bonus. Preserve the neutral cap separately.
+  const {normalHit,matchedBonus,maxHit:maul}=g.combatStats(enemy)
+  assert.equal(normalHit,20)
+  assert.equal(matchedBonus,50)
+  assert.equal(maul,30)
   assert(!g.chainSpecial())
   h.specialEnergy=100
   assert(g.chainSpecial())

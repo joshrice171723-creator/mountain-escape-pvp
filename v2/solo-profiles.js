@@ -1,3 +1,4 @@
+import {releaseLabel,clientStamp} from './client-version.js'
 import {summitDawn} from './summit-dawn.js'
 import {attachSoloVesper} from './vesper-solo.js'
 import {nearestGrid} from './navigation.js'
@@ -38,7 +39,7 @@ export function chooseProfile(){
    link.querySelector('span').textContent=summary(key)
    camp.append(link)
  }
- camp.insertAdjacentHTML('beforeend','<footer>Characters save separately in this browser. Back up your progress in Controls &amp; saves before clearing browser data.'+(location.protocol==='file:'?'':'<br><a href="/">Back to home</a>')+'</footer>')
+ camp.insertAdjacentHTML('beforeend','<footer>'+releaseLabel+' · '+clientStamp+' · Characters save separately in this browser. Back up your progress in Controls &amp; saves before clearing browser data.'+(location.protocol==='file:'?'':'<br><a href="/">Back to home</a>')+'</footer>')
  document.body.append(panel)
  panel.oncancel=e=>e.preventDefault()
  panel.showModal()

@@ -76,11 +76,17 @@ define("scales","Storm",45,false,
 define("stone","Fire",50,false,
   ["Frost skeletons"])
 const fallback={golem:'Construct',spider:'Poison spider',wyrm:'Amethyst Hydra',wolf:'Ironpine wolf'}
-export function creatureProfile(name,form){
+// Low-level weapons often lose the entire opening to integer rounding.
+// Keep these advantages local to the named mine camps, including respawns.
+const mineOpenings=new Map([
+  ['Ore cricket',3],['Oil grub',3],['Chalk crawler',4],['Crank hound',4]
+].map(([name,floor])=>[name,{...families.get(name),floor}]))
+export function creatureProfile(name,form,mineSlot){
+  if(mineSlot&&mineOpenings.has(name))return mineOpenings.get(name)
   return families.get(name)??families.get(fallback[form]||'Ironpine wolf')
 }
 export function weaknessText(p){
-  return [p.type&&p.type+' +'+p.bonus+'%',p.element&&p.element+' +'+p.percent+'%',p.bolts&&'bolts +25%'].filter(Boolean).join(' · ')
+  return [p.type&&(p.floor?p.type:p.type+' +'+p.bonus+'%'),p.element&&p.element+' +'+p.percent+'%',p.bolts&&'bolts +25%'].filter(Boolean).join(' · ')
 }
 // Training prey last longer per pull. Guards and dragons put pressure on
 // supplies. Ordinary farm targets are faster to kill for their ingredients.

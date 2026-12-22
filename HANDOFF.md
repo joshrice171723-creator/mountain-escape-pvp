@@ -1,5 +1,9 @@
 # Private development handoff
 
+## V.95 private QA · 2026-12-22
+
+V.94 final 0ad3f7ed-bd70-4249-b81c-729c9333724e preserved. V.95 b7f2791b-ad39-40b7-a8e5-ab7105d86f23 staged in ../graphics/stage-v95-qa. See qa/releases for both hashes. Same saves. Version labels, fixture corrections and two-mode contact accounting. Pilot pending. No live promotion.
+
 ## V.92 QA model selection · 2026-12-22
 
 The owner completed two custom dungeon runs on Astra Medium before this update. The saved results and local ledger are unchanged. The dashboard now offers per-run model and thinking controls. The same selection governs player decisions, analysis and independent review. Standard rates and supported choices are in `qa/models.mjs`. See [setup and cost controls](README.md). No paid Terra or Luna qualification has been run.
