@@ -1,4 +1,5 @@
 import {bandCap} from './depth-levels.js'
+import {dungeonTiers} from './dungeon-tiers.js'
 import {mapControls} from './map-controls.js'
 import {compass,chartMargins,chartNotes,tree,lake} from './map-paint.js'
 import {shaftOres} from './shaft-ores.js'
@@ -761,6 +762,18 @@ function oreMark(c,x,y,color,r){
   c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath()
   c.lineWidth=1.5;c.strokeStyle='#100f14';c.stroke();c.fillStyle=color;c.fill()
 }
+function dungeonTitle(c,w,title,index,danger){
+  const range=danger&&dungeonTiers[index]?.recommended
+  const text=range?title+' · Team of five · Lv '+range+' recommended':title
+  c.save()
+  for(const size of [18,16,14,12]){
+    c.font='bold '+size+'px Georgia,serif'
+    if(c.measureText(text).width<=w-24){
+      label(c,text,w/2,25,size);c.restore();return
+    }
+  }
+  label(c,title,w/2,25,16);c.restore()
+}
 function shaftGuide(c,{X,Y,w},hero,full){
   const network=mineComponent(hero.x,hero.z)
   const exits=shaftExits.filter(g=>g.network===network)
@@ -788,7 +801,20 @@ function shaftGuide(c,{X,Y,w},hero,full){
   }
   c.fillStyle='#110f14ed';c.fillRect(0,0,w,36);c.fillRect(0,w-30,w,30)
   const district=exits[0]?.name.replace(/^Leave | - .$/g,'')||'Shared mines'
-  label(c,district+'   ·   '+exits.length+(exits.length===1?' exit':' exits')+(w>=405?'   ·   Diamonds mark ore':''),w/2,24,w<360?12:15)
+  const heading=district+'   ·   '+exits.length+(exits.length===1?' exit':' exits')+(w>=405?'   ·   Diamonds mark ore':'')
+  let nearest=null,distance=Infinity
+  if(network!=null&&charts.get(c.canvas)?.layers?.mines!==false){
+    for(const g of exits){
+      const d=Math.hypot(g.x-hero.x,g.z-hero.z)
+      if(d<distance){nearest=g;distance=d}
+    }
+  }
+  const tiles=distance<1?'<1 tile':Math.round(distance)+(Math.round(distance)===1?' tile':' tiles')
+  const hint=nearest?'Nearest exit · '+(nearest.ladder?'ladder':'gate')+' · '+tiles+' in a straight line':''
+  c.font='bold 12px Georgia,serif'
+  const showHint=hint&&c.measureText(hint).width<=w-16
+  label(c,heading,w/2,showHint?15:24,showHint?13:w<360?12:15)
+  if(showHint)label(c,hint,w/2,30,12)
   const step=w/oreKey.length
   oreKey.forEach(([ore,level],i)=>{
     const name=ore.replace(/Ore|Shard/,'')
@@ -832,7 +858,7 @@ export function drawMap(canvas,game,view,full=false){
       c.fillStyle=t.kind==='Rail'?'#c4a477':'#373841'
       c.fillRect(X(t.x-t.w/2),Y(t.z-t.d/2),t.w*s,t.d*s)
     }
-    if(full)label(c,deck.dungeon.name+' · Floor '+deck.floor,w/2,25,18)
+    if(full)dungeonTitle(c,w,deck.dungeon.name+' · Floor '+deck.floor,deck.dungeon.index,danger)
   }else if(deck){
     const vault=DUNGEONS[7]
     c.fillStyle='#211915';c.fillRect(0,0,w,w)
@@ -841,7 +867,7 @@ export function drawMap(canvas,game,view,full=false){
       c.fillRect(X(t.x-t.w/2),Y(t.z-t.d/2),t.w*s+.4,t.d*s+.4)
     }
     if(full){
-      label(c,'Ashen Vault · The Black Ledger',w/2,25,18)
+      dungeonTitle(c,w,'Ashen Vault · The Black Ledger',deck.dungeon.index,danger)
       const names=['Ash jackals','Coin mimics','Vault guards','Oath mages','Seal thieves','Cache','Archive','Seal hall']
       vaultRooms.forEach((r,i)=>label(c,names[i],X(r.x),Y(r.z-r.d/2)-6,12))
       label(c,'One seal opens the cache. Two alert a patrol. Return to the portal.',w/2,w-16,12)

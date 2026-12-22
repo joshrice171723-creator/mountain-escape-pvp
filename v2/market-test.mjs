@@ -60,6 +60,19 @@ assert.equal(m.buy(b,'arrow'),true)
 b.hero.z=-40 // Outside the reach of all merchants.
 assert.equal(m.buy(b,'arrow'),false)
 assert.equal(m.sell(b,'food'),false)
+{
+  const buyer=player(),market=new Market({arrow:{qty:2,nextAt:Date.now()+60000}})
+  visit(buyer,'Ranged')
+  Object.defineProperty(buyer,'gold',{value:2**54,writable:true})
+  const before=market.snapshot()
+  assert.equal(tradePrice('buyResale','arrow',1),1)
+  assert.equal(market.buy(buyer,'arrow'),false)
+  assert.equal(buyer.gold,2**54)
+  assert.deepEqual(buyer.bag,[])
+  assert.deepEqual(market.snapshot(),before)
+  assert.equal(market.stock.get('arrow').qty,2)
+  assert.ok(!buyer.saved)
+}
 const restored=new Market(JSON.parse(JSON.stringify(m.snapshot())))
 const due=first.arrow.nextAt
 assert.equal(restored.expire(due-1),false)

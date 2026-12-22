@@ -90,8 +90,8 @@ export async function adventurePair({launch=launchRealm,client=httpPlayer,hosted
   const options={origin,folder,hosted}
   const a=client(origin,0,options),b=client(origin,1,options)
   const root=hosted?join(folder,'adventure'):folder
-  const file=join(root,hosted?'world-1':'','realm.sqlite')
-  const vault=hosted?join(root,'travelers.sqlite'):file
+  const file=join(root,hosted?'hosted-world-1':'','realm.sqlite')
+  const vault=hosted?join(root,'hosted.sqlite'):file
   const table=hosted?'travelers':'players'
   async function startHost(){
     stop=await launch(options)
@@ -99,8 +99,8 @@ export async function adventurePair({launch=launchRealm,client=httpPlayer,hosted
       const before=await a.post('/status',{})
       assert.equal(before.current,null)
       assert.equal(before.player?.name,a.cookie?'Arlo':undefined)
-      const {current}=await a.post('/start',{name:'Arlo',world:'Arlo Vale',mode:'solo'})
-      assert(current.owner&&current.mode==='solo'&&current.count===1&&current.id===1)
+      const {current}=await a.post('/start',{name:'Arlo',world:'Arlo Vale',mode:'listed'})
+      assert(current.owner&&current.mode==='listed'&&current.count===1&&current.id===1)
       assert.equal(current.name,'Arlo Vale')
     }
     A=await a.enter()
@@ -108,13 +108,15 @@ export async function adventurePair({launch=launchRealm,client=httpPlayer,hosted
   }
   async function joinGuest(){
     if(hosted){
-      const {current}=await a.post('/change',{mode:'invite'})
-      assert(current.code&&current.mode==='invite')
-      const guest=await b.post('/enter',{name:'Oren',code:current.code})
+      const {current}=await a.post('/status',{})
+      assert(current.owner&&current.mode==='listed')
+      const menu=await b.post('/status',{})
+      assert(menu.worlds.some(w=>w.id===current.id&&w.host==='Arlo'))
+      const guest=await b.post('/enter',{name:'Oren',id:current.id})
       assert.equal(guest.player.name,'Oren')
       assert(!guest.current.owner&&guest.current.id===1&&guest.current.count===2)
       assert.equal(guest.current.host,'Arlo')
-      console.log(JSON.stringify({lobby:'solo to invite',world:guest.current.name,count:guest.current.count}))
+      console.log(JSON.stringify({lobby:'listed host and guest',world:guest.current.name,count:guest.current.count}))
     }
     B=await b.enter()
   }

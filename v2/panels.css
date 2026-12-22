@@ -133,6 +133,23 @@
 }
 :is(#field-panels,#field-dock) .fp-money{display:flex;gap:6px;margin-bottom:8px}
 :is(#field-panels,#field-dock) .fp-money input{flex:1;min-width:0;background:#20150e;color:#ffdf91;border:1px solid #926b3d;font:inherit;padding:0 8px}
+@media (hover:hover) and (pointer:fine){
+ :is(#field-panels,#field-dock)[data-panel=bank] :is(button[data-action=banktab],button[data-action=quantity],.fp-money button,#fp-amount):focus-visible{outline:2px solid #ffdf91;outline-offset:2px;box-shadow:0 0 0 2px #29180d,0 0 8px #e7ae5059}
+}
+@media (hover:hover) and (pointer:fine) and (max-width:520px),(hover:hover) and (pointer:fine) and (max-height:760px){
+ :is(#field-panels,#field-dock)[data-panel=bank] .fp-body{min-height:0;scroll-padding-block:8px}
+ :is(#field-panels,#field-dock)[data-panel=bank] .fp-tabs button[data-action=banktab]{min-width:0;min-height:40px;height:auto;padding:6px 4px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+ :is(#field-panels,#field-dock)[data-panel=bank] .fp-money{flex-wrap:wrap;align-items:stretch;gap:6px}
+ :is(#field-panels,#field-dock)[data-panel=bank] .fp-money #fp-amount{flex:1 1 9ch;min-width:min(100%,9ch);max-width:100%;min-height:38px;padding:5px 8px;font-size:18px;line-height:1.25;font-variant-numeric:tabular-nums;border-color:#b8874c;border-radius:3px}
+ :is(#field-panels,#field-dock)[data-panel=bank] .fp-money button{flex:0 1 auto;min-width:0;max-width:100%;min-height:38px;height:auto;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+ :is(#field-panels,#field-dock)[data-panel=bank] .fp-quantity{flex-wrap:wrap;height:auto;gap:6px 8px;padding:6px 7px}
+ :is(#field-panels,#field-dock)[data-panel=bank] .fp-quantity [role=status]{flex:1 1 14ch;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+ :is(#field-panels,#field-dock)[data-panel=bank] .fp-quantity .fp-tabs{flex:0 1 132px;min-width:0;max-width:100%}
+ :is(#field-panels,#field-dock)[data-panel=bank] .fp-quantity button{min-width:0;min-height:36px;height:auto;padding:4px 3px;line-height:1.2}
+}
+@media (hover:hover) and (pointer:fine) and (max-height:540px){
+ :is(#field-panels,#field-dock)[data-panel=bank] .fp-quantity{position:static}
+}
 :is(#field-panels,#field-dock) .fp-stats{position:absolute;right:465px;top:50%;transform:translateY(-50%);width:min(268px,92vw);max-height:90dvh;overflow:auto;background:radial-gradient(at 20% 0,#463321,#1f150f 80%);border:2px solid #dbad65;box-shadow:0 0 0 3px #231609,0 12px 30px #000a,inset 0 0 0 3px #27190e,inset 0 0 0 4px #674627;padding:12px 17px;pointer-events:none}
 :is(#field-panels,#field-dock) .fp-stats{z-index:5}
 :is(#field-panels,#field-dock) .fp-stats.fp-pinned{pointer-events:auto}

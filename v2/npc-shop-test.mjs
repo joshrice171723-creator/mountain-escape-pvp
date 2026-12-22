@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {Game,ITEMS} from './game.js'
-import {Market} from './market.js'
+import {Market,tradePrice} from './market.js'
 
 const g=new Game({server:true}),a=g.rivals[0],m=g.marketService=new Market()
 a.hostile=false
@@ -35,9 +35,9 @@ assert.equal(a.bag.filter(id=>id==='plate1').length,1)
 assert.equal(g.gold,gold)
 const paid=['plate1','sword2','greatSword1'].reduce((n,id)=>n+Math.floor(ITEMS[id].price/4),0)
 assert.equal(a.bag.filter(x=>x==='food').length,5)
-assert.equal(a.gold,paid-ITEMS.fullHelm1.price-4*ITEMS.food.price)
-assert.equal(a.equipped.helm,'fullHelm1')
-assert(a.bag.includes('fullHelm1'))
+assert.equal(a.gold,paid-ITEMS.legs1.price-4*ITEMS.food.price)
+assert.equal(a.equipped.legs,'legs1')
+assert(a.bag.includes('legs1'))
 const bag=[...a.bag],coins=a.gold
 a.skull=10
 const pile=g.die(a,g.rivals[1])
@@ -45,16 +45,20 @@ assert.deepEqual(pile.items.sort(),bag.sort())
 assert.equal(pile.gold,coins)
 console.log('Rival loot, requirements, hands, pursuit, surplus sales, purchases and drops passed.')
 g.loot.splice(g.loot.indexOf(pile),1)
-const b=g.rivals[1]
+// An archer prefers chain. Use a melee buyer without torso armour for the resale.
+const b=g.rivals[4]
+assert.equal(b.style,'melee')
+b.bag=b.bag.filter(id=>id!==b.equipped.armor)
+delete b.equipped.armor
 b.hostile=false
 Object.assign(g.travelers[0],{x:b.x,z:b.z})
 const resale=Math.ceil(ITEMS.plate1.price*.75)
-const allowance=resale+4*ITEMS.food.price-b.gold
+const allowance=resale+(5-b.bag.filter(id=>id==='food').length)*ITEMS.food.price-b.gold
 const coinsPile={ttl:20,items:[],gold:allowance}
 g.loot.push(coinsPile)
 assert(g.collect(b,coinsPile,null,allowance))
 b.think=0
-g.bot(b,1,.1)
+g.bot(b,4,.1)
 assert.equal(b.equipped.armor,'plate1')
 assert.equal(b.gold,0)
 assert(!m.stock.has('plate1'))
@@ -146,6 +150,8 @@ assert.equal(archer.equipped.weapon,'crossbow1')
 const bolts=archer.bag.filter(id=>id==='bolt').length
 assert(bolts>=5)
 assert.equal(archer.equipped.shield,'shield1')
-assert.equal(archer.gold,10+Math.floor(ITEMS[original].price/4)-bolts*ITEMS.bolt.price)
+// The archer also sells the light helm replaced above.
+assert.equal(supplies.marketService.stock.get('fieldHidehelm1').qty,1)
+assert.equal(archer.gold,10+tradePrice('sell',original,1)+tradePrice('sell','fieldHidehelm1',1)-bolts*ITEMS.bolt.price)
 console.log('Crossbow upgrades include bolts on the same visit.')
 

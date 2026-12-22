@@ -1,5 +1,11 @@
 # Private development handoff
 
+## V.98 private candidate · 2026-12-22
+
+V.96 2e143d92-e6d6-4108-874c-c9b260f07c05 fixes rival ammunition purchases and shows training XP to skill unlocks. V.97 041bc411-964d-4c80-b298-318917763bb4 adds mine exit distances, dungeon party ranges, host save information and safe resale arithmetic. V.98 9c3e76b8-37d9-45ad-b621-b0ef6f1f6932 improves shadow recovery, Exchange catalog processing, bank and skill controls. Stages under ../graphics/stage-vNN-qa. See qa/releases for SHA256. No live deployment or save migration.
+V.95 pilot qa-1797941166986 cost USD 0.310554. Realm ran out of time before magic. New player policy stops a hunt when its style reaches ten resolved attacks. Listed host/guest persistence and three local installs passed on V.98. Two independent home networks, Steam, hardware benchmarks, full progression and all unlocks remain unverified.
+Use the V.98 skill status fixture under qa/fixtures with node --input-type=module from v2 via stdin. It replaces obsolete fixed tonic and 1 HP start expectations for this build without changing the frozen game fingerprint.
+
 ## V.95 private QA · 2026-12-22
 
 V.94 final 0ad3f7ed-bd70-4249-b81c-729c9333724e preserved. V.95 b7f2791b-ad39-40b7-a8e5-ab7105d86f23 staged in ../graphics/stage-v95-qa. See qa/releases for both hashes. Same saves. Version labels, fixture corrections and two-mode contact accounting. Pilot pending. No live promotion.

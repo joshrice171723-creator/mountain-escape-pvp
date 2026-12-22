@@ -68,6 +68,20 @@ function category(key){
   if(slot==='food'||/potion/i.test(key))return 'Consumables'
   return 'Other goods'
 }
+let catalogData
+function staticCatalog(){
+  if(catalogData)return catalogData
+  const items=new Map(),representatives=new Map()
+  for(const key of Object.keys(ITEMS)){
+    const name=ITEMS[key].name,group=category(key)
+    items.set(key,{name,search:name.toLowerCase(),group})
+    if(!representatives.has(group))representatives.set(group,key)
+  }
+  const compare=(a,b)=>items.get(a).name.localeCompare(items.get(b).name)
+  let sortedKeys
+  catalogData={items,representatives,compare,orderedKeys:()=>sortedKeys??=Array.from(items.keys()).sort(compare)}
+  return catalogData
+}
 const gold=n=>n.toLocaleString()+' gold'
 // Keep native scrolling and wrapping. Offscreen groups retain their measured
 // height, but never pay for hundreds of hidden item illustrations on open.
@@ -81,8 +95,10 @@ function catalog(list,rows,makeRow,scroll,heights){
   }
   function refresh(){
     if(!list.isConnected)return resize.disconnect()
-    if(!list.clientHeight)return
-    const top=list.scrollTop-160,bottom=list.scrollTop+list.clientHeight+160
+    const viewport=list.clientHeight
+    if(!viewport)return
+    const position=list.scrollTop
+    const top=position-160,bottom=position+viewport+160
     const changes=[]
     for(const [i,page] of pages.entries()){
       const y=page.offsetTop,height=page.offsetHeight
@@ -100,7 +116,7 @@ function catalog(list,rows,makeRow,scroll,heights){
     }
   }
   const resize=new ResizeObserver(refresh)
-  list.scrollTop=scroll
+  if(scroll)list.scrollTop=scroll
   refresh()
   list.onscroll=refresh
   resize.observe(list)
@@ -192,7 +208,7 @@ export function renderExchange(container,game){
       form.onsubmit=e=>{e.preventDefault();send('list',d.item,+qty.value,+price.value,venue.value==='stall')}
     }
     root.append(form)
-    pack.scrollTop=scroll
+    if(scroll)pack.scrollTop=scroll
   }else{
     const search=el('input')
     Object.assign(search,{type:'search',placeholder:'Search items…',value:d.query})
@@ -210,10 +226,10 @@ export function renderExchange(container,game){
     const body=el('div',null,'ex-body'),side=el('div',null,'ex-side'),table=el('div',null,'ex-table')
     body.append(side,table)
     root.append(body)
-    const keys=Object.keys(ITEMS)
+    const {items,representatives,compare,orderedKeys}=staticCatalog()
     for(const group of ['All items','Favorites','Weapons','Armour','Ammo & runes','Consumables','Other goods']){
       const b=choice(group,group===d.group,()=>{d.group=group;reset()})
-      const key=keys.find(k=>category(k)===group)
+      const key=representatives.get(group)
       b.setAttribute('aria-label',group)
       b.prepend(key?picture(key):el('span',group==='Favorites'?'★':'◆','ex-icon'))
       side.append(b)
@@ -222,18 +238,26 @@ export function renderExchange(container,game){
     for(const name of ['Item','Qty','Seller','Gold each'])header.append(el('span',name))
     const list=el('div',null,'ex-scroll')
     table.append(header,list)
-    const rows=stock.slice()
-    if(!mine&&!shops){
-      const listed=new Set(stock.map(r=>r.key))
-      for(const key of keys)if(!listed.has(key))rows.push({key,empty:true})
-    }
-    rows.sort((a,b)=>Number(!!a.empty)-Number(!!b.empty)||ITEMS[a.key].name.localeCompare(ITEMS[b.key].name)||(a.price||0)-(b.price||0))
     const query=d.query.trim().toLowerCase()
-    const matches=rows.filter(({key})=>ITEMS[key].name.toLowerCase().includes(query)&&
-      (d.group==='All items'||(d.group==='Favorites'?d.stars.has(key):category(key)===d.group)))
+    const accepts=key=>{
+      const item=items.get(key)
+      return (!query||item.search.includes(query))&&
+        (d.group==='All items'||(d.group==='Favorites'?d.stars.has(key):item.group===d.group))
+    }
+    const browse=!mine&&!shops
+    const listed=browse?new Set():null
+    const matches=[]
+    for(const r of stock){
+      if(browse)listed.add(r.key)
+      if(accepts(r.key))matches.push(r)
+    }
+    matches.sort((a,b)=>compare(a.key,b.key)||(a.price||0)-(b.price||0))
+    if(browse){
+      for(const key of orderedKeys())if(!listed.has(key)&&accepts(key))matches.push({key,empty:true})
+    }
     const selected=matches.find(r=>!r.empty&&r.id===d.id)
     function makeRow(r){
-      const name=ITEMS[r.key].name
+      const name=items.get(r.key).name
       const line=el('div',null,'ex-row')
       const starred=d.stars.has(r.key)
       const star=choice(starred?'★':'☆',starred,()=>{
@@ -254,7 +278,7 @@ export function renderExchange(container,game){
       line.append(star,entry)
       return line
     }
-    if(!matches.length)list.append(el('p',rows.length?'No matching items.':mine?'You have no listings. Choose Sell to list an item.':'No goods in these stalls.'))
+    if(!matches.length)list.append(el('p',stock.length||(browse&&items.size)?'No matching items.':mine?'You have no listings. Choose Sell to list an item.':'No goods in these stalls.'))
     const footer=el('div',null,'ex-footer')
     root.append(footer)
     if(selected){
@@ -271,9 +295,9 @@ export function renderExchange(container,game){
       update(q.value)
       footer.append(orderLabel(r.key),'Qty',q,total,buy)
     }else footer.append(el('span',mine?'Select a listing to withdraw goods.':stock.length?'Select an item to see the total.':'No stock for sale. Star items to save them to Favorites.'))
+    if(indexOffset[0]||indexOffset[1])side.scrollTo(...indexOffset)
     if(matches.length)catalog(list,matches,makeRow,scroll,heights)
   }
-  root.querySelector('.ex-side')?.scrollTo(...indexOffset)
   if(focus){
     const field=root.querySelector('[data-ex-focus="'+focus+'"]')
     field?.focus({preventScroll:true})

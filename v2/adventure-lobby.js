@@ -43,11 +43,12 @@ function panel(lobby){
   const dialog=el('dialog',lobby?'adventure-home':'adventure-settings')
   dialog.setAttribute('aria-label',lobby?'Mountain Escape PvP':'World controls')
   dialog.onkeydown=e=>e.stopPropagation()
-  let busy=false,listingTimer
+  let busy=false,listingTimer,listingRevision=0
   dialog.oncancel=e=>{if(lobby||busy)e.preventDefault()}
   document.body.append(dialog)
 
   function show(...children){
+    listingRevision++
     clearInterval(listingTimer)
     notice.textContent=''
     body.replaceChildren(...children)
@@ -56,6 +57,7 @@ function panel(lobby){
   }
   async function request(path,data={},done){
     if(busy)return
+    listingRevision++
     busy=true
     body.inert=true
     notice.textContent=path==='status'?'Checking worlds…':'Saving…'
@@ -178,10 +180,10 @@ function panel(lobby){
     const picker=()=>render(status,'select')
     const home=()=>render(status)
     const create=()=>render(status,'create')
-    const identity=el('div','identity',el('strong','',player?.name||''),button('Switch character',picker,'switch'))
+    const identity=el('div','identity',el('strong','',selected?.name||player?.name||''),button('Switch character',picker,'switch'))
     if(world){
       display(selected,world.mode==='solo'?'solo':'hosted')
-      show(el('h2','',player.name),choice(world.mode,'Resume game',world.name+' · '+modes[world.mode],play,true),
+      show(el('h2','',selected?.name||player.name),choice(world.mode,'Resume game',world.name+' · '+modes[world.mode]+(world.mode==='solo'?'':' · Host · '+world.host+(world.owner?'':' · Saved on host')),play,true),
         button('World controls',()=>current(world,refresh)),button('Refresh',refresh))
       return
     }
@@ -263,43 +265,54 @@ function panel(lobby){
       const filter=field('Listed worlds','Filter by world or host',query)
       const results=el('div','results')
       const counter=el('small','world-count')
-      let version=''
+      let version='',directory=status.directory,unavailable=false
       const draw=()=>{
         query=filter.input.value
         const open=list.filter(w=>w.count<w.capacity).length
-        counter.textContent=list.length+' listed  ·  '+open+' open  ·  '+list.reduce((n,w)=>n+w.count,0)+' playing'
+        counter.textContent=unavailable?'World discovery unavailable. Reconnecting…':list.length+' listed  ·  '+open+' open  ·  '+list.reduce((n,w)=>n+w.count,0)+' playing'
         const visible=list.filter(w=>(w.name+' '+w.host).toLowerCase().includes(query.trim().toLowerCase()))
-        const next=JSON.stringify([visible,list.length])
+        const next=JSON.stringify([visible,list.length,directory,unavailable,selected.id,selected.name])
         if(next===version)return
         version=next
         results.replaceChildren(...visible.map(w=>{
           const full=w.count>=w.capacity
-          const b=choice('listed',w.name,w.host+' · '+w.count+' / '+w.capacity+(full?' · Full':''),
+          const b=choice('listed',w.name,'Host · '+w.host+' · '+w.count+' / '+w.capacity+(full?' · Full':'')+' · Playing as '+selected.name+' · Saved on host',
             ()=>enter('enter',{id:w.id}))
           b.disabled=full
           return b
         }))
-        if(!visible.length)results.append(el('small','',list.length?'No matches.':'No open worlds yet.'))
+        if(!visible.length){
+          const message=list.length?'No matches. Try another world or host.':
+            unavailable||directory!=='connected'?'Shared world discovery is unavailable. Host and guest must use the same build.':
+            'No worlds listed yet. Host and guest must use the same build.'
+          results.append(el('small','',message))
+        }
       }
       draw()
       filter.input.oninput=draw
       setup('Join a world',el('div','pair',filter.row,button('Refresh',()=>request('status',{},s=>{
-        if(s.current||s.player?.name!==player?.name)render(s)
-        else {list=s.worlds;draw()}
-      }))),counter,results,el('small','','Visiting another host uses a character saved on that host.'))
+        if(s.current||s.selected!==selected.id||s.player?.name!==player?.name)render(s)
+        else {list=s.worlds;directory=s.directory;unavailable=false;draw()}
+      }))),counter,results,el('small','','Guest progress is saved on the host’s machine, separately from your Solo save.'))
       let loading=false
       listingTimer=setInterval(async()=>{
         if(document.hidden||loading||busy||!results.isConnected)return
         loading=true
+        const revision=listingRevision
+        const stale=()=>revision!==listingRevision||busy||!results.isConnected
         try{
           const response=await fetch('/adventure/status',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(4500)})
-          if(!response.ok)return
+          if(!response.ok)throw Error('World discovery unavailable')
           const latest=await response.json()
-          if(busy||!results.isConnected)return
+          if(stale())return
           if(latest.current||latest.selected!==selected.id){render(latest,'select');return}
           list=latest.worlds
+          directory=latest.directory
+          unavailable=false
           draw()
-        }catch{if(results.isConnected)counter.textContent='Reconnecting to the world list…'}
+        }catch{
+          if(!stale()){unavailable=true;draw()}
+        }
         finally{loading=false}
       },6000)
       filter.input.onkeydown=null

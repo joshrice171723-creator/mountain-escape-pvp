@@ -332,6 +332,7 @@ export class View {
     this.shadowPositions=new Float64Array(48)
     this.shadowCount=0
     this.motionShadowAt=0
+    this.shadowSlowTime=this.shadowRecoveryTime=0
     this.tags=new Map();this.models=new Map();this.activeModels=new Set();this.nextModels=new Set();this.inactiveModels=new Set();this.effects=[];this.drops=new Map();
     this.hits=[];this.keys=new Set();
     this.scene=prepared?.scene??new T.Scene();
@@ -497,6 +498,9 @@ export class View {
     this.shadowCount=n
   }
   setShadows(on){
+    this.shadowSlowTime=this.shadowRecoveryTime=0;
+    this.nextShadow=this.motionShadowAt=this.shadowCount=0;
+    this.castX=this.castY=this.castZ=null;
     this.sun.castShadow=this.renderer.shadowMap.enabled=on;
     this.contacts.material.opacity=on?.46:.61
     this.contactMatrix=new T.Matrix4().makeScale(on?.86:1.16,1,on?.86:1.04)
@@ -1589,8 +1593,20 @@ export class View {
       restoring&&this.fastWindows>=2&&!this.underLoad?Math.min(normalFloor,Math.round(this.budget*1.12)):
       this.fastWindows>=3?Math.min(profile.max,Math.round(this.budget*1.08)):this.budget;
     if(next>this.budget)this.fastWindows=0;
-    if((severe||this.underLoad&&this.slowWindows>=2)&&this.renderer.shadowMap.enabled)this.setShadows(false);
-    if(profile.shadows&&!this.renderer.shadowMap.enabled&&this.recovery>=6&&this.budget>=Math.min(profile.min,810000))this.setShadows(true);
+    // Keep shadow mode independent of short-lived resolution adjustments.
+    // Count consecutive qualifying windows in seconds, not rendered frames.
+    const shadowWindow=Math.min(this.rateTotal,1.8);
+    if(this.renderer.shadowMap.enabled){
+      const struggling=severe||this.underLoad&&mean>.026;
+      this.shadowSlowTime=struggling?this.shadowSlowTime+shadowWindow:0;
+      this.shadowRecoveryTime=0;
+      if(this.shadowSlowTime>=3.6)this.setShadows(false);
+    }else if(profile.shadows){
+      const healthy=!this.underLoad&&mean<.0179&&this.budget>=normalFloor;
+      this.shadowRecoveryTime=healthy?this.shadowRecoveryTime+shadowWindow:0;
+      this.shadowSlowTime=0;
+      if(this.shadowRecoveryTime>=20)this.setShadows(true);
+    }
     if(next!==this.budget){this.budget=next;this.resize()}
     this.rateSamples=this.rateTotal=0;
   }

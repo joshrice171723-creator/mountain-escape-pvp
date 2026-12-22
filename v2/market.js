@@ -79,6 +79,7 @@ export class Market {
     const row=this.stock.get(id)
     if(!row||row.qty<n){g.log('Resale stock changed.');return false}
     const price=tradePrice('buyResale',id,n)
+    if(!Number.isSafeInteger(g.gold)||!Number.isSafeInteger(price))return false
     if(g.gold<price){g.log('Not enough gold.');return false}
     const extra=ITEMS[id].stackable?Number(!g.bag.includes(id)):n
     if(g.usedSlots(g.bag)+extra-Number(g.gold===price)>PACK_SIZE){g.log('Inventory full.');return false}

@@ -202,10 +202,13 @@ export function skillBook(g,k,effect=''){
     smith:'Forge · Bars, equipment and pickaxes'
   }
   const rows=skillRows(g,k)
-  const upcoming=rows.find(r=>r.level>(r.spell&&r.level<=99?current:level))
+  const isLocked=r=>r.spell?!spellAccess(g,r.spell):r.prayer?!availablePrayer(g,r.prayer):
+    r.equipment?!g.meetsRequirement(r.itemId):level<r.level||!!r.mining&&skillState(g,'mine').level<r.mining
+  const upcoming=rows.find(r=>r.level>base&&r.level<=99)
+  const targets=upcoming?rows.filter(r=>r.level===upcoming.level):[]
+  const remaining=upcoming?fmt(Math.max(0,xpAt(k,upcoming.level)-xp)):0
   const list=rows.map(r=>{
-    const locked=r.spell?!spellAccess(g,r.spell):r.prayer?!availablePrayer(g,r.prayer):
-      r.equipment?!g.meetsRequirement(r.itemId):level<r.level||!!r.mining&&skillState(g,'mine').level<r.mining
+    const locked=isLocked(r)
     const gate=r.gate??(name+' '+r.level+(r.mining?' + Mining '+r.mining:''))
     const equip=(r.product||r.recipe)&&equipText(ITEMS[r.itemId??r.recipe.id]?.requirement)
     const art=r.spell?spellArt(r.spell):r.pic?bookArt(r):picture(k)
@@ -225,7 +228,7 @@ export function skillBook(g,k,effect=''){
       <div class="skill-entry"><strong>${esc(r.name)}</strong>
       <b>${r.combined?'Training + PvP · ':r.equipment?'Equip · ':''}${esc(gate)}</b>
       ${r.needs?'<span>'+esc(r.needs)+'</span>':''}${equip?'<span class="skill-equip">Equip · '+esc(equip)+'</span>':''}${craft}</div>
-      <i class="skill-state">${locked?'Locked':'Unlocked'}</i></li>`
+      <i class="skill-state">${locked?'Locked':r.level>base?(r.level>level?'Boosted':'PvP bonus'):'Unlocked'}</i></li>`
   }).join('')
   const levels=Array.from({length:99},(_,i)=>{
     const l=i+1,benefit=k==='hitpoints'?' · '+l+' HP':k==='fire'?' · '+(59+l)+' s':''
@@ -266,7 +269,7 @@ export function skillBook(g,k,effect=''){
         <small>${g.points} available · PvP rank ${pvpRank(g.xp)}</small>
         <small>Training caps at 99. Combined levels reach 198. Equipment requires training or PvP points. Tonics can unlock spells through 99. Masteries count PvP points only.</small>
         <small>Rank loss uses unspent points first, then the latest allocation.</small></div>`:''}
-        ${upcoming?`<div class="skill-next"><span>Next unlock · Level ${upcoming.level}</span>
+        ${upcoming?`<div class="skill-next"><span>${remaining} XP to trained level ${upcoming.level} · ${targets.length} unlock${targets.length===1?"":"s"}${targets.some(r=>r.combined||r.mining)?" · Check requirements":""}</span>
           <button data-next-entry>${upcoming.spell?spellArt(upcoming.spell):upcoming.pic?bookArt(upcoming):picture(k)}${esc(upcoming.name)} ›</button></div>`:''}
         ${k==='inscription'?glyphPanel(g):''}
         ${k==='jewel'?'<div data-socket-panel></div>':''}

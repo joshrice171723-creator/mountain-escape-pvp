@@ -28,9 +28,15 @@ function playerProgram(rounds,goal){
     "import {fishingSpots} from 'file:///workspace/mep/v2/fishing.js'",
     "import {Market} from 'file:///workspace/mep/v2/market.js'"
   ].join('\n')
-  const hunt='function hunt(target){const before=g.kills;max=Math.min(capTicks,t+180);try{\n'+
+  let huntLoop=src.slice(loop,end)
+  if(goal){
+    const guard=/^(\s*while\s*\(\s*)(?=t\s*<\s*max\b)/gm
+    assert.equal([...huntLoop.matchAll(guard)].length,1,'Expected one bounded hunt loop')
+    huntLoop=huntLoop.replace(guard,'$1!huntComplete()&&')
+  }
+  const hunt='function hunt(target'+(goal?',huntComplete':'')+'){const before=g.kills;max=Math.min(capTicks,t+180);try{\n'+
     src.slice(src.indexOf('const combatType='),src.indexOf('assert(!h.immortal&&'))+
-    '\nstyle();if(g.inTown||h.z>=0)depart();\n'+src.slice(loop,end)+
+    '\nstyle();if(g.inTown||h.z>=0)depart();\n'+huntLoop+
     '\nreturn g.kills>before||stop||"No kill in this window"}finally{max=capTicks}}\n'
   return [imports,head,hunt,skillActions.toString(),'\nawait ('+journey.toString()+')('+rounds+(goal?','+JSON.stringify(goal):'')+')'].join('\n')
 }
@@ -63,6 +69,11 @@ async function journey(rounds,goal){
     }
     return ()=>({byStyle,recent,outstanding:pending.size})
   })()
+  const huntComplete=id=>{
+    const style=id==='range'?'ranged':id==='mage'?'magic':'melee'
+    const c=contact().byStyle[style]
+    return !!c&&c.hit+c.miss>=goal[style]
+  }
   const offer=()=>{
     const menu=new Map()
     const add=(id,label,run)=>{if(/^[a-z0-9-]{1,64}$/.test(id)&&!menu.has(id))menu.set(id,{id,label,run})}
@@ -83,8 +94,10 @@ async function journey(rounds,goal){
     }
     for(const slot of Object.keys(h.equipped).filter(k=>h.equipped[k]).slice(0,6))
       add('remove-'+slot,'Remove '+slot,()=>{g.unequip(slot);tick(2);return !h.equipped[slot]})
-    for(const [id,title] of Object.entries({balanced:'balanced melee',accurate:'accurate melee',switch:'melee stance progression',range:'ranged',mage:'magic'}))
-      add('hunt-'+id,'Hunt with '+title+' for up to 108 seconds, eat, loot and restock',()=>hunt(id))
+    for(const [id,title] of Object.entries({balanced:'balanced melee',accurate:'accurate melee',switch:'melee stance progression',range:'ranged',mage:'magic'})){
+      if(goal&&huntComplete(id))continue
+      add('hunt-'+id,'Hunt with '+title+' for up to 108 seconds, eat, loot and restock',()=>goal?hunt(id,()=>huntComplete(id)):hunt(id))
+    }
     for(const a of skillActions({g,h,realm,ITEMS,tick,until,walk,dist,shop,use,count,craftState,craftCommand,fishingSpots,market}))
       add(a.id,a.label,a.run)
     return menu
