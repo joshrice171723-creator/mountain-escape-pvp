@@ -1,6 +1,10 @@
 # Private development handoff
 
-## V.98 private candidate · 2026-12-22
+## V.98 final private package · 2026-12-22
+
+Stage ../graphics/stage-v98-final, revision 524b0428-3b69-4184-9af5-4c0824ebc845. Final game delta is the offline Exchange notice only. Verified normal Solo travel to the booth and the notice. The earlier Realm check walked to a real booth and searched the catalog. See releases/98-preview.json for earlier combat, camp, math and dungeon evidence. Never relabel those runs. V98 test corrections in qa/fixtures run via stdin from v2. Neutral combat, paired boar drops and skill restoration checks passed. Hunt policy adds single combat handling. Only its syntax and isolated tests ran. Full progression, clean installs, online Steam integration, real devices and further loot and recovery checks remain open. No public action.
+
+## V.98 private preview · 2026-12-22
 
 V.96 2e143d92-e6d6-4108-874c-c9b260f07c05 fixes rival ammunition purchases and shows training XP to skill unlocks. V.97 041bc411-964d-4c80-b298-318917763bb4 adds mine exit distances, dungeon party ranges, host save information and safe resale arithmetic. V.98 9c3e76b8-37d9-45ad-b621-b0ef6f1f6932 improves shadow recovery, Exchange catalog processing, bank and skill controls. Stages under ../graphics/stage-vNN-qa. See qa/releases for SHA256. No live deployment or save migration.
 V.95 pilot qa-1797941166986 cost USD 0.310554. Realm ran out of time before magic. New player policy stops a hunt when its style reaches ten resolved attacks. Listed host/guest persistence and three local installs passed on V.98. Two independent home networks, Steam, hardware benchmarks, full progression and all unlocks remain unverified.

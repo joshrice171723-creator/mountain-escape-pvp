@@ -149,6 +149,13 @@ export function renderExchange(container,game){
     root.append(guide)
     return
   }
+  if(!game.online&&!x){
+    const guide=el('div',null,'ex-guide')
+    guide.append(el('strong','Solo play'),
+      el('p','Join a hosted world to trade with other players. In Solo, buy and sell items at town shops.'))
+    root.append(guide)
+    return
+  }
   if(!x){root.append(el('p','Waiting for market listings…'));return}
   root.classList.add('ex-live')
   const d=drafts.get(game)??{tab:'Browse',qty:'1',price:'1',query:'',group:'All items',stars:favorites(),amount:'1'}

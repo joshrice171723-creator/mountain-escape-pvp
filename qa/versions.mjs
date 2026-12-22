@@ -3,9 +3,9 @@ import fs from 'node:fs'
 // Release numbers belong to verified game sources, including isolated previews. A newer QA tool commit,
 // an older live client, or a planned next version cannot identify a test.
 const folder=new URL('./releases/',import.meta.url)
-const releases=fs.readdirSync(folder).filter(f=>/^\d+\.json$/.test(f)).map(f=>{
+const releases=fs.readdirSync(folder).filter(f=>/^\d+(?:-preview)?\.json$/.test(f)).map(f=>{
   const item=JSON.parse(fs.readFileSync(new URL(f,folder),'utf8'))
-  if(!Number.isSafeInteger(item.version)||item.version<1||f!==item.version+'.json'||
+  if(!Number.isSafeInteger(item.version)||item.version<1||![item.version+'.json',item.version+'-preview.json'].includes(f)||
     !/^[a-f0-9-]{36}$/.test(item.rev)||![item.hash,item.sha256].every(s=>/^[a-f0-9]{64}$/.test(s)))
     throw Error('Invalid release record '+f)
   return item

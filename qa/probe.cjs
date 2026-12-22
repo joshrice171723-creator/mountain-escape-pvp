@@ -1,6 +1,6 @@
 // QA operations use a fixed allowlist on the pinned game host. Never include a credential.
 const fs=require('node:fs'),cp=require('node:child_process'),crypto=require('node:crypto')
-const qaStage='../graphics/stage-v98-qa'
+const qaStage='../graphics/stage-v98-final'
 const allowed=['combat-styles','mastery-progression','prayer','pvp-death','dungeon-combat-gates','forge-book','solo-woodland','gear-transfer','market','adventure-characters','gear-storage']
 const fingerprint=(root='.')=>{
  const h=crypto.createHash('sha256')

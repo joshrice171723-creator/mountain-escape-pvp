@@ -29,6 +29,42 @@ function playerProgram(rounds,goal){
     "import {Market} from 'file:///workspace/mep/v2/market.js'"
   ].join('\n')
   let huntLoop=src.slice(loop,end)
+  const patchHunt=(anchor,replacement)=>{
+    assert.equal(huntLoop.split(anchor).length,2,'Expected one hunt anchor: '+anchor)
+    huntLoop=huntLoop.replace(anchor,()=>replacement)
+  }
+  patchHunt("let stop='',lastTrip=-200,stall=0,skip=new Map()",`let stop='',lastTrip=-200,stall=0,skip=new Map()
+const deathsAtStart=deaths.length
+const occupied=a=>a.foe!=null&&a.foe!==h.id||g.rivals.some(b=>b!==a&&b.hp>0&&b.foe===a.id)
+const withdraw=a=>{
+ phase='evade';skip.set(a.id,t+45);g.breakAway();tick()
+ if(h.hp>0&&t<max)walk(h.x,2.5,45)
+ lastKill=t
+}`)
+  patchHunt(' const enemy=g.rivals.find(a=>a.id===g.targetId&&a.hp>0)',` const enemy=g.rivals.find(a=>a.id===g.targetId&&a.hp>0)
+ const threats=g.rivals.filter(a=>a.hp>0&&a.foe===h.id&&!a.dormant&&dist(a,h)<=12)
+ const attacker=threats.find(a=>a.id===g.targetId)||threats.sort((a,b)=>dist(a,h)-dist(b,h))[0]
+ if(attacker){
+  if(attacker.boss||attacker.level>h.level+2||h.hp<=Math.max(3,h.maxHp*.52)||ammo&&!count(ammo)||skip.get(attacker.id)>t||t-lastKill>=170){
+   withdraw(attacker);continue
+  }
+  if(!enemy||enemy.id!==attacker.id){
+   phase='defend';g.target(attacker.id);tick(2)
+   if(h.hp>0&&attacker.hp>0&&g.targetId!==attacker.id){
+    skip.set(attacker.id,t+45)
+    if(attacker.foe===h.id&&t<max)withdraw(attacker)
+   }
+   continue
+  }
+ }
+ if(enemy&&enemy.foe!==h.id&&occupied(enemy)){
+  skip.set(enemy.id,t+45);g.target(null);tick();continue
+ }`)
+  patchHunt('    lastTrip=t;rest()',`    lastTrip=t;rest()
+    if(!h.hp)continue`)
+  patchHunt("stop='out of '+ammo;break",`stop=deaths.length>deathsAtStart?'No '+ammo+' after death':'out of '+ammo;break`)
+  patchHunt('a.species&&!a.boss&&!a.dormant','a.species&&!occupied(a)&&!a.boss&&!a.dormant')
+  patchHunt('if(!g.targetId&&a.hp>0)skip.set(a.id,t+10)','if(h.hp>0&&g.targetId!==a.id&&a.hp>0)skip.set(a.id,t+45)')
   if(goal){
     const guard=/^(\s*while\s*\(\s*)(?=t\s*<\s*max\b)/gm
     assert.equal([...huntLoop.matchAll(guard)].length,1,'Expected one bounded hunt loop')
@@ -37,7 +73,7 @@ function playerProgram(rounds,goal){
   const hunt='function hunt(target'+(goal?',huntComplete':'')+'){const before=g.kills;max=Math.min(capTicks,t+180);try{\n'+
     src.slice(src.indexOf('const combatType='),src.indexOf('assert(!h.immortal&&'))+
     '\nstyle();if(g.inTown||h.z>=0)depart();\n'+huntLoop+
-    '\nreturn g.kills>before||stop||"No kill in this window"}finally{max=capTicks}}\n'
+    '\nreturn !h.hp?"Died during hunt":g.kills>before||stop||(deaths.length>deathsAtStart?"Died and respawned during hunt":"No kill in this window")}finally{max=capTicks}}\n'
   return [imports,head,hunt,skillActions.toString(),'\nawait ('+journey.toString()+')('+rounds+(goal?','+JSON.stringify(goal):'')+')'].join('\n')
 }
 async function journey(rounds,goal){
