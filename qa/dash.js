@@ -31,10 +31,11 @@ const paths={
 }
 const icon=k=>'<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path '+(['play','stop','pause'].includes(k)?'fill="currentColor" stroke="none" ':'')+'d="'+paths[k]+'"/></svg>'
 paths.newrun='M12 5v14M5 12h14'
-const pages={overview:'Overview',newrun:'New run',issues:'Bug tracker',activity:'Agent activity',tests:'All checks',combat:'Combat lab',progress:'Progression',economy:'Economy',dungeons:'Dungeons',solo:'Solo first clears',multiplayer:'Multiplayer',screenshots:'Graphics & HUD',performance:'Performance',spending:'Budget',versions:'Version history'}
+paths.math='M4 3h16v18H4z M8 7h8 M8 12h1 M12 12h1 M16 12h1 M8 16h1 M12 16h1 M16 16h1'
+const pages={overview:'Overview',newrun:'New run',math:'Math & rules',issues:'Bug tracker',activity:'Agent activity',tests:'All checks',combat:'Combat lab',progress:'Progression',economy:'Economy',dungeons:'Dungeons',solo:'Solo first clears',multiplayer:'Multiplayer',screenshots:'Graphics & HUD',performance:'Performance',spending:'Budget',versions:'Version history'}
 Object.assign(paths,{activity:paths.play,combat:paths.fixes,progress:paths.arrow,economy:paths.spending,solo:paths.pin,multiplayer:paths.overview,performance:paths.check,versions:paths.tests})
 const plans={
-  brief:['Automatic QA','The model selects tests and player profiles from your instructions. Large dungeon comparisons can take hours. The report lists unsupported requests.'],
+  brief:['Automatic QA','The model chooses calculations, playtests and player profiles. It reads matching results before writing its report. Large dungeon comparisons can take hours. The report lists unsupported requests.'],
   checkup:['Play the game','The selected model chooses actions, checks the result, then adapts. One disposable character, up to three decisions.'],
   changed:['Recent changes','Focus on changed systems since a saved run. With no baseline, play one fresh character. Dungeon matrices stay off.'],
   combat:['Combat & leveling','Solo and Realm. Start with levels 1–50, then check through 99. Short training samples show pace, not time to max.'],
@@ -44,7 +45,7 @@ const plans={
   custom:['Custom dungeon','Choose one dungeon, set the party and select one or more tactics.'],
   dungeons:['All dungeons','9 dungeons × 3 party sizes × 3 tactics × 16 attempts. 1,296 total. This can take hours.'],
   solo:['Solo first clears','36 searches. Start at entry level and stop each style at the first clear. Level 99 is the ceiling.'],
-  full:['Full V.92 QA','Play, combat, training, economy, multiplayer, visuals, 1,296 dungeon attempts and 36 solo searches. Allow several hours.'],
+  full:['Full source QA','Play, combat, training, economy, multiplayer, visuals, 1,296 dungeon attempts and 36 solo searches. Allow several hours.'],
   retest:['Retest a fix','Replay the saved steps and ask an independent reviewer to check the original expectation.']
 }
 const scope={combat:/^combat-|^mastery-|^prayer|^pvp-/,progress:/^play-|^hunt-|-pace-|^mastery-/,economy:/^play-|^economy-|^forge-|^market|^solo-woodland/,multiplayer:/^multiplayer-/,performance:/^visual-/,screenshots:/^visual-/}
@@ -215,7 +216,7 @@ function activity(r){
 }
 function versions(){
   return panel(head('Version history')+'<p>Reports stay on this PC. A new source revision does not replace earlier results.</p>'+
-    data.runs.map(r=>'<div class="run-tools">'+jump(r.id,'V.'+r.version+' · '+when(r)+' · '+runTitle(r))+badge(r.status,'blue')+esc(modelText(r.model,r.effort)+' · '+(r.head||'').slice(0,8)+' · '+(r.issueIds?.length||0)+' issues · '+priced(funds(expenses(r.id))))+'</div>').join('')+
+    data.runs.map(r=>'<div class="run-tools">'+jump(r.id,'Source '+(r.base?.hash?.slice(0,8)||'unknown')+' · '+when(r)+' · '+runTitle(r))+badge(r.status,'blue')+esc(modelText(r.model,r.effort)+' · '+(r.head||'').slice(0,8)+' · '+(r.issueIds?.length||0)+' issues · '+priced(funds(expenses(r.id))))+'</div>').join('')+
     '<div class="run-tools">'+jump('history','Before the V.92 combat changes')+badge('Archive')+'</div>')
 }
 function dashboard(r){
@@ -223,7 +224,8 @@ function dashboard(r){
   if(!r)return '<div class="duo">'+panel(head('How QA works',badge('Manual start','blue'))+
     '<p id="setupHelp"></p><p class="spaced">The agent saves what worked, where it got stuck and what to reproduce. It cannot change or publish the game.</p>')+
     panel(head('Evidence to review')+'<p>Each report includes the actions, measured outcomes and API cost. Suspected bugs get a permanent ID.</p><div class="run-tools">'+link('Bug tracker','issues')+link('Prior results','versions')+'</div>')+'</div>'
-  return head(runTitle(r)+' · V.'+(r.version||92),badge(r.status,'blue'))+
+  return head(runTitle(r)+' · Source '+(r.base?.hash?.slice(0,8)||'unknown'),badge(r.status,'blue'))+
+    (r.base?'<p class="source-line">Target V.'+esc(r.version)+' · Private build at collection V.'+esc(r.base.version)+' · These tests use the source directly.</p>':'')+
     '<div class="metrics">'+metric('tests','tests','Checks saved',r.results?.length||0,'blue')+metric('issues','issues','Linked issues',r.issueIds?.length||0,'rose')+
     metric('activity','activity','API calls',expenses(r.id).length,'purple')+metric('spending','spending','Run cost',priced(funds(expenses(r.id))),'gold')+'</div><div class="spaced">'+
     (r.dungeonPlan?'<p>'+esc(DungeonPlan.describe(r.dungeonPlan,r.catalog||data.catalog))+'</p>':'')+
@@ -267,16 +269,17 @@ function nav(){
   $('controls').hidden=tab!=='newrun'
   $('live').hidden=tab!=='overview'
   $('back').hidden=tab==='newrun'
-  $('choice').hidden=['versions','newrun'].includes(tab)
+  $('choice').hidden=['versions','newrun','math'].includes(tab)
   $('back').textContent='New run'
-  $('foot').textContent='V.92 source · '+data.commit
+  $('foot').textContent='Private source · '+data.commit
 }
 function paint(){
   DungeonReview.stopPlayback()
   const r=selected(),old=key==='history'
   photoList=[]
   nav()
-  if(tab==='dungeons'||tab==='solo'){
+  if(tab==='math')MathView.open($('body'),data)
+  else if(tab==='dungeons'||tab==='solo'){
     const group=r?.groups?.[tab]
     const mode=group?{...group,catalog:r.catalog,id:r.id}:null
     $('body').innerHTML='<div class="run-tools">'+(data.active&&group?'<button data-reload="maps">Load latest attempts</button>':'')+'</div><div id="fight"></div>'
@@ -290,7 +293,7 @@ function paint(){
 }
 function go(page){
   if(!Object.hasOwn(pages,page)||!data)return
-  history.replaceState(null,'',page==='newrun'?'#new-run':location.pathname)
+  history.replaceState(null,'',page==='newrun'?'#new-run':page==='math'?'#math':location.pathname)
   if(page==='overview'&&data.active&&data.runs.some(x=>x.id===data.active.id))key=data.active.id
   $('chooser').value=key
   tab=page;filter='';paint()
@@ -321,7 +324,7 @@ function showQueue(r){
   const groups=new Map()
   const active=data.active?.id===r.id
   const current=active?r.activities?.at(-1)?.job:null
-  const labels={dungeons:'Dungeon comparisons',solo:'Solo first clears','visual-hud':'Graphics, HUD and performance',
+  const labels={math:'Calculations and game rules',dungeons:'Dungeon comparisons',solo:'Solo first clears','visual-hud':'Graphics, HUD and performance',
     'combat-early-hits':'Damage and armor','combat-late-arsenal':'Weapons, spells and supplies',
     'combat-late-specials':'Special attacks and sets','combat-late-health':'Health and saves',
     'combat-styles':'Combat styles','pvp-death':'PvP death and loss','mastery-progression':'PvP mastery',
@@ -340,10 +343,14 @@ function showQueue(r){
     const gaps=done.filter(v=>['invalid','incomplete','fail'].includes(v.status)).length
     const now=keys.includes(current)&&done.length<keys.length
     const group=r.groups?.[keys[0]]
-    let state=now?'Running':done.length===keys.length?'Saved':active?'Queued':'Not finished'
+    const outcome=gaps?(done.length===1?nameOf(done[0].status):'Partly checked'):done.every(x=>['pass','passed'].includes(x.status))?'Passed':'Measured'
+    let state=now?'Running':done.length===keys.length?outcome:active?'Queued':'Not finished'
+    if(done.some(x=>x.reusedFrom))state+=' · reused evidence'
+    if(done[0]?.job==='math'&&done[0].evidence?.problems?.length)state+=' · '+done[0].evidence.problems.length+' flagged'
+    if(done.length===1&&done[0].evidence?.checks)state+=' · '+done[0].evidence.checks+' checks'
     if(group)state+=' · '+(keys[0]==='solo'?(group.searches||0)+' of 36 searches':group.completed+' of '+group.total+' attempts')
     else if(keys.length>1)state+=' · '+done.length+' of '+keys.length
-    if(gaps)state+=' · '+gaps+' need review'
+    if(gaps&&done.length>1)state+=' · '+gaps+' need review'
     return '<div class="'+(now?'now':'')+'">'+esc(label)+'<small>'+esc(state)+'</small></div>'
   }).join('')
   $('queueTitle').textContent='Run progress · '+saved+' of '+jobs.length+' checks saved'+(current==='dungeons'?' · Dungeon attempts count toward one check':'')
@@ -418,6 +425,7 @@ async function refresh(prefer){
       $('model').value='gpt-6-luna'
       fillThinking(next.models[$('model').value],next.effort)
       key=next.active?.id||next.runs[0]?.id||'ready'
+      if(location.hash==='#math')tab='math'
       if(['#custom','#new-run'].includes(location.hash))tab='newrun'
     }
     const fixes=next.issues.filter(x=>x.status==='Fixed'&&(!['dungeons','solo'].includes(x.job)||x.caseId))
@@ -535,6 +543,7 @@ document.addEventListener('click',e=>{
   }
 })
 window.addEventListener('hashchange',()=>{
+  if(location.hash==='#math'&&data)go('math')
   if(location.hash==='#custom'&&data){
     $('suite').value='custom';go('newrun')
   }

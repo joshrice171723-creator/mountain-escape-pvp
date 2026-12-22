@@ -2,11 +2,17 @@
 
 The pinned cloud host holds the game source. The private repository holds the corresponding snapshot in **v2**, the shared drivers in **game-lab**, and the local dashboard in **qa**. Read [the handoff](HANDOFF.md) before editing.
 
+## Review calculations without API spending
+
+Open [Math & rules](http://127.0.0.1:48763/#math). Choose a category and a table. Search by name or sort a column. Row numbers stay fixed. Read the assumptions before comparing builds. The private build number is the release present when the host collected the data. The source fingerprint identifies the rules used.
+
+The desk stores a compressed report in the ignored local folder. It checks both game and calculator fingerprints. If the report is missing or stale, **Calculate on host** runs the fixed calculations and in-memory checks. It cannot launch a paid session. Keep the six files in `game-lab/math92` identical on the pinned host and in this private repository.
+
 ## Run one private QA session
 
 1. Open **Mountain Escape PvP - QA Dashboard** on the desktop. The shortcut opens [QA Headquarters](http://127.0.0.1:48763/) in Chrome.
-2. Choose **What to test**. Use a player profile for **Play the game**. Use party settings for **Custom dungeon**.
-3. Open **New run** and paste your instructions. Automatic planning chooses supported checks, reports gaps and uses the same per-run spending cap. Manual presets remain available. Select the model, thinking level and budget.
+2. Open **New run**. Paste your brief or load a text file. Leave automatic planning selected for requests that cover several areas.
+3. Select the model, thinking level and budget. The planner selects supported calculations and playtests. It sends summaries, flags, requested examples and limitations to the reviewers. Matching calculation tables stay local. API planning and reviews use credits. A manual party test is available under **Custom dungeon**.
 4. Choose **Review dungeon run** for a custom party or **Start QA** for other plans. Check the model, thinking level and maximum before confirming. Opening the desk alone cannot start a session.
 5. Keep Windows awake with the cloud connection available. **Stop** blocks new work. The current action or request can finish.
 6. Open **Agent activity** for decisions, **Bug tracker** for evidence and **Budget** for charges and holds. Reopen earlier reports in **Version history**.

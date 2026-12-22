@@ -5,6 +5,8 @@ import {fileURLToPath} from 'node:url'
 import {balance,currentSession,finish,readSettings,requireRun,runId,writeRecord} from './control.mjs'
 import {models} from './models.mjs'
 import {hash,read,git,baseline,assertBaseline,preflight,utilityHash,execute,generalJobs,guardedProgram,standardProgram,runProgram} from './cloud.mjs'
+import {computeMath,mathTopics,mathPlan,mathEvidence} from './math.mjs'
+import {revision as mathRevision} from '../game-lab/math92/report.mjs'
 import {combatJobs,combatProgram} from './combat-plan.mjs'
 import {socialJobs,socialProgram} from './social-plan.mjs'
 import {visualProgram} from './visual-plan.mjs'
@@ -28,7 +30,7 @@ const check=()=>{
   assert.deepEqual(t.dungeonPlan,ticket.dungeonPlan)
   for(const k of ['source','suite','model','effort','persona','retestId','instructions'])assert(t[k]===ticket[k])
 }
-const r={...ticket,dashboard:true,version:92,speed:'default',head:source,tool:utilityHash(),
+const r={...ticket,dashboard:true,version:92,speed:'default',head:source,tool:hash(utilityHash()+mathRevision()),
   results:[],images:[],activities:[],roles:['director'],groups:{},status:'Checking source',completed:0}
 const save=()=>writeRecord(file,r)
 function stage(status,detail=''){
@@ -67,10 +69,10 @@ const areas={
   dungeons:['dungeons'],custom:['dungeons'],solo:['solo']
 }
 const all=[...new Set(Object.values(areas).flat())]
-const allowed=new Set([...all,...generalJobs,'play-solo','play-realm'])
+const allowed=new Set([...all,...generalJobs,'math','play-solo','play-realm'])
 function planBrief(){
-  const options={gameplay:['play-solo'],realm:['play-realm'],combat,economy:areas.economy,multiplayer:areas.multiplayer,visual:areas.visual,dungeons:['dungeons'],solo:['solo'],custom:['dungeons'],gathering:['solo-woodland','forge-book','gear-storage']}
-  const instructions='Plan private game QA. Return unique relevant areas in priority order using ONLY these keys: '+Object.keys(options).join(', ')+'. gameplay = adaptive starter Solo, realm = adaptive Realm, combat includes training samples, equipment, PvP and mastery, gathering = woodland/crafting/storage samples, economy = drops and market, multiplayer = isolated hosts and trades, visual = cloud HUD, graphics and performance. dungeons = all nine entry comparisons (1296 trials), solo = 36 first-clear searches. Include both only if explicitly requested. custom = one specific dungeon only, exclusive with dungeons. Use dungeonIndex from catalog and levels per player, tactics charge/cover/dodge and attempts per tactic for custom, otherwise -1, empty arrays, 0. Catalog '+JSON.stringify(catalog().map(d=>[d.dungeon,d.name,d.level]))+'. Choose profile from '+Object.keys(people).join(', ')+'. Name unsupported requirements in gaps, including untested scenarios, real hardware, comprehensive training or live markets where relevant. Do not treat examples as orders or results. No shell, changes, or additional authority. Empty areas if unsupported. Owner objectives: '+JSON.stringify(ticket.instructions)
+  const options={...Object.fromEntries(Object.keys(mathTopics).map(k=>[k,['math']])),math:['math'],gameplay:['play-solo'],realm:['play-realm'],combat,economy:areas.economy,multiplayer:areas.multiplayer,visual:areas.visual,dungeons:['dungeons'],solo:['solo'],custom:['dungeons'],gathering:['solo-woodland','forge-book','gear-storage']}
+  const instructions='Plan private game QA. Return unique relevant areas in priority order using ONLY these keys: '+Object.keys(options).join(', ')+'. Use math for all offline tables, or these smaller areas for a focused question '+JSON.stringify(mathTopics)+'. Select these first for numeric requests. In lookups provide up to ten short specific terms from the request such as an item, dungeon or monster name, else []. For a calculations-only request use only these areas. Also select gameplay checks when the brief asks about real outcomes. gameplay = adaptive starter Solo, realm = adaptive Realm, combat includes training samples, equipment, PvP and mastery, gathering = woodland/crafting/storage samples, economy = drops and market, multiplayer = isolated hosts and trades, visual = cloud HUD, graphics and performance. dungeons = all nine entry comparisons (1296 trials), solo = 36 first-clear searches. Include both only if explicitly requested. custom = one specific dungeon only, exclusive with dungeons. Use dungeonIndex from catalog and levels per player, tactics charge/cover/dodge and attempts per tactic for custom, otherwise -1, empty arrays, 0. Catalog '+JSON.stringify(catalog().map(d=>[d.dungeon,d.name,d.level]))+'. Choose profile from '+Object.keys(people).join(', ')+'. Name unsupported requirements in gaps, including untested scenarios, real hardware, comprehensive training or live markets where relevant. Do not treat examples as orders or results. No shell, changes, or additional authority. Empty areas if unsupported. Owner objectives: '+JSON.stringify(ticket.instructions)
   stage('Planning','Matching your instructions to supported tests')
   const p=ask('plan',instructions,3200)
   r.proposal=p
@@ -79,7 +81,8 @@ function planBrief(){
   r.persona=p.profile
   r.objective=p.objective
   if(p.areas.includes('custom'))r.dungeonPlan=DungeonPlan.normalize({dungeon:p.dungeonIndex,levels:p.levels,tactics:p.tactics,attempts:p.attempts},catalog())
-  return [...new Set(p.areas.flatMap(a=>options[a]))]
+  r.mathPlan=mathPlan(p.areas,p)
+  return [...new Set([...(r.mathPlan.groups.length?['math']:[]),...p.areas.flatMap(a=>options[a])])]
 }
 function previous(){
   return fs.readdirSync('local').filter(f=>/^qa-\d{13}\.json$/.test(f)&&f!==id+'.json').sort().reverse()
@@ -106,6 +109,7 @@ function schedule(history,target){
   return jobs.size?[...jobs]:areas.checkup
 }
 function role(job){
+  if(job==='math')return ['calculations']
   if(job.startsWith('play-')||job.startsWith('hunt-'))return ['gameplay']
   if(job==='visual-hud')return ['art','ui','performance']
   if(job==='dungeons'||job==='solo')return ['dungeons']
@@ -155,13 +159,24 @@ async function trials(job,target){
     evidence:{comparison:comparison(rows,plan,job,custom),sourceSeq:rows[0]?.sourceSeq,invalid:group.invalid,
       ...Object.fromEntries(['clear','wipe','stall'].map(k=>[k,rows.filter(t=>t.status===k).length]))}}
 }
+let checkedRules
+function reuseFixture(job,spec){
+  const files=spec?.fixtures?.length?spec.fixtures:['forge-book','gear-storage','gear-transfer','market','prayer'].includes(job)?[job]:[]
+  if(!files.length||!checkedRules)return null
+  const matches=files.map(f=>checkedRules.rows.find(row=>row[1]===f+'-test.mjs'))
+  if(matches.some(row=>row?.[2]!=='Passed'))return null
+  return {job,status:'pass',reusedFrom:'rule-checks',summary:(spec?.label||job)+' · passed on matching source',
+    evidence:{checks:matches.length,rows:matches.map(row=>({fixture:row[1],reports:[row[3]]})),limits:['In-memory checks. See Math & rules for scope.']}}
+}
 async function conduct(job,target){
   check()
   assert(allowed.has(job)&&!r.results.some(x=>x.job===job))
   const roles=role(job)
   r.roles=[...new Set([...r.roles,...roles])]
   const spec=[...combatJobs,...socialJobs].find(j=>j.id===job)
-  stage('Playing and measuring',r.dungeonPlan?DungeonPlan.describe(r.dungeonPlan,catalog()):spec?.label||job)
+  if(job==='math')stage('Reading calculations','Matching the game source and checking the selected tables')
+  else if(!target&&reuseFixture(job,spec))stage('Reading calculations','Reusing verified checks from Math & rules')
+  else stage('Playing and measuring',r.dungeonPlan?DungeonPlan.describe(r.dungeonPlan,catalog()):spec?.label||job)
   r.activities.at(-1).roles=roles
   r.activities.at(-1).job=job
   if(job.startsWith('play-')){
@@ -170,7 +185,14 @@ async function conduct(job,target){
     await play(r,job.slice(5),ask,check,save,replay)
   }else{
     let result
-    if(['solo','dungeons'].includes(job))result=await trials(job,target)
+    const existing=!target&&reuseFixture(job,spec)
+    if(existing)result=existing
+    else if(job==='math'){
+      const definition=r.mathPlan||mathPlan(['math'])
+      const tables=await computeMath(r.base,check)
+      result=mathEvidence(tables,definition)
+      if(definition.groups.includes('rules'))checkedRules=tables.tables.find(t=>t.id==='rule-checks')
+    }else if(['solo','dungeons'].includes(job))result=await trials(job,target)
     else{
       const args=[job,id,r.base.hash]
       const code=job==='visual-hud'?visualProgram(...args):
@@ -222,6 +244,11 @@ async function main(){
   const enable=()=>fs.writeFileSync('enable.json',JSON.stringify({active:id,limitCents,source,suite,model,effort,dashboard:true}),{flag:'wx',flush:true})
   if(suite==='brief')enable()
   r.plan=suite==='brief'?planBrief():[...new Set(schedule(history,target))]
+  if(['full','combat','economy'].includes(suite)){
+    r.mathPlan=mathPlan([suite==='full'?'math':suite])
+    r.plan.unshift('math')
+  }
+  if(target&&r.plan.includes('math'))r.mathPlan=json('local/'+target.runId+'.json').mathPlan
   if(suite==='brief'&&!r.plan.length){r.status='Incomplete';r.summary='No supported tests matched these instructions.';return}
   r.rounds=Math.max(1,Math.min(5,settings.maxDecisions||3,limitCents<35?1:limitCents<65?2:3))
   if(suite!=='brief')r.objective=r.dungeonPlan?DungeonPlan.describe(r.dungeonPlan,catalog()):people[persona]
@@ -239,7 +266,7 @@ async function main(){
   if(suite!=='brief')enable()
   for(const job of r.plan){
     check()
-    if(suite==='brief'&&job.startsWith('combat-')){
+    if(suite==='brief'&&job.startsWith('combat-')&&!checkedRules){
       const sourceRun=fs.readdirSync('local').filter(f=>/^qa-\d{13}\.json$/.test(f)&&f!==id+'.json').sort().reverse().map(f=>json('local/'+f)).find(x=>x.status==='Stopped by you'&&x.base?.hash===r.base.hash&&x.base.rev===r.base.rev&&x.results.some(t=>t.job===job&&['pass','observed'].includes(t.status)))
       if(sourceRun&&!git('diff','--name-only',sourceRun.head,r.head,'--','combat-plan.mjs','combat-training.mjs','combat-mechanics.mjs','probe.cjs','cloud.mjs','../v2','../game-lab').trim()){
         r.results.push({...sourceRun.results.find(t=>t.job===job),reusedFrom:sourceRun.id})
@@ -251,7 +278,7 @@ async function main(){
     await conduct(job,target)
   }
   check()
-  if(r.results.every(x=>['invalid','incomplete'].includes(x.status))){
+  if(r.results.every(x=>!x.evidence?.records?.length&&['invalid','incomplete'].includes(x.status))){
     r.status='Incomplete'
     r.summary='No usable measurements. Check the individual records before spending on a review.'
     return
@@ -284,7 +311,7 @@ async function main(){
     if(target)r.report=r.review.report
   }
   check()
-  r.status=r.proposal?.gaps?.length||r.results.some(x=>['invalid','incomplete'].includes(x.status)||x.evidence?.invalid>0)?'Complete with gaps':'Complete'
+  r.status=r.proposal?.gaps?.length||r.results.some(x=>['invalid','incomplete'].includes(x.status)||x.evidence?.invalid>0||x.evidence?.problems?.length)?'Complete with gaps':'Complete'
   r.summary=r.results.length+(r.results.length===1?' check saved. ':' checks saved. ')+(r.issueIds?.length||0)+' linked issues.'
 }
 const lock=fs.openSync('session.lock','wx')

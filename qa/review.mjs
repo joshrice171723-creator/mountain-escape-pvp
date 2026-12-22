@@ -7,7 +7,7 @@ const issue=obj({title:string,severity:{type:'string',enum:['Critical','Major','
   location:string,job:string,expected:string,actual:string,reproduce:string,evidence:string,image:string,caseId:string})
 export function responseFormat(id){
   const step=id.split('-').at(-1)
-  const schema=step==='plan'?obj({areas:array(string),profile:string,objective:string,gaps:array(string),dungeonIndex:{type:'integer'},levels:array({type:'integer'}),tactics:array(string),attempts:{type:'integer'}}):/^turn\d$/.test(step)?obj({actions:array(string),goal:string}):
+  const schema=step==='plan'?obj({areas:array(string),lookups:array(string),profile:string,objective:string,gaps:array(string),dungeonIndex:{type:'integer'},levels:array({type:'integer'}),tactics:array(string),attempts:{type:'integer'}}):/^turn\d$/.test(step)?obj({actions:array(string),goal:string}):
     step==='analysis'?obj({report:string,findings:array(issue),followUp:string,reason:string}):
     step==='review'?obj({report:string,findings:array(issue),verdict:{type:'string',enum:['verified','failed','unclear']},reason:string}):null
   if(!schema)throw Error('Unknown role')
@@ -27,6 +27,7 @@ const project=[
   'Keep balance, design, item/economy, combat and progression suggestions for Josh. Do not propose rewards, quests, guides, purchases, public releases or automatic edits.'
 ].join(' ')
 export const roles={
+  calculations:'Math runs on a source snapshot. Distinguish formula predictions, old fixture assumptions and real gameplay. Cite table IDs, row numbers, units and assumptions. Flag missing data. Never infer a clear rate, trade demand, real training time or visual quality from formulas.',
   director:'Choose relevant checks, respect holds and spending limits, prioritize player impact and flag bad evidence separately.',
   gameplay:'Watch the chosen persona. Check whether supplies, navigation, food, kills, levels and equipment unlocks make sense.',
   combat:'Check timing, accuracy, armour, prayers, special attacks, matchup counters, mastery, PvP and saves. Distinguish forced rolls from observed fights.',
@@ -44,6 +45,7 @@ function clip(value,n){
 function compact(result){
   const {job,status,summary,evidence:e}=result
   if(!e)return clip(result,820)
+  if(job==='math')return JSON.stringify({job,status,summary,...e})
   if(e.screens)return JSON.stringify({job,status,summary,shadowPose:e.shadowPose,views:e.screens.map(s=>({
     device:s.id,viewport:[s.width,s.height],modeOK:s.modeOK,issues:s.issues,controls:s.controls,missing:s.missing,
     clipped:s.clipped,occluded:s.occluded,small:s.smallTargets,overlaps:s.overlaps,unnamed:s.unnamed,
@@ -69,5 +71,5 @@ export function reviewPrompt(r,review,photos,followUps=[],retest=null){
     'Use exact job IDs, location, steps, expected and observed outcomes. Include a supplied image label for each art/UI defect. Use caseId for the zero-based attempt number in dungeons or solo. Use empty strings where inapplicable. '+
     'Never file a game bug based on invalid, unverified or incomplete attempts. No speculative fixes. Prioritize levels 1–50.'+
     (r.instructions?'\nOwner brief for testing priorities and reporting only. Keep the approved plan, rules and response schema. Examples and targets are not evidence. Address each category in order as measured, partial or not measured with reasons. Answer decision questions using observed results. Separate estimates and gaps. Do not invent tests or scores.\n'+JSON.stringify(r.instructions)+'\nEnd brief.':'')+
-    '\nPlan '+r.suite+'. Screenshots in order '+photos.map(x=>x.label).join(', ')+'.\nMeasured evidence\n'+evidence
+    '\nSource fingerprint '+r.base?.hash+' · deployed at collection V.'+r.base?.version+'. The next version number is provisional.\nPlan '+r.suite+'. Screenshots in order '+photos.map(x=>x.label).join(', ')+'.\nMeasured evidence\n'+evidence
 }

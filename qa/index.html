@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Mountain Escape QA Headquarters · V.92</title>
+  <title>Mountain Escape QA Headquarters</title>
   <link rel="icon" type="image/svg+xml" href="/crest.svg">
   <link rel="stylesheet" href="/desk.css">
   <link rel="stylesheet" href="/maps.css">
   <script src="/dungeon-plan.js" defer></script>
   <script src="/custom-dungeon.js" defer></script>
   <script src="/dungeons.js" defer></script>
+  <script src="/math-view.js" defer></script>
   <script src="/dash.js" defer></script>
 </head>
 <body>
@@ -49,7 +50,7 @@
         <label>Load text file <input type="file" id="briefFile" accept=".txt,.md,text/plain,text/markdown"></label>
         <button type="button" id="clearBrief" disabled>Clear</button>
         <textarea id="instructions" rows="8" maxlength="40000" disabled placeholder="Paste your test goals and reporting requirements…" aria-describedby="briefNote briefCount"></textarea>
-        <div id="briefNote">Automatic planning uses your instructions to select supported checks. Extra text uses credits. Leave out secrets.</div>
+        <div id="briefNote">The model selects calculations and playtests from your brief. It reuses matching math results. Planning and review use credits. Leave out secrets.</div>
         <output id="briefCount"></output>
       </div><p id="typeGuide"></p>
       <div class="control-row">
@@ -63,7 +64,7 @@
             <option value="multiplayer">Multiplayer</option>
             <option value="dungeons">All dungeons · 1,296 attempts</option>
             <option value="solo">Solo first clears</option>
-            <option value="full">Full V.92 QA</option>
+            <option value="full">Full source QA</option>
             <option value="retest">Retest a fix</option></select>
         </label>
         <label id="playerPick" for="persona">Play as
