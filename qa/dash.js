@@ -259,10 +259,10 @@ function nav(){
       icon(k)+title+(count?'<span class="count">'+count+'</span>':'')+'</button>'
   }).join('')
   $('page').textContent=pages[tab]
-  $('controls').hidden=tab!=='overview'
-  $('back').hidden=tab==='overview'
+  $('controls').hidden=tab!=='overview'||(key!=='ready'&&!data.active)
+  $('back').hidden=tab==='overview'&&!!data.active
   $('choice').hidden=['versions'].includes(tab)
-  $('back').textContent=data.active?'View running test':'Run controls'
+  $('back').textContent=data.active?'View running test':'New run'
   $('foot').textContent='V.92 source · '+data.commit
 }
 function paint(){
@@ -326,7 +326,7 @@ function updateControls(){
   $('start').disabled=!!(a||busy||!online||data.blocked||error)
   $('stop').disabled=!a||a.stopping||busy||!online
   $('stop').innerHTML=icon('stop')+(a?.stopping?'Stopping':'Stop')
-  $('plan').innerHTML=tab==='overview'?'<div class="plan"><div><strong>'+esc(titleOf(s))+'</strong><p>'+esc((custom.description||custom.error||plans[s][1])+(player?' '+profiles[$('persona').value]:'')+(issue?' '+issue.title:''))+'</p></div>'+
+  $('plan').innerHTML=!$('controls').hidden?'<div class="plan"><div><strong>'+esc(titleOf(s))+'</strong><p>'+esc((custom.description||custom.error||plans[s][1])+(player?' '+profiles[$('persona').value]:'')+(issue?' '+issue.title:''))+'</p></div>'+
     (s==='solo'||s==='dungeons'?link('View plan & maps',s):a?link('See activity','activity'):link('View budget','spending'))+'</div>':''
   const label=s==='custom'?'Review dungeon run':'Start QA'
   if($('start').textContent!==label)$('start').innerHTML=icon('play')+label
@@ -355,7 +355,7 @@ async function refresh(prefer){
       $('model').replaceChildren(...Object.entries(next.models).map(([id,v])=>new Option(v.name,id)))
       $('model').value=next.model
       fillThinking(next.models[next.model],next.effort)
-      key=location.hash==='#custom'?'ready':next.runs[0]?.id||'ready'
+      key='ready'
     }
     const fixes=next.issues.filter(x=>x.status==='Fixed'&&(!['dungeons','solo'].includes(x.job)||x.caseId))
     const oldTarget=$('target').value
@@ -439,7 +439,12 @@ $('model').onchange=()=>{
   updateControls()
 }
 for(const id of ['suite','persona','target','effort'])$(id).onchange=updateControls
-$('chooser').onchange=e=>{key=e.target.value;go(tab)}
+$('back').onclick=()=>{
+  key=data.active?.id||'ready'
+  go('overview')
+  if(!data.active)$('suite').focus()
+}
+$('chooser').onchange=e=>{key=e.target.value;go(key==='ready'?'overview':tab)}
 $('body').addEventListener('change',e=>{
   if(e.target.id==='filter'){filter=e.target.value;paint();$('filter').focus()}
   if(e.target.dataset.filter){filters[e.target.dataset.filter]=e.target.value;paint()}

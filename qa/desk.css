@@ -42,7 +42,8 @@ nav button[aria-current="page"],nav button[aria-current="page"]:hover:enabled{co
 #connection.bad:before{background:var(--red)}
 #foot{font-size:12px}
 main{padding:0 var(--pad) 50px;margin-left:var(--side);max-width:1610px}
-header{min-height:88px;gap:16px}
+header{min-height:88px;gap:16px;flex-wrap:wrap}
+#back{color:var(--gold);border-color:#87663b;white-space:nowrap}
 #choice{font-weight:500;color:var(--muted);font-size:14px;margin-left:auto}
 select{min-width:0;max-width:100%;padding:7px 28px 7px 12px;color:var(--ink);background-color:var(--panel);font-weight:500;font-size:14px}
 #chooser{max-width:min(36vw,340px)}
