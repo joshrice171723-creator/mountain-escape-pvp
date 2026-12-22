@@ -2,6 +2,20 @@
 const $=id=>document.getElementById(id)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const cash=(n,dec=2)=>'$'+Number(n).toFixed(dec)
+const priced=n=>cash(n,n>0&&n<1?7:2).replace(/(\.\d\d\d*?)0+$/,'$1')
+const thinking={none:'None',low:'Low',medium:'Medium',high:'High',xhigh:'Extra high',max:'Max'}
+const modelText=(model,effort)=>(data.models[model]?.name||model||'Unknown model')+' · '+(thinking[effort]||'Select level')
+function fillThinking(config,chosen){
+  const field=$('effort')
+  const options=config.efforts.map(v=>new Option(thinking[v],v))
+  if(!config.efforts.includes(chosen)){
+    const placeholder=new Option('Choose level','')
+    placeholder.disabled=true
+    options.unshift(placeholder)
+  }
+  field.replaceChildren(...options)
+  field.value=config.efforts.includes(chosen)?chosen:''
+}
 const paths={
   overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   issues:'M12 3 2 21h20z M12 10v4m0 3v.5',
@@ -19,7 +33,7 @@ const icon=k=>'<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path '+
 const pages={overview:'Overview',issues:'Bug tracker',activity:'Agent activity',tests:'All checks',combat:'Combat lab',progress:'Progression',economy:'Economy',dungeons:'Dungeons',solo:'Solo first clears',multiplayer:'Multiplayer',screenshots:'Graphics & HUD',performance:'Performance',spending:'Budget',versions:'Version history'}
 Object.assign(paths,{activity:paths.play,combat:paths.fixes,progress:paths.arrow,economy:paths.spending,solo:paths.pin,multiplayer:paths.overview,performance:paths.check,versions:paths.tests})
 const plans={
-  checkup:['Play the game','Astra chooses actions, checks the result, then adapts. One disposable character, up to three decisions.'],
+  checkup:['Play the game','The selected model chooses actions, checks the result, then adapts. One disposable character, up to three decisions.'],
   changed:['Recent changes','Focus on changed systems since a saved run. With no baseline, play one fresh character. Dungeon matrices stay off.'],
   combat:['Combat & leveling','Solo and Realm. Start with levels 1–50, then check through 99. Short training samples show pace, not time to max.'],
   visual:['Graphics, HUD & speed','Four device layouts, a desktop resize, three camera views, skill book filters, shadow poses and frame timing.'],
@@ -119,12 +133,12 @@ function keepStats(rows,compact=true){
 }
 function spending(){
   const list=expenses(key),left=data.availableCents/100
-  const money=(a,n,c)=>'<div class="metric"><span class="metric-title">'+a+'</span><strong>'+cash(n)+'</strong><p class="caption">'+c+'</p></div>'
+  const money=(a,n,c)=>'<div class="metric"><span class="metric-title">'+a+'</span><strong>'+priced(n)+'</strong><p class="caption">'+c+'</p></div>'
   return '<div class="metrics">'+money('Selected report',funds(list),list.length+' requests')+money('Spent so far',funds(data.charges)+funds(data.ledger),'All runs combined')+money('On hold',data.held,'Pending confirmation')+money('Available',left,'Of $5.00 total')+'</div>'+
     '<div class="spaced">'+panel(head('Where the money went',badge('Estimated cost','blue'))+
     '<p>QA reserves enough for the next request before sending it. Unused money stays available. The $5 allowance never renews automatically.</p>'+
-    (list.length?table(['Task','State','Input tokens','Output tokens','Cost'],list.map(x=>[nameOf(x.id.replace(/^qa-\d+-/,'')),({accounted:'Counted',reserved:'Reserved',hold:'On hold',rejected:'Rejected'})[x.state]||'Counted',x.usage?.input_tokens??'—',x.usage?.output_tokens??'—',cash(x.state==='hold'||x.state==='reserved'?x.cost/1e7:x.usd||0,6)])):'<p class="spaced">No paid requests recorded for this run.</p>')+
-    '<p class="caption">Estimates use recorded API usage for GPT-6.3 Astra at Standard speed. They exclude Codex and hosting costs. The billing statement gives the final charge.</p>'+detail('Usage details',list))+'</div>'
+    (list.length?table(['Task','Model and thinking','State','Input tokens','Output tokens','Cost'],list.map(x=>[nameOf(x.id.replace(/^qa-\d+-/,'')),modelText(x.requestedModel||x.model,x.effort),({accounted:'Counted',reserved:'Reserved',hold:'On hold',rejected:'Rejected'})[x.state]||'Counted',x.usage?.input_tokens??'—',x.usage?.output_tokens??'—',priced(x.state==='hold'||x.state==='reserved'?x.cost/1e7:x.usd||0)])):'<p class="spaced">No paid requests recorded for this run.</p>')+
+    '<p class="caption">Estimates use each request’s model, token counts and Standard rates. They exclude Codex and hosting costs. The billing statement gives the final charge.</p>'+detail('Usage details',list))+'</div>'
 }
 
 const badges=s=>badge(({observed:'Measured',pass:'Passed',fail:'Mismatch',invalid:'Invalid setup',incomplete:'Incomplete'})[s]||s,s==='fail'?'rose':['incomplete','invalid'].includes(s)?'gold':'blue')
@@ -180,7 +194,7 @@ function results(r,area='tests'){
     detail('Run plan and source',{jobs:r.plan,dungeonPlan:r.dungeonPlan,source:r.head,game:r.base?.hash,privateVersion:r.base?.version,model:r.model,effort:r.effort,roles:r.roles}))
 }
 function reports(r){
-  let result=panel(head('Astra’s report',link('View evidence','tests'))+'<p class="agent-text">'+esc(r.report||r.error||r.summary||r.current||'Waiting for results.')+'</p>'+
+  let result=panel(head('Report · '+modelText(r.model,r.effort),link('View evidence','tests'))+'<p class="agent-text">'+esc(r.report||r.error||r.summary||r.current||'Waiting for results.')+'</p>'+
     (r.investigation?'<p class="spaced">'+esc(r.investigation.reason)+'</p>':'')+
     (r.issueIds?.length?link('View '+r.issueIds.join(', '),'issues'):'')+(r.reused?jump(r.reused):''))
   if(r.review)result+=panel(head('Independent review')+'<p class="agent-text">'+esc(r.review.report)+'</p>'+detail('Decision',r.review.reason))
@@ -190,23 +204,23 @@ function reports(r){
 function activity(r){
   if(!r)return empty('activity','No activity recorded','A run records each role, the job it received and the player’s decisions.')
   return gameplay(r)+panel(head('Agent activity')+
-    '<p>'+esc(r.model+' · '+r.effort+' reasoning · Standard speed')+'</p>'+
+    '<p>'+esc(modelText(r.model,r.effort)+' · Standard speed')+'</p>'+
     table(['Time','Role or stage','Task','Outcome'],(r.activities||[]).map(x=>[new Date(x.at).toLocaleTimeString(),x.roles?.map(nameOf).join(', ')||x.status,x.detail,x.outcome||'—']))+
     detail('Agent request receipts',expenses(r.id)))
 }
 function versions(){
   return panel(head('Version history')+'<p>Reports stay on this PC. A new source revision does not replace earlier results.</p>'+
-    data.runs.map(r=>'<div class="run-tools">'+jump(r.id,'V.'+r.version+' · '+when(r)+' · '+runTitle(r))+badge(r.status,'blue')+esc((r.head||'').slice(0,8)+' · '+(r.issueIds?.length||0)+' issues · '+cash(funds(expenses(r.id)),4))+'</div>').join('')+
+    data.runs.map(r=>'<div class="run-tools">'+jump(r.id,'V.'+r.version+' · '+when(r)+' · '+runTitle(r))+badge(r.status,'blue')+esc(modelText(r.model,r.effort)+' · '+(r.head||'').slice(0,8)+' · '+(r.issueIds?.length||0)+' issues · '+priced(funds(expenses(r.id))))+'</div>').join('')+
     '<div class="run-tools">'+jump('history','Before the V.92 combat changes')+badge('Archive')+'</div>')
 }
 function dashboard(r){
   if(key==='history')return archive(null)
-  if(!r)return '<div class="duo">'+panel(head('What Astra does',badge('Manual start','blue'))+
+  if(!r)return '<div class="duo">'+panel(head('How QA works',badge('Manual start','blue'))+
     '<p id="setupHelp"></p><p class="spaced">The agent saves what worked, where it got stuck and what to reproduce. It cannot change or publish the game.</p>')+
     panel(head('Evidence to review')+'<p>Each report includes the actions, measured outcomes and API cost. Suspected bugs get a permanent ID.</p><div class="run-tools">'+link('Bug tracker','issues')+link('Prior results','versions')+'</div>')+'</div>'
   return head(runTitle(r)+' · V.'+(r.version||92),badge(r.status,'blue'))+
     '<div class="metrics">'+metric('tests','tests','Checks saved',r.results?.length||0,'blue')+metric('issues','issues','Linked issues',r.issueIds?.length||0,'rose')+
-    metric('activity','activity','API calls',expenses(r.id).length,'purple')+metric('spending','spending','Run cost',cash(funds(expenses(r.id)),3),'gold')+'</div><div class="spaced">'+
+    metric('activity','activity','API calls',expenses(r.id).length,'purple')+metric('spending','spending','Run cost',priced(funds(expenses(r.id))),'gold')+'</div><div class="spaced">'+
     (r.dungeonPlan?'<p>'+esc(DungeonPlan.describe(r.dungeonPlan,r.catalog||data.catalog))+'</p>':'')+
     (r.error||r.summary?'<p class="caption">'+esc(r.error||r.summary)+'</p>':'')+
     Object.entries(r.groups||{}).map(([k,g])=>panel(head(titleOf(k),link('Fight maps',k))+meter('Attempts saved',g.completed,g.total)+
@@ -287,24 +301,28 @@ function updateControls(){
   const a=data.active,run=a&&data.runs.find(r=>r.id===a.id),s=$('suite').value,amount=cents(),available=data.availableCents
   const retest=s==='retest',player=['checkup','changed','full'].includes(s),issue=retest?pickedIssue():null
   const custom=CustomDungeon.show(s==='custom',a||busy||!online)
+  const model=$('model').value,effort=$('effort').value,config=data.models[model]
+  const relativeBudget=amount*data.models[data.model].input/config?.input
+  const modelError=config?.efforts.includes(effort)?'':'Choose a thinking level supported by this model.'
   const moneyError=amount<1?'Enter an amount in dollars and cents.':amount>available?'Choose '+cash(available/100)+' or less.':''
-  const error=retest&&!issue?'Select a fixed issue with saved evidence.':custom.error||moneyError
+  const error=retest&&!issue?'Select a fixed issue with saved evidence.':custom.error||modelError||moneyError
   $('limit').setAttribute('aria-invalid',String(!!moneyError&&!a))
   $('status').textContent=!online?'Desk disconnected':!a?'QA is paused':a.stopping?'Stopping QA':'QA is running'
   $('signal').innerHTML=icon(a&&!a.stopping?'play':'pause')
-  $('description').textContent=!a?'V.92 · GPT-6.3 Astra · Standard speed · One private run per confirmation.':a.stopping?'The current step can finish. No more requests will start.':
+  $('description').textContent=!a?'V.92 · Standard speed · One private run per confirmation.':a.stopping?'The current step can finish. No more requests will start.':
     (run?.status||'Preparing your run…')+(run?.current?' · '+run.current:'')+(run?.completed?' · '+run.completed+' saved':'')
-  $('remaining').innerHTML=a?'<b>'+cash(funds(expenses(a.id)),4)+' spent</b> of '+cash(a.limitCents/100)+' this run. Stop saves completed checks.':
+  $('modelRates').textContent=config?'Per 1 million tokens · '+cash(config.input/1000)+' input · '+cash(config.output/1000)+' output · Cached rates vary.':''
+  $('remaining').innerHTML=a?'<b>'+priced(funds(expenses(a.id)))+' spent</b> of '+cash(a.limitCents/100)+' this run. Stop saves completed checks.':
     '<b>'+cash(available/100)+' available</b> from the $5 QA allowance. '+(data.held?'A reservation is pending.':'No automatic refills.')
-  $('warning').textContent=a?'':data.blocked||error||(amount<50?'A small cap may stop the report early.':s==='full'&&amount<200?'This plan can stop before the final review. Saved measurements will remain available.':'')
+  $('warning').textContent=a?'':data.blocked||error||(relativeBudget<50?'A small cap may stop the report early.':s==='full'&&relativeBudget<200?'This plan can stop before the final review. Saved measurements will remain available.':'')
   $('playerPick').hidden=!player
   const help=$('setupHelp')
   if(help)help.textContent=s==='custom'
-    ?'Choose your party and tactics. Four attempts with two tactics means eight attempts total. Review the total and spending limit before you start.'
-    :player?'Choose a player and a spending limit. Astra chooses actions and adapts to the results. The game runs the combat ticks.'
+    ?'The game plays out each fight. The selected model reviews the results. Four attempts per tactic with two tactics means eight attempts total.'
+    :player?'Choose a player and a spending limit. The selected model chooses actions and adapts to the results. The game runs the combat ticks.'
     :'Choose a plan and a spending limit. Review the details before you start.'
   $('targetPick').hidden=!retest
-  for(const name of ['limit','suite','persona','effort','target'])$(name).disabled=!!a||busy||!online
+  for(const name of ['limit','suite','persona','model','effort','target'])$(name).disabled=!!a||busy||!online
   $('start').disabled=!!(a||busy||!online||data.blocked||error)
   $('stop').disabled=!a||a.stopping||busy||!online
   $('stop').innerHTML=icon('stop')+(a?.stopping?'Stopping':'Stop')
@@ -322,7 +340,7 @@ async function refresh(prefer){
     if(!res.ok)throw Error('Dashboard unavailable')
     const next=await res.json()
     if(serial!==refreshing)return
-    if(next.deskVersion!=='v92.2')throw Error('Reopen the V.92 dashboard.')
+    if(next.deskVersion!=='v92.3')throw Error('Reopen the V.92 dashboard.')
     const first=!data,back=!online
     online=true
     $('connection').textContent='Connected locally'
@@ -334,7 +352,9 @@ async function refresh(prefer){
       CustomDungeon.init(next.catalog,updateControls)
       $('suite').value=location.hash==='#custom'?'custom':next.defaultSuite
       $('persona').value=next.defaultPersona
-      $('effort').value=next.effort
+      $('model').replaceChildren(...Object.entries(next.models).map(([id,v])=>new Option(v.name,id)))
+      $('model').value=next.model
+      fillThinking(next.models[next.model],next.effort)
       key=location.hash==='#custom'?'ready':next.runs[0]?.id||'ready'
     }
     const fixes=next.issues.filter(x=>x.status==='Fixed'&&(!['dungeons','solo'].includes(x.job)||x.caseId))
@@ -348,7 +368,8 @@ async function refresh(prefer){
       if(next.active.dungeonPlan)CustomDungeon.set(next.active.dungeonPlan)
       $('suite').value=next.active.suite
       $('persona').value=next.active.persona
-      $('effort').value=next.active.effort
+      $('model').value=next.active.model
+      fillThinking(next.models[next.active.model],next.active.effort)
       $('target').value=next.active.retestId
       $('limit').value=(next.active.limitCents/100).toFixed(2)
     }
@@ -393,18 +414,19 @@ async function send(route,body){
 $('start').innerHTML=icon('play')+'Start QA'
 $('close').innerHTML=icon('close')
 $('start').onclick=()=>{
-  const limitCents=cents(),suite=$('suite').value,effort=$('effort').value,startKey=data.startKey
+  const limitCents=cents(),suite=$('suite').value,model=$('model').value,effort=$('effort').value,startKey=data.startKey
+  if(!data.models[model]?.efforts.includes(effort)){updateControls();return}
   const target=suite==='retest'?pickedIssue():null
   const persona=target?.persona||(suite==='custom'?'team':$('persona').value)
   let dungeonPlan=null
   if(suite==='custom'){
     try{dungeonPlan=CustomDungeon.value()}catch{updateControls();return}
   }
-  const body={limitCents,suite,effort,startKey,source:data.source,persona,dungeonPlan,retestId:target?.id||'',confirmed:true}
+  const body={limitCents,suite,model,effort,startKey,source:data.source,persona,dungeonPlan,retestId:target?.id||'',confirmed:true}
   const person=['checkup','full','changed'].includes(suite)?' · '+$('persona').selectedOptions[0].textContent:''
   modal('Start one private run?','<h3>'+esc(titleOf(suite)+person)+'</h3><p>'+esc(dungeonPlan?DungeonPlan.describe(dungeonPlan,data.catalog):plans[suite][1])+'</p>'+
     (target?'<p>'+esc(target.id+' · '+target.title)+'</p>':'')+
-    '<p>Astra · '+esc(effort)+' reasoning · Standard speed. Source '+esc(data.commit)+'.</p>'+
+    '<p><strong>'+esc(modelText(model,effort))+'</strong> · Standard speed. Source '+esc(data.commit)+'.</p>'+
     '<p>The most this run can spend is <strong>'+cash(limitCents/100)+'</strong> of the '+cash(data.availableCents/100)+' available.</p>'+
     '<p>Keep this PC awake and online. Stop prevents new work. A request already sent can finish. The game and real saves stay unchanged.</p>',
     (dungeonPlan?'Start '+DungeonPlan.total(dungeonPlan)+(DungeonPlan.total(dungeonPlan)===1?' attempt':' attempts')+' for up to ':'Start for up to ')+cash(limitCents/100),()=>send('start',body))
@@ -412,6 +434,10 @@ $('start').onclick=()=>{
 $('stop').onclick=()=>{if(data.active)send('stop',{id:data.active.id})}
 $('limit').oninput=updateControls
 $('limit').onblur=()=>{if(cents()>0)$('limit').value=(cents()/100).toFixed(2)}
+$('model').onchange=()=>{
+  fillThinking(data.models[$('model').value],$('effort').value)
+  updateControls()
+}
 for(const id of ['suite','persona','target','effort'])$(id).onchange=updateControls
 $('chooser').onchange=e=>{key=e.target.value;go(tab)}
 $('body').addEventListener('change',e=>{

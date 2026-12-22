@@ -3,8 +3,9 @@ import {createServer} from 'node:http'
 import {randomUUID} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {execFileSync,spawn} from 'node:child_process'
-import {balance,begin,blockedReason,currentSession,finish,readSettings,runId,stop,writeRecord,validSelection,selection,efforts,suites,personas,model,deskVersion} from './control.mjs'
+import {balance,begin,blockedReason,currentSession,finish,readSettings,runId,stop,writeRecord,validSelection,selection,suites,personas,deskVersion} from './control.mjs'
 
+import {defaultModel,models,validModel} from './models.mjs'
 import {listIssues,updateIssue,retestPlan} from './issues.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 delete process.env.OPENAI_API_KEY
@@ -35,7 +36,7 @@ function state(refresh=false){
   const account=balance(), active=currentSession(), settings=readSettings()
   const runs=fs.readdirSync('local').filter(f=>/^qa-\d{13}\.json$/.test(f)).sort().reverse().map(f=>json('local/'+f))
   const issues=listIssues()
-  return {...base,token,startKey,...account,active,paused:!active,runs,commit,source,deskVersion,keyPresent,model,suites,efforts,personas,issues,
+  return {...base,token,startKey,...account,active,paused:!active,runs,commit,source,deskVersion,keyPresent,model:defaultModel,models,suites,personas,issues,
     defaultCents:settings.runLimitCents,defaultSuite:settings.defaultSuite,defaultPersona:settings.defaultPersona,effort:settings.reasoning,
     blocked:active?'':blockedReason(account)||localBlock(refresh)}
 }
@@ -103,14 +104,14 @@ createServer(async(req,res)=>{
     }
     if(body.startKey!==startKey||body.confirmed!==true||body.source!==s.source||s.active||s.blocked)return end(s.blocked||'This request has expired. Refresh the desk.',409)
     if(!Number.isInteger(body.limitCents)||body.limitCents<1||body.limitCents>s.availableCents)return end('Enter a valid amount within the remaining allowance.',400)
-    if(!validSelection(body.suite,body.persona,body.retestId)||!efforts.includes(body.effort))return end('Choose a valid plan.',400)
+    if(!validSelection(body.suite,body.persona,body.retestId)||!validModel(body.model,body.effort))return end('Choose a valid plan, model and thinking level.',400)
     if(body.suite==='retest'){
       try{if(retestPlan(body.retestId).persona!==body.persona)throw Error()}
       catch{return end('The fixed issue must have matching saved evidence and a player profile.',409)}
     }
     let plan
     try{plan=selection(body.suite,body.dungeonPlan)}catch(error){return end(error.message,400)}
-    const id=begin(body.limitCents,body.suite,body.effort,s.source,body.persona,body.retestId,plan)
+    const id=begin(body.limitCents,body.suite,body.model,body.effort,s.source,body.persona,body.retestId,plan)
     startKey=randomUUID()
     launch(id)
     end(id,202)

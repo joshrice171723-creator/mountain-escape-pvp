@@ -2,7 +2,8 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
-import {balance,currentSession,finish,readSettings,requireRun,runId,writeRecord,model} from './control.mjs'
+import {balance,currentSession,finish,readSettings,requireRun,runId,writeRecord} from './control.mjs'
+import {models} from './models.mjs'
 import {hash,read,git,baseline,assertBaseline,preflight,utilityHash,execute,generalJobs,guardedProgram,standardProgram,runProgram} from './cloud.mjs'
 import {combatJobs,combatProgram} from './combat-plan.mjs'
 import {socialJobs,socialProgram} from './social-plan.mjs'
@@ -18,15 +19,16 @@ delete process.env.OPENAI_API_KEY
 assert(verb==='run'&&runId.test(id)&&process.env.MEP_QA_SESSION==='owner-started')
 const ticket=currentSession()
 assert(ticket?.id===id)
-const {limitCents,source,suite,effort,persona,retestId}=ticket
+const {limitCents,source,suite,model,effort,persona,retestId}=ticket
+const modelName=models[model].name
 const file='local/'+id+'.json'
 const json=f=>JSON.parse(read(f))
 const check=()=>{
   const t=requireRun(id,limitCents)
   assert.deepEqual(t.dungeonPlan,ticket.dungeonPlan)
-  for(const k of ['source','suite','effort','persona','retestId'])assert(t[k]===ticket[k])
+  for(const k of ['source','suite','model','effort','persona','retestId'])assert(t[k]===ticket[k])
 }
-const r={...ticket,dashboard:true,version:92,model,speed:'default',head:source,tool:utilityHash(),
+const r={...ticket,dashboard:true,version:92,speed:'default',head:source,tool:utilityHash(),
   results:[],images:[],activities:[],roles:['director'],groups:{},status:'Checking source',completed:0}
 const save=()=>writeRecord(file,r)
 function stage(status,detail=''){
@@ -47,7 +49,7 @@ function ask(step,prompt,max,photos=[]){
       {timeout:340000,env:{...process.env,OPENAI_API_KEY:key}})
     check()
     const receipt=balance().ledger.find(x=>x.id===name)
-    assert(receipt?.state==='accounted'&&receipt.status==='completed')
+    assert(receipt?.state==='accounted'&&receipt.status==='completed'&&receipt.effort===effort)
     return json(name+'.md')
   }catch(e){
     check()
@@ -208,7 +210,7 @@ async function main(){
   r.rounds=Math.max(1,Math.min(5,settings.maxDecisions||3,limitCents<35?1:limitCents<65?2:3))
   r.objective=r.dungeonPlan?DungeonPlan.describe(r.dungeonPlan,catalog()):people[persona]
   const prior=!target&&history.find(x=>x.base.hash===r.base.hash&&x.tool===r.tool&&
-    x.persona===persona&&x.effort===effort&&x.suite===suite&&JSON.stringify(x.plan)===JSON.stringify(r.plan)&&
+    x.persona===persona&&x.model===model&&x.effort===effort&&x.suite===suite&&JSON.stringify(x.plan)===JSON.stringify(r.plan)&&
     JSON.stringify(x.dungeonPlan??null)===JSON.stringify(r.dungeonPlan))
   if(prior||!r.plan.length){
     r.status='Reused evidence'
@@ -218,7 +220,7 @@ async function main(){
   }
   if(!r.plan.every(j=>allowed.has(j)))throw Error('PLAN_CHANGED')
   check()
-  fs.writeFileSync('enable.json',JSON.stringify({active:id,limitCents,source,suite,effort,dashboard:true}),{flag:'wx',flush:true})
+  fs.writeFileSync('enable.json',JSON.stringify({active:id,limitCents,source,suite,model,effort,dashboard:true}),{flag:'wx',flush:true})
   for(const job of r.plan)await conduct(job,target)
   check()
   if(r.results.every(x=>['invalid','incomplete'].includes(x.status))){
@@ -228,7 +230,7 @@ async function main(){
   }
   assertBaseline(id,r.base,check)
   if(!target){
-    stage('Analyzing results','Astra is reading the measured evidence.')
+    stage('Analyzing results',modelName+' is reading the measured evidence.')
     const photos=selectPictures(null,false)
     const choices=followOptions()
     const analysis=ask('analysis',reviewPrompt(r,false,photos,choices),4400,photos)
@@ -245,7 +247,7 @@ async function main(){
   }
   const independent=target||r.findings?.length||r.investigation||r.results.some(x=>x.status==='fail')||['full','combat','dungeons','solo'].includes(suite)
   if(independent){
-    stage('Independent review','A separate Astra request checks the evidence against the requirements.')
+    stage('Independent review','A separate '+modelName+' request checks the evidence against the requirements.')
     const photos=selectPictures(target,true)
     r.review=ask('review',reviewPrompt(r,true,photos,[],target),3800,photos)
     r.reviewImages=photos.map(x=>x.label)
@@ -255,7 +257,7 @@ async function main(){
   }
   check()
   r.status=r.results.some(x=>['invalid','incomplete'].includes(x.status)||x.evidence?.invalid>0)?'Complete with gaps':'Complete'
-  r.summary=r.results.length+' checks saved. '+(r.issueIds?.length||0)+' linked issues.'
+  r.summary=r.results.length+(r.results.length===1?' check saved. ':' checks saved. ')+(r.issueIds?.length||0)+' linked issues.'
 }
 const lock=fs.openSync('session.lock','wx')
 try{
@@ -275,7 +277,7 @@ try{
     r.status='Could not finish'
     r.error=({KEY_REQUIRED:'Missing Windows user API key.',PRIVATE_REPO:'The desk could not confirm the private repository.',
       HOST_TOOLS:'The pinned game host is missing a required tool.',SOURCE_CHANGED:'The game or private copy changed. Match the current source before rerunning.',
-      PLAN_CHANGED:'The original action is unavailable on this version.',API_REQUEST:'Astra could not complete this request. Inspect Spending for holds or rejected calls.'})[message]||
+      PLAN_CHANGED:'The original action is unavailable on this version.',API_REQUEST:modelName+' could not complete this request. Check Budget for holds or rejected calls.'})[message]||
       (r.lastStep==='Checking source'?'Verify the pinned cloud connection and private GitHub copy.':'Stopped at '+r.lastStep+'. Review the saved evidence before trying again.')
   }
   process.exitCode=1

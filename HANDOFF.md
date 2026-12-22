@@ -1,5 +1,9 @@
 # Private development handoff
 
+## V.92 QA model selection · 2026-12-22
+
+The owner completed two custom dungeon runs on Astra Medium before this update. The saved results and local ledger are unchanged. The dashboard now offers per-run model and thinking controls. The same selection governs player decisions, analysis and independent review. Standard rates and supported choices are in `qa/models.mjs`. See [setup and cost controls](README.md). No paid Terra or Luna qualification has been run.
+
 ## V.92 custom dungeon controls · 2026-12-22
 
 The [custom dungeon setup](http://127.0.0.1:48762/#custom) supports one to five players. Each can start at a different eligible combat level. Gear and food follow that player's level. The host repeats only the requested tactics and number of attempts. Each report retains the starting roster, outcomes, maps and individual replay parameters. The separate full comparison and solo search remain available. This changes the QA desk and disposable party fixtures only. No game run, paid request, gameplay change or private deployment.

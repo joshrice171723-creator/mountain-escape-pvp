@@ -1,4 +1,4 @@
-// GPT-6.3 Astra roles share observations. No model can run a shell or write game code.
+// QA roles share observations. No model can run a shell or write game code.
 const string={type:'string'}
 const array=items=>({type:'array',items})
 const obj=properties=>({type:'object',properties,required:Object.keys(properties),additionalProperties:false})

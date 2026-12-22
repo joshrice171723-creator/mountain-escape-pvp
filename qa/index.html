@@ -86,8 +86,11 @@
             <label class="custom-check"><input type="checkbox" name="approach" value="dodge" checked> Safe spots + dodges</label>
           </div>
         </fieldset>
-        <label for="effort">Astra reasoning
-          <select id="effort" disabled><option value="medium">Medium</option><option value="high">High</option></select>
+        <label for="model">QA model
+          <select id="model" aria-describedby="modelRates" disabled></select>
+        </label>
+        <label for="effort">Thinking level
+          <select id="effort" disabled></select>
         </label>
         <label for="limit">Max per run
           <span class="dollars">$<input type="text" id="limit" inputmode="decimal" maxlength="7" autocomplete="off" aria-describedby="remaining warning" disabled></span>
@@ -95,6 +98,7 @@
         <button class="primary" id="start" disabled>Start QA</button>
         <button id="stop" disabled>Stop</button>
       </div>
+      <div id="modelRates" aria-live="polite"></div>
       <div id="remaining"></div>
       <div id="warning" role="alert"></div>
     </section>

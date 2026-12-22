@@ -1,5 +1,6 @@
 // One owner-authorized Responses call. No retry and no silent model or speed change.
-import {archived,balance,canAfford,requireRun,model} from './control.mjs'
+import {archived,balance,canAfford,requireRun} from './control.mjs'
+import {measuredCost,requestBudget} from './models.mjs'
 import fs from 'node:fs'
 import {responseFormat} from './review.mjs'
 import {fileURLToPath} from 'node:url'
@@ -11,7 +12,7 @@ delete process.env.OPENAI_API_KEY
 const approval=JSON.parse(fs.readFileSync('enable.json','utf8'))
 const guard=()=>{
   const ticket=requireRun(approval.active,approval.limitCents)
-  assert(approval.dashboard===true&&approval.effort===ticket.effort&&approval.source===ticket.source&&approval.suite===ticket.suite)
+  assert(approval.dashboard===true&&approval.model===ticket.model&&approval.effort===ticket.effort&&approval.source===ticket.source&&approval.suite===ticket.suite)
 }
 guard()
 assert(/^sk-\S+$/.test(key)&&/^qa-\d{13}-[a-z0-9-]+$/.test(id)&&id.startsWith(approval.active+'-'))
@@ -34,7 +35,7 @@ for(const f of [id+'.txt',...files]){
   }
 }
 assert(bound<150000)
-const effort=approval.effort
+const {model,effort}=approval
 
 const lock=fs.openSync('budget.lock','wx')
 try{
@@ -45,8 +46,7 @@ try{
   // headroom on output. The reservation replaces, never adds to, final usage.
   const used=account.ledger.filter(x=>x.id.startsWith(approval.active+'-')).reduce((n,x)=>n+x.cost,0)
   const available=Math.min(account.left,approval.limitCents*100000-used)
-  const max=Math.min(+requested,Math.floor((available-bound*200)/600))
-  const reserve=bound*200+max*600
+  const {max,reserve}=requestBudget(model,available,bound,+requested)
   const request={model,reasoning:{effort},service_tier:'default',store:false,text:{format:responseFormat(id)},max_output_tokens:max,input:[{role:'user',content}]}
   guard()
   if(max<(/-turn\d$/.test(id)?512:1200)||!canAfford(account,approval.active,approval.limitCents,reserve)){
@@ -54,7 +54,7 @@ try{
     process.exitCode=4
   }else{
     append({state:'reserved',cost:reserve,model,effort,tier:'default',bound,max:+max,files})
-    try{guard()}catch(e){append({state:'rejected',cost:0,reason:'Stopped before sending'});throw e}
+    try{guard()}catch(e){append({state:'rejected',cost:0,model,effort,reason:'Stopped before sending'});throw e}
     const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json',
       Authorization:'Bearer '+key},body:JSON.stringify(request),redirect:'error',signal:AbortSignal.timeout(300000)})
     const j=await response.json()
@@ -67,10 +67,10 @@ try{
       const w=d?.cache_write_tokens_details,short=w?.ttl_30m_tokens??0,long=w?.ttl_12h_tokens??0
       const usageOK=[u?.input_tokens,u?.output_tokens,read,write,short,long].every(n=>Number.isSafeInteger(n)&&n>=0)&&
         read+write<=u.input_tokens&&short+long===write&&u.input_tokens<=bound&&u.output_tokens<=+max
-      const cost=usageOK?(u.input_tokens-read-write)*80+read*4+short*100+long*200+u.output_tokens*400:reserve
-      const ok=usageOK&&(j.model===model||j.model?.startsWith(model+'-'))&&j.service_tier==='default'&&
+      const cost=usageOK?measuredCost(model,u.input_tokens,u.output_tokens,read,short,long):reserve
+      const ok=usageOK&&(j.model===model||(j.model?.startsWith(model+'-')&&/^\d{4}-\d{2}-\d{2}$/.test(j.model.slice(model.length+1))))&&j.service_tier==='default'&&
         (!j.reasoning?.effort||j.reasoning.effort===effort)&&cost<=reserve
-      append({state:ok?'accounted':'hold',cost:ok?cost:Math.max(reserve,cost),model:j.model,tier:j.service_tier,
+      append({state:ok?'accounted':'hold',cost:ok?cost:Math.max(reserve,cost),model:j.model,requestedModel:model,tier:j.service_tier,
         effort:j.reasoning?.effort||effort,status:j.status,usage:u,usd:ok?cost/1e7:null,
         total:(archived+account.ledger.reduce((n,row)=>n+row.cost,0)+(ok?cost:Math.max(reserve,cost)))/1e7})
       assert(ok)
