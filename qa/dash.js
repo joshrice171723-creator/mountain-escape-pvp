@@ -30,7 +30,8 @@ const paths={
   pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'
 }
 const icon=k=>'<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path '+(['play','stop','pause'].includes(k)?'fill="currentColor" stroke="none" ':'')+'d="'+paths[k]+'"/></svg>'
-const pages={overview:'Overview',issues:'Bug tracker',activity:'Agent activity',tests:'All checks',combat:'Combat lab',progress:'Progression',economy:'Economy',dungeons:'Dungeons',solo:'Solo first clears',multiplayer:'Multiplayer',screenshots:'Graphics & HUD',performance:'Performance',spending:'Budget',versions:'Version history'}
+paths.newrun='M12 5v14M5 12h14'
+const pages={overview:'Overview',newrun:'New run',issues:'Bug tracker',activity:'Agent activity',tests:'All checks',combat:'Combat lab',progress:'Progression',economy:'Economy',dungeons:'Dungeons',solo:'Solo first clears',multiplayer:'Multiplayer',screenshots:'Graphics & HUD',performance:'Performance',spending:'Budget',versions:'Version history'}
 Object.assign(paths,{activity:paths.play,combat:paths.fixes,progress:paths.arrow,economy:paths.spending,solo:paths.pin,multiplayer:paths.overview,performance:paths.check,versions:paths.tests})
 const plans={
   checkup:['Play the game','The selected model chooses actions, checks the result, then adapts. One disposable character, up to three decisions.'],
@@ -262,10 +263,11 @@ function nav(){
       icon(k)+title+(count?'<span class="count">'+count+'</span>':'')+'</button>'
   }).join('')
   $('page').textContent=pages[tab]
-  $('controls').hidden=tab!=='overview'||(key!=='ready'&&!data.active)
-  $('back').hidden=tab==='overview'&&!!data.active
-  $('choice').hidden=['versions'].includes(tab)
-  $('back').textContent=data.active?'View running test':'New run'
+  $('controls').hidden=tab!=='newrun'
+  $('live').hidden=tab!=='overview'
+  $('back').hidden=tab==='newrun'
+  $('choice').hidden=['versions','newrun'].includes(tab)
+  $('back').textContent='New run'
   $('foot').textContent='V.92 source · '+data.commit
 }
 function paint(){
@@ -279,7 +281,7 @@ function paint(){
     $('body').innerHTML='<div class="run-tools">'+(data.active&&group?'<button data-reload="maps">Load latest attempts</button>':'')+'</div><div id="fight"></div>'
     DungeonReview.render($('fight'),old?data:{...data,prior:[]},mode,ui,old?keepStats(data.party,false):'',tab)
   }else{
-    $('body').innerHTML=tab==='overview'?dashboard(r):tab==='issues'?old?findings():bugList():
+    $('body').innerHTML=tab==='newrun'?'':tab==='overview'?dashboard(r):tab==='issues'?old?findings():bugList():
       tab==='versions'?versions():tab==='activity'?activity(r):tab==='spending'?spending():
       old?tab==='screenshots'?photos(null):historicalChecks(null):results(r,tab)
   }
@@ -287,6 +289,7 @@ function paint(){
 }
 function go(page){
   if(!Object.hasOwn(pages,page)||!data)return
+  history.replaceState(null,'',page==='newrun'?'#new-run':location.pathname)
   if(page==='overview'&&data.active&&data.runs.some(x=>x.id===data.active.id))key=data.active.id
   $('chooser').value=key
   tab=page;filter='';paint()
@@ -303,26 +306,27 @@ function updateControls(){
   if(!data)return
   const a=data.active,run=a&&data.runs.find(r=>r.id===a.id),s=$('suite').value,amount=cents(),available=data.availableCents
   const retest=s==='retest',player=['checkup','changed','full'].includes(s),issue=retest?pickedIssue():null
-  const custom=CustomDungeon.show(s==='custom',a||busy||!online)
+  const custom=CustomDungeon.show(s==='custom',busy||!online)
   const model=$('model').value,effort=$('effort').value,config=data.models[model]
   const relativeBudget=amount*data.models[data.model].input/config?.input
   const outdated=data.deskVersion!=='v92.4'
   const note=$('instructions').value
   const briefError=outdated?'Reopen the desktop shortcut after this run to enable the updated controls.':new TextEncoder().encode(note).length>60000?'Shorten your instructions to 60 KB.':''
   $('briefCount').textContent=note.trim()?note.length.toLocaleString()+' / 40,000 characters':'No instructions added'
-  for(const name of ['instructions','clearBrief','loadBrief'])$(name).disabled=!!a||busy||!online||outdated
+  for(const name of ['instructions','clearBrief','loadBrief'])$(name).disabled=busy||!online||outdated
   const modelError=config?.efforts.includes(effort)?'':'Choose a thinking level supported by this model.'
   const moneyError=amount<1?'Enter an amount in dollars and cents.':amount>available?'Choose '+cash(available/100)+' or less.':''
   const error=retest&&!issue?'Select a fixed issue with saved evidence.':briefError||custom.error||modelError||moneyError
   $('limit').setAttribute('aria-invalid',String(!!moneyError&&!a))
-  $('status').textContent=!online?'Desk disconnected':!a?'QA is paused':a.stopping?'Stopping QA':'QA is running'
+  $('status').textContent=!online?'Desk disconnected':!a?'No QA running':a.stopping?'Stopping QA':'Running · '+titleOf(a.suite)
   $('signal').innerHTML=icon(a&&!a.stopping?'play':'pause')
-  $('description').textContent=!a?'V.92 · Standard speed · One private run per confirmation.':a.stopping?'The current step can finish. No more requests will start.':
-    (run?.status||'Preparing your run…')+(run?.current?' · '+run.current:'')+(run?.completed?' · '+run.completed+' saved':'')
+  $('description').textContent=a?[modelText(a.model,a.effort),run?.current||run?.status||'Preparing', (run?.results?.length||0)+' checks saved',run?.completed?run.completed+' dungeon attempts':''].filter(Boolean).join(' · '):'Choose New run to start a test. Use Report to read previous results.'
+  $('stop').hidden=!a
+  $('liveSpend').textContent=a?priced(funds(expenses(a.id)))+' spent of '+cash(a.limitCents/100)+' · Dashboard refreshed '+new Date().toLocaleTimeString():''
+  $('typeGuide').textContent=plans[s][1]
   $('modelRates').textContent=config?'Per 1 million tokens · '+cash(config.input/1000)+' input · '+cash(config.output/1000)+' output · Cached rates vary.':''
-  $('remaining').innerHTML=a?'<b>'+priced(funds(expenses(a.id)))+' spent</b> of '+cash(a.limitCents/100)+' this run. Stop saves completed checks.':
-    '<b>'+cash(available/100)+' available</b> from the $5 QA allowance. '+(data.held?'A reservation is pending.':'No automatic refills.')
-  $('warning').textContent=a?'':data.blocked||error||(relativeBudget<50?'A small cap may stop the report early.':s==='full'&&relativeBudget<200?'This plan can stop before the final review. Saved measurements will remain available.':'')
+  $('remaining').innerHTML='<b>'+cash(available/100)+' available</b> from the $5 QA allowance. '+(data.held?'A reservation is pending.':'No automatic refills.')
+  $('warning').textContent=a?'A run is active. Prepare your next run here. Confirm it after the current run finishes.':data.blocked||error||(relativeBudget<50?'A small cap may stop the report early.':s==='full'&&relativeBudget<200?'This plan can stop before the final review. Saved measurements will remain available.':'')
   $('playerPick').hidden=!player
   const help=$('setupHelp')
   if(help)help.textContent=s==='custom'
@@ -330,13 +334,13 @@ function updateControls(){
     :player?'Choose a player and a spending limit. The selected model chooses actions and adapts to the results. The game runs the combat ticks.'
     :'Choose a plan and a spending limit. Review the details before you start.'
   $('targetPick').hidden=!retest
-  for(const name of ['limit','suite','persona','model','effort','target'])$(name).disabled=!!a||busy||!online
+  for(const name of ['limit','suite','persona','model','effort','target'])$(name).disabled=busy||!online
   $('start').disabled=!!(a||busy||!online||data.blocked||error)
   $('stop').disabled=!a||a.stopping||busy||!online
   $('stop').innerHTML=icon('stop')+(a?.stopping?'Stopping':'Stop')
   $('plan').innerHTML=!$('controls').hidden?'<div class="plan"><div><strong>'+esc(titleOf(s))+'</strong><p>'+esc((custom.description||custom.error||plans[s][1])+(player?' '+profiles[$('persona').value]:'')+(issue?' '+issue.title:''))+'</p></div>'+
     (s==='solo'||s==='dungeons'?link('View plan & maps',s):a?link('See activity','activity'):link('View budget','spending'))+'</div>':''
-  const label=s==='custom'?'Review dungeon run':'Start QA'
+  const label=s==='custom'?'Review dungeon run':'Review run'
   if($('start').textContent!==label)$('start').innerHTML=icon('play')+label
   document.querySelectorAll('[data-update],[data-retest],[data-choose]').forEach(x=>x.disabled=!!(busy||!online||a))
 }
@@ -363,7 +367,8 @@ async function refresh(prefer){
       $('model').replaceChildren(...Object.entries(next.models).map(([id,v])=>new Option(v.name,id)))
       $('model').value=next.model
       fillThinking(next.models[next.model],next.effort)
-      key='ready'
+      key=next.active?.id||next.runs[0]?.id||'ready'
+      if(['#custom','#new-run'].includes(location.hash))tab='newrun'
     }
     const fixes=next.issues.filter(x=>x.status==='Fixed'&&(!['dungeons','solo'].includes(x.job)||x.caseId))
     const oldTarget=$('target').value
@@ -372,22 +377,13 @@ async function refresh(prefer){
       $('target').innerHTML=targetOptions
       if(fixes.some(x=>x.id===oldTarget))$('target').value=oldTarget
     }
-    if(next.active){
-      if(next.active.dungeonPlan)CustomDungeon.set(next.active.dungeonPlan)
-      $('suite').value=next.active.suite
-      $('persona').value=next.active.persona
-      $('instructions').value=next.active.instructions||''
-      $('model').value=next.active.model
-      fillThinking(next.models[next.active.model],next.active.effort)
-      $('target').value=next.active.retestId
-      $('limit').value=(next.active.limitCents/100).toFixed(2)
-    }
+    if(prefer){tab='overview';history.replaceState(null,'',location.pathname)}
     const wanted=prefer||next.active?.id||lastSession
     if((prefer||first||!lastSession||!data.runs.some(r=>r.id===wanted))&&next.runs.some(r=>r.id===wanted))key=wanted
     if(!['ready','history'].includes(key)&&!next.runs.some(r=>r.id===key))key='ready'
     lastSession=next.active?.id||null
     data=next
-    const options='<option value="ready">V.92 · Run setup</option>'+next.runs.map(r=>'<option value="'+esc(r.id)+'">'+esc(when(r)+' · '+runTitle(r))+'</option>').join('')+'<option value="history">Pre-overhaul archive</option>'
+    const options=(next.runs.length?'':'<option value="ready">No runs yet</option>')+next.runs.map(r=>'<option value="'+esc(r.id)+'">'+esc(when(r)+' · '+runTitle(r))+'</option>').join('')+'<option value="history">Pre-overhaul archive</option>'
     if($('chooser').innerHTML!==options)$('chooser').innerHTML=options
     $('chooser').value=key
     const map=['dungeons','solo'].includes(tab)
@@ -467,11 +463,7 @@ $('model').onchange=()=>{
   updateControls()
 }
 for(const id of ['suite','persona','target','effort'])$(id).onchange=updateControls
-$('back').onclick=()=>{
-  key=data.active?.id||'ready'
-  go('overview')
-  if(!data.active)$('suite').focus()
-}
+$('back').onclick=()=>go('newrun')
 $('chooser').onchange=e=>{key=e.target.value;go(key==='ready'?'overview':tab)}
 $('body').addEventListener('change',e=>{
   if(e.target.id==='filter'){filter=e.target.value;paint();$('filter').focus()}
@@ -494,12 +486,12 @@ document.addEventListener('click',e=>{
     $('suite').value=d.retest?'retest':d.choose
     if(d.retest)$('target').value=d.retest
     if(d.choose==='custom'&&d.dungeon!=null)CustomDungeon.choose(d.dungeon,d.party)
-    key='ready';go('overview');$(d.choose==='custom'?'customDungeon':'limit').focus()
+    go('newrun');$(d.choose==='custom'?'customDungeon':'limit').focus()
   }
 })
 window.addEventListener('hashchange',()=>{
-  if(location.hash==='#custom'&&data&&!data.active){
-    $('suite').value='custom';key='ready';go('overview')
+  if(location.hash==='#custom'&&data){
+    $('suite').value='custom';go('newrun')
   }
 })
 refresh()

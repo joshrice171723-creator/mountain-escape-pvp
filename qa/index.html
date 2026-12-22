@@ -27,12 +27,15 @@
       <label id="choice"><span>Report</span><select id="chooser" aria-label="Choose a report" disabled><option>Loading…</option></select></label>
     </header>
     <div id="offline" role="alert" hidden>Can’t reach the QA desk. Reopen it from your Windows shortcut.</div>
-    <section class="hero" aria-label="Run controls" id="controls">
+    <section class="hero" aria-label="Run controls" id="live" hidden>
       <div class="flex">
         <div class="state-icon" id="signal" aria-hidden="true"></div>
         <h2 id="status" role="status">Loading QA status…</h2>
       </div>
-      <p id="description">This desk runs tests only when you confirm.</p>
+      <button id="stop" disabled>Stop</button><p id="description">This desk runs tests only when you confirm.</p>
+      <div id="liveSpend"></div></section>
+    <section class="hero" id="controls" hidden>
+      <h2>1. Choose your test</h2><p id="typeGuide"></p>
       <div class="control-row">
         <label for="suite" class="suite">What to test
           <select id="suite" disabled><option value="checkup">Play the game</option>
@@ -86,7 +89,7 @@
             <label class="custom-check"><input type="checkbox" name="approach" value="dodge" checked> Safe spots + dodges</label>
           </div>
         </fieldset>
-        <label for="model">QA model
+        </div><h2>2. Set the model and budget</h2><div class="control-row"><label for="model">QA model
           <select id="model" aria-describedby="modelRates" disabled></select>
         </label>
         <label for="effort">Thinking level
@@ -95,9 +98,8 @@
         <label for="limit">Max per run
           <span class="dollars">$<input type="text" id="limit" inputmode="decimal" maxlength="7" autocomplete="off" aria-describedby="remaining warning" disabled></span>
         </label>
-        <button class="primary" id="start" disabled>Start QA</button>
-        <button id="stop" disabled>Stop</button>
       </div>
+      <div id="modelRates"></div><div id="remaining"></div><h2>3. Add instructions</h2>
       <div class="brief">
         <label for="instructions">Instructions for this run <small>Optional</small></label>
         <button type="button" id="loadBrief" disabled>Load V.93 checklist</button>
@@ -106,11 +108,10 @@
         <div id="briefNote">The model uses this text for decisions and reports. The plan controls which tests run. Extra text uses credits. Leave out secrets.</div>
         <output id="briefCount"></output>
       </div>
-      <div id="modelRates" aria-live="polite"></div>
-      <div id="remaining"></div>
+      <div id="plan"></div><button class="primary" id="start" disabled>Review run</button>
       <div id="warning" role="alert"></div>
     </section>
-    <div id="plan"></div>
+
     <div id="body" aria-live="off"><p class="loading">Loading local reports…</p></div>
   </main>
   <dialog id="modal" aria-labelledby="modal-title">

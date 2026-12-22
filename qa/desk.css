@@ -273,3 +273,11 @@ button.shot img{object-fit:contain;background:#101721}
  .approaches>span{width:100%}
  #customPane .approaches label{width:100%}
 }
+
+#live #stop{float:right;margin-left:12px}
+#live p,#typeGuide{max-width:90ch;color:#c5d5eb;line-height:1.6;margin:10px 0 16px}
+#liveSpend{font-size:14px;color:#ffda9e}
+#controls h2{font-size:18px}
+#controls h2:not(:first-child){border-top:1px solid #354561;padding-top:18px;margin:20px 0 14px}
+#controls #plan .plan{margin-top:16px}
+#nav [data-go="newrun"]{color:#ffda9e;font-weight:700}
