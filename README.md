@@ -4,7 +4,9 @@ The pinned cloud host holds the game source. The private repository holds the co
 
 ## Review calculations without API spending
 
-Open [Math & rules](http://127.0.0.1:48763/#math). Choose a category and a table. Search by name or sort a column. Row numbers stay fixed. Read the assumptions before comparing builds. The private build number is the release present when the host collected the data. The source fingerprint identifies the rules used.
+Open [Math & rules](http://127.0.0.1:48763/#math). The heading identifies the game source used for the calculations. Open **Version details** to see which build was live at collection. Choose a table and search by name or sort a column. Row numbers stay fixed.
+
+For each private promotion, verify the staged source, served client hash and revision. Save the stage’s verified source record in `qa/releases/<number>.json` alongside earlier records. Use the QA source fingerprint, release number, revision UUID and client SHA-256. The desk matches the full fingerprint in each report. Unmatched source stays unverified. Never infer a game version from the QA desk commit or add one to the live build.
 
 The desk stores a compressed report in the ignored local folder. It checks both game and calculator fingerprints. If the report is missing or stale, **Calculate on host** runs the fixed calculations and in-memory checks. It cannot launch a paid session. Keep the six files in `game-lab/math92` identical on the pinned host and in this private repository.
 

@@ -162,7 +162,7 @@ function bugList(){
     const allowed=[x.status,...(next&&next!=='Independently verified'?[next]:[])]
     if(statusOrder.indexOf(x.status)<4&&!allowed.includes('Fixed'))allowed.push('Fixed')
     return panel(head(x.id+' · '+x.title,badge(x.severity,x.severity==='Critical'?'rose':'gold'))+
-      '<div class="tags">'+badge(x.status,'blue')+esc('V.'+x.version+' · '+x.system+' · '+x.location+' · '+x.occurrences+' observed')+'</div>'+
+      '<div class="tags">'+badge(x.status,'blue')+esc(x.version+' · '+x.system+' · '+x.location+' · '+x.occurrences+' observed')+'</div>'+
       '<p class="spaced"><b>Expected</b> '+esc(x.expected)+'</p><p><b>Observed</b> '+esc(x.actual)+'</p><p><b>Reproduce</b> '+esc(x.reproduce)+'</p><p><b>Evidence</b> '+esc(x.evidence)+'</p>'+
       (x.image?'<div class="gallery">'+photos({images:[{label:x.imageLabel,file:x.image}]})+'</div>':'')+
       '<div class="run-tools">'+jump(x.runId,'Open evidence')+'<select aria-label="Issue status" id="stage-'+x.id+'">'+allowed.map(y=>'<option>'+esc(y)+'</option>').join('')+
@@ -194,7 +194,7 @@ function results(r,area='tests'){
   if(!part.length)return empty('tests','No measurements for this report','Select a saved run or choose a plan. No run starts until you confirm.',choose(({progress:'combat',performance:'visual',screenshots:'visual',tests:'checkup'})[area]||area))
   return top+panel(head(area==='tests'?'Recorded checks':pages[area],badge(part.length+' records','blue'))+
     part.map(x=>'<details><summary>'+esc(x.summary||nameOf(x.job))+badges(x.status)+'</summary><pre>'+esc(JSON.stringify(x.evidence||x,null,2))+'</pre></details>').join('')+
-    detail('Run plan and source',{jobs:r.plan,dungeonPlan:r.dungeonPlan,source:r.head,game:r.base?.hash,privateVersion:r.base?.version,model:r.model,effort:r.effort,roles:r.roles}))
+    detail('Run plan and source',{testedSource:r.target.label,game:r.base?.hash,privateBuildAtCollection:r.base?.version,deskCommit:r.head,jobs:r.plan,dungeonPlan:r.dungeonPlan,model:r.model,effort:r.effort,roles:r.roles}))
 }
 function briefCopy(text){
   return text?'<details><summary>Run instructions · '+text.length.toLocaleString()+' characters</summary><pre class="brief-copy">'+esc(text)+'</pre></details>':''
@@ -216,7 +216,7 @@ function activity(r){
 }
 function versions(){
   return panel(head('Version history')+'<p>Reports stay on this PC. A new source revision does not replace earlier results.</p>'+
-    data.runs.map(r=>'<div class="run-tools">'+jump(r.id,'Source '+(r.base?.hash?.slice(0,8)||'unknown')+' · '+when(r)+' · '+runTitle(r))+badge(r.status,'blue')+esc(modelText(r.model,r.effort)+' · '+(r.head||'').slice(0,8)+' · '+(r.issueIds?.length||0)+' issues · '+priced(funds(expenses(r.id))))+'</div>').join('')+
+    data.runs.map(r=>'<div class="run-tools">'+jump(r.id,r.target.label+' · '+when(r)+' · '+runTitle(r))+badge(r.status,'blue')+esc(modelText(r.model,r.effort)+' · Source '+(r.base?.hash?.slice(0,8)||'unknown')+' · '+(r.issueIds?.length||0)+' issues · '+priced(funds(expenses(r.id))))+'</div>').join('')+
     '<div class="run-tools">'+jump('history','Before the V.92 combat changes')+badge('Archive')+'</div>')
 }
 function dashboard(r){
@@ -224,8 +224,8 @@ function dashboard(r){
   if(!r)return '<div class="duo">'+panel(head('How QA works',badge('Manual start','blue'))+
     '<p id="setupHelp"></p><p class="spaced">The agent saves what worked, where it got stuck and what to reproduce. It cannot change or publish the game.</p>')+
     panel(head('Evidence to review')+'<p>Each report includes the actions, measured outcomes and API cost. Suspected bugs get a permanent ID.</p><div class="run-tools">'+link('Bug tracker','issues')+link('Prior results','versions')+'</div>')+'</div>'
-  return head(runTitle(r)+' · Source '+(r.base?.hash?.slice(0,8)||'unknown'),badge(r.status,'blue'))+
-    (r.base?'<p class="source-line">Target V.'+esc(r.version)+' · Private build at collection V.'+esc(r.base.version)+' · These tests use the source directly.</p>':'')+
+  return head(runTitle(r)+' · '+r.target.label,badge(r.status,'blue'))+
+    (r.base?'<p class="source-line">Game source '+esc(r.base.hash?.slice(0,8))+' · '+(r.target.version?'Matches the '+esc(r.target.label)+' release.':'No verified release matches this report.')+'</p>':'')+
     '<div class="metrics">'+metric('tests','tests','Checks saved',r.results?.length||0,'blue')+metric('issues','issues','Linked issues',r.issueIds?.length||0,'rose')+
     metric('activity','activity','API calls',expenses(r.id).length,'purple')+metric('spending','spending','Run cost',priced(funds(expenses(r.id))),'gold')+'</div><div class="spaced">'+
     (r.dungeonPlan?'<p>'+esc(DungeonPlan.describe(r.dungeonPlan,r.catalog||data.catalog))+'</p>':'')+
@@ -265,13 +265,16 @@ function nav(){
     return (k==='tests'?'<div class="nav-title">Reports</div>':'')+'<button data-go="'+k+'" '+(tab===k?'aria-current="page"':'')+'>'+
       icon(k)+title+(count?'<span class="count">'+count+'</span>':'')+'</button>'
   }).join('')
-  $('page').textContent=pages[tab]
+  const pageVersion=tab==='versions'||tab==='math'?'':tab==='newrun'?data.target.label:
+    key==='history'?'Pre-overhaul archive':tab==='issues'?'All versions':selected()?.target.label
+  $('page').textContent=pages[tab]+(pageVersion?' · '+pageVersion:'')
+  document.title=$('page').textContent+' · Mountain Escape QA'
   $('controls').hidden=tab!=='newrun'
   $('live').hidden=tab!=='overview'
   $('back').hidden=tab==='newrun'
   $('choice').hidden=['versions','newrun','math'].includes(tab)
   $('back').textContent='New run'
-  $('foot').textContent='Private source · '+data.commit
+  $('foot').textContent='QA desk · '+data.commit
 }
 function paint(){
   DungeonReview.stopPlayback()
@@ -374,7 +377,7 @@ function updateControls(){
   $('limit').setAttribute('aria-invalid',String(!!moneyError&&!a))
   $('status').textContent=!online?'Desk disconnected':!a?'No QA running':a.stopping?'Stopping QA':'Running · '+titleOf(a.suite)
   $('signal').innerHTML=icon(a&&!a.stopping?'play':'pause')
-  $('description').textContent=a?[modelText(a.model,a.effort),run?.current||run?.status||'Preparing', (run?.results?.length||0)+' checks saved',run?.completed?run.completed+' dungeon attempts':''].filter(Boolean).join(' · '):'Choose New run to start a test. Use Report to read previous results.'
+  $('description').textContent=a?[run?.target.label||data.target.label,modelText(a.model,a.effort),run?.current||run?.status||'Preparing', (run?.results?.length||0)+' checks saved',run?.completed?run.completed+' dungeon attempts':''].filter(Boolean).join(' · '):'Choose New run to start a test. Use Report to read previous results.'
   $('runActions').hidden=!a
   tickClock()
   showQueue(run||selected())
@@ -408,7 +411,7 @@ async function refresh(prefer){
     if(!res.ok)throw Error('Dashboard unavailable')
     const next=await res.json()
     if(serial!==refreshing)return
-    if(!['v92.3','v92.5'].includes(next.deskVersion))throw Error('Reopen the V.92 dashboard.')
+    if(!next.target)throw Error('Reopen the QA dashboard.')
     const first=!data,back=!online
     online=true
     lastSync=Date.now()
@@ -441,7 +444,7 @@ async function refresh(prefer){
     if(!['ready','history'].includes(key)&&!next.runs.some(r=>r.id===key))key='ready'
     lastSession=next.active?.id||null
     data=next
-    const options=(next.runs.length?'':'<option value="ready">No runs yet</option>')+next.runs.map(r=>'<option value="'+esc(r.id)+'">'+esc(when(r)+' · '+runTitle(r))+'</option>').join('')+'<option value="history">Pre-overhaul archive</option>'
+    const options=(next.runs.length?'':'<option value="ready">No runs yet</option>')+next.runs.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.target.label+' · '+when(r)+' · '+runTitle(r))+'</option>').join('')+'<option value="history">Pre-overhaul archive</option>'
     if($('chooser').innerHTML!==options)$('chooser').innerHTML=options
     $('chooser').value=key
     const map=['dungeons','solo'].includes(tab)
@@ -488,10 +491,10 @@ $('start').onclick=()=>{
   const instructions=$('instructions').value
   const body={instructions,limitCents,suite,model,effort,startKey,source:data.source,persona,dungeonPlan,retestId:target?.id||'',confirmed:true}
   const person=['checkup','full','changed'].includes(suite)?' · '+$('persona').selectedOptions[0].textContent:''
-  modal('Start one private run?','<h3>'+esc(titleOf(suite)+person)+'</h3><p>'+esc(dungeonPlan?DungeonPlan.describe(dungeonPlan,data.catalog):plans[suite][1])+'</p>'+
+  modal('Start one private run?','<h3>'+esc(data.target.label+' · '+titleOf(suite)+person)+'</h3><p>'+esc(dungeonPlan?DungeonPlan.describe(dungeonPlan,data.catalog):plans[suite][1])+'</p>'+
     (instructions.trim()?briefCopy(instructions)+'<p>Only the selected checks run. The model will flag missing evidence.</p>':'<p>No additional instructions.</p>')+
     (target?'<p>'+esc(target.id+' · '+target.title)+'</p>':'')+
-    '<p><strong>'+esc(modelText(model,effort))+'</strong> · Standard speed. Source '+esc(data.commit)+'.</p>'+
+    '<p><strong>'+esc(modelText(model,effort))+'</strong> · Standard speed. Game source '+esc(data.target.hash?.slice(0,8))+'.</p>'+
     '<p>The most this run can spend is <strong>'+cash(limitCents/100)+'</strong> of the '+cash(data.availableCents/100)+' available.</p>'+
     '<p>Keep this PC awake and online. Stop prevents new work. A request already sent can finish. The game and real saves stay unchanged.</p>',
     (dungeonPlan?'Start '+DungeonPlan.total(dungeonPlan)+(DungeonPlan.total(dungeonPlan)===1?' attempt':' attempts')+' for up to ':'Start for up to ')+cash(limitCents/100),()=>send('start',body))

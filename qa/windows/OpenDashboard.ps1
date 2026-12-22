@@ -1,3 +1,4 @@
+param([switch]$ServerOnly)
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $dir=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
@@ -45,7 +46,7 @@ try {
     }
     if($i -eq 24){throw 'The QA desk did not respond. Check that port 48763 is available.'}
   }
-  Start-Process -FilePath $chrome -ArgumentList '--new-window',"$url/"
+  if(!$ServerOnly){Start-Process -FilePath $chrome -ArgumentList '--new-window',"$url/"}
 }catch{
   Add-Type -AssemblyName System.Windows.Forms
   [void][System.Windows.Forms.MessageBox]::Show($_.Exception.Message,'Mountain Escape PvP - QA Desk')

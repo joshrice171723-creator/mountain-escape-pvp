@@ -32,13 +32,19 @@ const MathView=(()=>{
      }
      return
    }
-   const {tables,hash,generatedAt,build}=report
+   const {tables,hash,generatedAt,target,buildAtCollection}=report
+   $('page').textContent='Math & rules · '+target.label
+   document.title=$('page').textContent+' · Mountain Escape QA'
    const count=tables.reduce((s,t)=>s+t.count,0)
    const flagged=tables.filter(t=>t.problems.length||t.status==='Needs review')
    const countIssues=flagged.reduce((s,t)=>s+t.problems.length,0)
    const first=flagged[0]?.id||'rule-checks'
-   box.innerHTML=panel(head('Source '+hash.slice(0,8),badge('No API credits used','blue'))+
-     '<p>Private build at collection <b>V.'+esc(build)+'</b> · '+esc(new Date(generatedAt).toLocaleString())+'</p>'+
+   box.innerHTML=panel(head('Calculations for '+target.label,badge('No API credits used','blue'))+
+     '<p>'+esc(new Date(generatedAt).toLocaleString())+' · '+(target.version?'Verified game source ':'Game source ')+esc(hash.slice(0,8))+'</p>'+
+     '<details><summary>Version details</summary><p>Calculated from <b>'+esc(target.label)+'</b>. '+
+       (target.version&&target.revision!==report.revisionAtCollection?'The private server ran V.'+esc(buildAtCollection)+' at collection. These calculations use the source released as V.'+esc(target.version)+'.':
+       target.version?'The same release was live when these calculations were made.':'No verified release matches this source. The server ran V.'+esc(buildAtCollection)+' at collection.')+
+       '</p><p class="caption">Source '+esc(hash)+'</p></details>'+
      '<p class="caption">Automatic QA reads these tables when your brief calls for them. Calculations predict outcomes. Only playtests measure real fights, routes and training time.</p>'+
      '<div class="run-tools"><strong>'+number(count)+' rows across '+tables.length+' tables</strong><button id="mathReview" class="link">'+(countIssues?number(countIssues)+' flags to review':'See rule checks')+icon('arrow')+'</button></div>')+
      '<div class="math-groups" role="group" aria-label="Calculation categories">'+Object.entries(groups).map(([k,v])=>'<button data-group="'+k+'">'+esc(v)+'</button>').join('')+'</div>'+

@@ -1,4 +1,6 @@
 import fs from 'node:fs'
+import {sourceInfo,labelRun,labelMath} from './versions.mjs'
+import probe from './probe.cjs'
 import {savedMath,mathIndex,computeMath} from './math.mjs'
 import {createServer} from 'node:http'
 import {randomUUID} from 'node:crypto'
@@ -33,6 +35,7 @@ const git=(...args)=>execFileSync('git',args,{encoding:'utf8',windowsHide:true,t
 const keyPresent=process.env.MEP_KEY_PRESENT==='yes'
 const source=git('rev-parse','HEAD')
 const commit=source.slice(0,8)
+const target=sourceInfo(probe.fingerprint('../v2'))
 let lastCheck=0,dirty=true
 function localBlock(refresh){
   if(!keyPresent)return 'Set the Windows user API key, then reopen the desktop launcher.'
@@ -44,9 +47,9 @@ function localBlock(refresh){
 }
 function state(refresh=false){
   const account=balance(), active=currentSession(), settings=readSettings()
-  const runs=fs.readdirSync('local').filter(f=>/^qa-\d{13}\.json$/.test(f)).sort().reverse().map(f=>json('local/'+f))
-  const issues=listIssues()
-  return {...base,token,startKey,...account,active,paused:!active,runs,commit,source,deskVersion,keyPresent,model:defaultModel,models,suites,personas,issues,
+  const runs=fs.readdirSync('local').filter(f=>/^qa-\d{13}\.json$/.test(f)).sort().reverse().map(f=>labelRun(json('local/'+f)))
+  const issues=listIssues().map(issue=>({...issue,version:runs.find(r=>r.id===issue.runId)?.target.label||'Source unknown'}))
+  return {...base,token,startKey,...account,active,paused:!active,runs,commit,source,target,deskVersion,keyPresent,model:defaultModel,models,suites,personas,issues,
     defaultCents:settings.runLimitCents,defaultSuite:settings.defaultSuite,defaultPersona:settings.defaultPersona,effort:settings.reasoning,
     blocked:active?'':blockedReason(account)||localBlock(refresh)}
 }
@@ -76,7 +79,7 @@ createServer(async(req,res)=>{
     if(req.headers.host!==host+':'+port)return end('Local access only',403)
     const u=req.url
     if(req.method==='GET'){
-      if(u==='/math')return end(JSON.stringify(mathIndex(calculations())),200,'application/json')
+      if(u==='/math')return end(JSON.stringify(labelMath(mathIndex(calculations()))),200,'application/json')
       if(/^\/math\/[a-z0-9-]+$/.test(u)){
         const record=calculations(),t=record?.tables.find(t=>t.id===u.slice(6))
         return t?end(JSON.stringify({generatedAt:record.generatedAt,rows:t.rows}),200,'application/json'):end('Unavailable',404)
@@ -119,7 +122,7 @@ createServer(async(req,res)=>{
       try{
         const results=await computeMath()
         mathTime=undefined
-        return end(JSON.stringify(mathIndex(results)),200,'application/json')
+        return end(JSON.stringify(labelMath(mathIndex(results))),200,'application/json')
       }catch{return end('Could not verify matching source and calculations on the pinned game host. Previous results are unchanged.',503)}
       finally{calculating=false}
     }

@@ -64,11 +64,11 @@ function identify(id){
  const ready=['node_modules/playwright-core','node_modules/esbuild','/usr/bin/chromium',
    '/usr/bin/timeout','../game-lab/astra/drive.mjs','../graphics'].every(p=>fs.existsSync(p))
  console.log(JSON.stringify({...info,host:require('node:os').hostname(),rev:fs.readFileSync('../outputs/private-build.txt','utf8').trim(),
-   version,next:version+1,ready,css:crypto.createHash('sha256').update(fs.readFileSync('compass-vitals.css')).digest('hex')}))
+   version,ready,css:crypto.createHash('sha256').update(fs.readFileSync('compass-vitals.css')).digest('hex')}))
 }
 export function baseline(id,check){
  const info=transport(prefix()+'\n;('+identify.toString()+')('+JSON.stringify(id)+')',id,check)
- if(!info.rev||!Number.isInteger(info.version)||!Number.isInteger(info.next)||info.next!==info.version+1||info.host!==host||!info.ready)
+ if(!info.rev||!Number.isInteger(info.version)||info.version<1||info.host!==host||!info.ready)
    throw Error('HOST_TOOLS')
  if(info.hash!==localFingerprint()||info.css!==hash(fs.readFileSync('../v2/compass-vitals.css')))throw Error('SOURCE_CHANGED')
  return info

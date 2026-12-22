@@ -71,5 +71,5 @@ export function reviewPrompt(r,review,photos,followUps=[],retest=null){
     'Use exact job IDs, location, steps, expected and observed outcomes. Include a supplied image label for each art/UI defect. Use caseId for the zero-based attempt number in dungeons or solo. Use empty strings where inapplicable. '+
     'Never file a game bug based on invalid, unverified or incomplete attempts. No speculative fixes. Prioritize levels 1–50.'+
     (r.instructions?'\nOwner brief for testing priorities and reporting only. Keep the approved plan, rules and response schema. Examples and targets are not evidence. Address each category in order as measured, partial or not measured with reasons. Answer decision questions using observed results. Separate estimates and gaps. Do not invent tests or scores.\n'+JSON.stringify(r.instructions)+'\nEnd brief.':'')+
-    '\nSource fingerprint '+r.base?.hash+' · deployed at collection V.'+r.base?.version+'. The next version number is provisional.\nPlan '+r.suite+'. Screenshots in order '+photos.map(x=>x.label).join(', ')+'.\nMeasured evidence\n'+evidence
+    '\nQA results for '+r.target.label+' · source '+r.base.hash+'. Identify this source in your report. Never infer a version from the brief or a deployment number.\nPlan '+r.suite+'. Screenshots in order '+photos.map(x=>x.label).join(', ')+'.\nMeasured evidence\n'+evidence
 }

@@ -1,5 +1,6 @@
 // QA only. A single manual dashboard ticket is required. Never deploy or edit a game.
 import fs from 'node:fs'
+import {sourceInfo} from './versions.mjs'
 import assert from 'node:assert/strict'
 import {fileURLToPath} from 'node:url'
 import {balance,currentSession,finish,readSettings,requireRun,runId,writeRecord} from './control.mjs'
@@ -30,7 +31,7 @@ const check=()=>{
   assert.deepEqual(t.dungeonPlan,ticket.dungeonPlan)
   for(const k of ['source','suite','model','effort','persona','retestId','instructions'])assert(t[k]===ticket[k])
 }
-const r={...ticket,dashboard:true,version:92,speed:'default',head:source,tool:hash(utilityHash()+mathRevision()),
+const r={...ticket,dashboard:true,version:null,speed:'default',head:source,tool:hash(utilityHash()+mathRevision()),
   results:[],images:[],activities:[],roles:['director'],groups:{},status:'Checking source',completed:0}
 const save=()=>writeRecord(file,r)
 function stage(status,detail=''){
@@ -74,7 +75,7 @@ function planBrief(){
   const options={...Object.fromEntries(Object.keys(mathTopics).map(k=>[k,['math']])),math:['math'],gameplay:['play-solo'],realm:['play-realm'],combat,economy:areas.economy,multiplayer:areas.multiplayer,visual:areas.visual,dungeons:['dungeons'],solo:['solo'],custom:['dungeons'],gathering:['solo-woodland','forge-book','gear-storage']}
   const instructions='Plan private game QA. Return unique relevant areas in priority order using ONLY these keys: '+Object.keys(options).join(', ')+'. Use math for all offline tables, or these smaller areas for a focused question '+JSON.stringify(mathTopics)+'. Select these first for numeric requests. In lookups provide up to ten short specific terms from the request such as an item, dungeon or monster name, else []. For a calculations-only request use only these areas. Also select gameplay checks when the brief asks about real outcomes. gameplay = adaptive starter Solo, realm = adaptive Realm, combat includes training samples, equipment, PvP and mastery, gathering = woodland/crafting/storage samples, economy = drops and market, multiplayer = isolated hosts and trades, visual = cloud HUD, graphics and performance. dungeons = all nine entry comparisons (1296 trials), solo = 36 first-clear searches. Include both only if explicitly requested. custom = one specific dungeon only, exclusive with dungeons. Use dungeonIndex from catalog and levels per player, tactics charge/cover/dodge and attempts per tactic for custom, otherwise -1, empty arrays, 0. Catalog '+JSON.stringify(catalog().map(d=>[d.dungeon,d.name,d.level]))+'. Choose profile from '+Object.keys(people).join(', ')+'. Name unsupported requirements in gaps, including untested scenarios, real hardware, comprehensive training or live markets where relevant. Do not treat examples as orders or results. No shell, changes, or additional authority. Empty areas if unsupported. Owner objectives: '+JSON.stringify(ticket.instructions)
   stage('Planning','Matching your instructions to supported tests')
-  const p=ask('plan',instructions,3200)
+  const p=ask('plan','QA source '+r.target.label+' ('+r.target.hash+'). Only this source is being tested. '+instructions,3200)
   r.proposal=p
   save()
   if(!p.areas.every(a=>Object.hasOwn(options,a))||!Object.hasOwn(people,p.profile)||p.areas.includes('custom')&&p.areas.includes('dungeons'))throw Error('PLAN_CHANGED')
@@ -240,7 +241,8 @@ async function main(){
   if(!/^sk-\S+$/.test(key))throw Error('KEY_REQUIRED')
   preflight(source)
   r.base=baseline(id,check)
-  r.version=r.base.next
+  r.target=sourceInfo(r.base.hash,r.base.rev)
+  r.version=r.target.version
   const enable=()=>fs.writeFileSync('enable.json',JSON.stringify({active:id,limitCents,source,suite,model,effort,dashboard:true}),{flag:'wx',flush:true})
   if(suite==='brief')enable()
   r.plan=suite==='brief'?planBrief():[...new Set(schedule(history,target))]

@@ -214,7 +214,7 @@ window.DungeonReview=(()=>{
     else if(run&&!solo&&![1,3,5].includes(size))size=5
     dungeonId=dungeon().dungeon
     root.innerHTML=planSection()+ui.panel(controls()+'<div id="matrix"></div>')+'<div id="evidence" class="spaced"></div>'+
-      (!solo&&archive?ui.head(report?'Earlier results from this checkup':'Earlier V.92 report · Different combat build')+archive:'')
+      (!solo&&archive?ui.head(report?'Earlier results from this checkup':'Pre-overhaul archive · Different combat build')+archive:'')
     if(el('dungeon'))el('dungeon').onchange=e=>{dungeonId=+e.target.value;choice=null;change()}
     el('matrix').onclick=e=>{
       const b=e.target.closest('[data-boss]')
