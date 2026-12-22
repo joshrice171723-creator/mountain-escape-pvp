@@ -1,49 +1,82 @@
-import fs from 'node:fs';
-import {fileURLToPath} from 'node:url';
-process.chdir(fileURLToPath(new URL('.',import.meta.url)));
-const [id,m,...files]=process.argv.slice(2), key=process.env.OPENAI_API_KEY, model="gpt-6.3-astra", cap=50000000-2593060;
-if(!/^sk-\S+$/.test(key)||!/^[a-z0-9-]+$/.test(id)||!(+m>=256&&+m<=4500&&Number.isInteger(+m)))throw Error('Invalid setup');
-let content=[],bound=4500;
+// One owner-authorized Responses call. No retry and no silent model or speed change.
+import {archived,balance,canAfford,requireRun,model} from './control.mjs'
+import fs from 'node:fs'
+import {responseFormat} from './review.mjs'
+import {fileURLToPath} from 'node:url'
+import assert from 'node:assert/strict'
+process.chdir(fileURLToPath(new URL('.',import.meta.url)))
+const [id,requested,...files]=process.argv.slice(2)
+const key=process.env.OPENAI_API_KEY
+delete process.env.OPENAI_API_KEY
+const approval=JSON.parse(fs.readFileSync('enable.json','utf8'))
+const guard=()=>{
+  const ticket=requireRun(approval.active,approval.limitCents)
+  assert(approval.dashboard===true&&approval.effort===ticket.effort&&approval.source===ticket.source&&approval.suite===ticket.suite)
+}
+guard()
+assert(/^sk-\S+$/.test(key)&&/^qa-\d{13}-[a-z0-9-]+$/.test(id)&&id.startsWith(approval.active+'-'))
+assert(Number.isSafeInteger(+requested)&&+requested>=256&&+requested<=8000&&files.length<=8)
+const content=[]
+let bound=2800
 for(const f of [id+'.txt',...files]){
- if(!/^[a-zA-Z0-9._-]+$/.test(f))throw Error('bad path');
- const b=fs.readFileSync(f);
- if(f.endsWith('.jpg')){
-  if(b.length>650000||b[0]!==255||b[1]!==216)throw Error('check image');
-  bound+=12000;content.push({type:'input_image',detail:'low',image_url:'data:image/jpeg;base64,'+b.toString('base64')});
- }else{
-  const text=b.toString('utf8');
-  if(/sk-[A-Za-z0-9_-]{16,}|bearer\s+\S+|\/Users\/|OPENAI_API_KEY|Cookie:/i.test(text)||text.includes(key))throw Error('review input');
-  bound+=b.length+200;content.push({type:'input_text',text});
- }
+  assert(f.startsWith(approval.active+'-')&&(f===id+'.txt'||/^qa-\d{13}-[a-z0-9-]+\.jpg$/.test(f)))
+  const b=fs.readFileSync(f)
+  if(f.endsWith('.jpg')){
+    assert(b.length<=650000&&b[0]===255&&b[1]===216)
+    // At most one 1366 x 768 frame per attachment. Allow room for framing.
+    bound+=6000
+    content.push({type:'input_image',detail:'high',image_url:'data:image/jpeg;base64,'+b.toString('base64')})
+  }else{
+    const text=b.toString('utf8')
+    if(/sk-[A-Za-z0-9_-]{16,}|bearer\s+\S+|[\\/]Users[\\/]|OPENAI_API_KEY|Cookie:/i.test(text)||text.includes(key))throw Error('Private input')
+    bound+=b.length+200
+    content.push({type:'input_text',text})
+  }
 }
-if(bound>=150000)throw Error('outside short request');
-const request={model,reasoning:{effort:'low'},service_tier:'default',store:false,max_output_tokens:+m,input:[{role:'user',content}]};
-const approval=JSON.parse(fs.readFileSync('enable.json','utf8'));
-if(!approval.active || !id.startsWith(approval.active+'-') || !Number.isInteger(approval.limitCents)||approval.limitCents<1||approval.limitCents>100)throw Error('Paused');
-const lock=fs.openSync('budget.lock','wx');
+assert(bound<150000)
+const effort=approval.effort
+
+const lock=fs.openSync('budget.lock','wx')
 try{
-const ledger='ledger.jsonl',logs=fs.existsSync(ledger)?fs.readFileSync(ledger,'utf8').trim().split('\n').map(JSON.parse):[],last=new Map(logs.map(l=>[l.id,l]));
-const append=(x)=>fs.appendFileSync(ledger,JSON.stringify({when:new Date().toISOString(),id,...x})+'\n',{flush:true});
-if(last.has(id)||[...last.values()].some(x=>x.state==='reserved'||x.state==='hold'))throw Error('duplicate request or outstanding reserve');
-const spent=[...last.values()].reduce((a,x)=>a+x.cost,0),reserve=bound*200+ +m*600;
-const runCost=[...last.values()].filter(x=>x.id.startsWith(approval.active+'-')).reduce((a,x)=>a+x.cost,0);if(runCost+reserve>approval.limitCents*100000)throw Error('Run cap');if(spent+reserve>cap)throw Error('Stop before $5. Prior '+spent/1e7+' reserve '+reserve/1e7);
-append({state:'reserved',cost:reserve,model,effort:'low',tier:'default',bound,max:+m,files});
-let r;try{r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(request),redirect:'error',signal:AbortSignal.timeout(300000)})}catch(err){console.log('Connection failure, reserve held',err.cause?.code||err.name);process.exitCode=2}
-if(r){
- const j=await r.json();
- if(!r.ok){
- let error={status:r.status,code:j.error?.code,type:j.error?.type,param:j.error?.param};
- if([400,401,403,404,429].includes(r.status)&&!j.usage)append({state:'rejected',cost:0,...error});
- console.log(JSON.stringify(error)); process.exitCode=3;
- }else{
- const u=j.usage,read=u.input_tokens_details?.cached_tokens||0,write=u.input_tokens_details?.cache_write_tokens||0;
- const cost=(u.input_tokens-read-write)*80+read*4+write*100+u.output_tokens*400;
- const ok=(j.model===model||j.model?.startsWith(model+'-'))&&j.service_tier==='default'&&(!j.reasoning?.effort||j.reasoning.effort==='low')&&Number.isSafeInteger(cost)&&cost>=0&&cost<=reserve&&u.input_tokens<=bound&&u.output_tokens<=+m&&u.input_tokens>=read+write;
- const rec={state:ok?'accounted':'hold',cost:ok?cost:reserve,model:j.model,tier:j.service_tier,effort:j.reasoning?.effort,status:j.status,usage:u,usd:cost/1e7,total:(spent+cost)/1e7};
- append(rec);
- const answer=j.output.filter(x=>x.type==='message').flatMap(x=>x.content.map(c=>c.text||c.refusal)).join('\n');
- if(answer.includes(key))throw Error('secret detected');
- fs.writeFileSync(id+'.md',answer,{flag:'wx'});console.log(JSON.stringify(rec));
- }
-}
-} finally{fs.closeSync(lock);fs.unlinkSync('budget.lock')}
+  const account=balance()
+  const append=x=>fs.appendFileSync('ledger.jsonl',JSON.stringify({when:new Date().toISOString(),id,...x})+'\n',{flush:true})
+  assert(!account.ledger.some(x=>x.id===id))
+  // Units are 1/10,000,000 USD. Use the highest short-input write rate and
+  // headroom on output. The reservation replaces, never adds to, final usage.
+  const used=account.ledger.filter(x=>x.id.startsWith(approval.active+'-')).reduce((n,x)=>n+x.cost,0)
+  const available=Math.min(account.left,approval.limitCents*100000-used)
+  const max=Math.min(+requested,Math.floor((available-bound*200)/600))
+  const reserve=bound*200+max*600
+  const request={model,reasoning:{effort},service_tier:'default',store:false,text:{format:responseFormat(id)},max_output_tokens:max,input:[{role:'user',content}]}
+  guard()
+  if(max<(/-turn\d$/.test(id)?512:1200)||!canAfford(account,approval.active,approval.limitCents,reserve)){
+    console.log('BUDGET_LIMIT')
+    process.exitCode=4
+  }else{
+    append({state:'reserved',cost:reserve,model,effort,tier:'default',bound,max:+max,files})
+    try{guard()}catch(e){append({state:'rejected',cost:0,reason:'Stopped before sending'});throw e}
+    const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json',
+      Authorization:'Bearer '+key},body:JSON.stringify(request),redirect:'error',signal:AbortSignal.timeout(300000)})
+    const j=await response.json()
+    if(!response.ok){
+      if([400,401,403,404,429].includes(response.status)&&!j.usage)
+        append({state:'rejected',cost:0,status:response.status,code:j.error?.code,model,effort})
+      process.exitCode=3
+    }else{
+      const u=j.usage,d=u?.input_tokens_details,read=d?.cached_tokens??0,write=d?.cache_write_tokens??0
+      const w=d?.cache_write_tokens_details,short=w?.ttl_30m_tokens??0,long=w?.ttl_12h_tokens??0
+      const usageOK=[u?.input_tokens,u?.output_tokens,read,write,short,long].every(n=>Number.isSafeInteger(n)&&n>=0)&&
+        read+write<=u.input_tokens&&short+long===write&&u.input_tokens<=bound&&u.output_tokens<=+max
+      const cost=usageOK?(u.input_tokens-read-write)*80+read*4+short*100+long*200+u.output_tokens*400:reserve
+      const ok=usageOK&&(j.model===model||j.model?.startsWith(model+'-'))&&j.service_tier==='default'&&
+        (!j.reasoning?.effort||j.reasoning.effort===effort)&&cost<=reserve
+      append({state:ok?'accounted':'hold',cost:ok?cost:Math.max(reserve,cost),model:j.model,tier:j.service_tier,
+        effort:j.reasoning?.effort||effort,status:j.status,usage:u,usd:ok?cost/1e7:null,
+        total:(archived+account.ledger.reduce((n,row)=>n+row.cost,0)+(ok?cost:Math.max(reserve,cost)))/1e7})
+      assert(ok)
+      const answer=j.output.filter(x=>x.type==='message').flatMap(x=>x.content.filter(c=>c.type==='output_text').map(c=>c.text)).join('\n')
+      if(!answer.trim()||answer.includes(key))throw Error('No usable reply')
+      fs.writeFileSync(id+'.md',answer,{flag:'wx'})
+    }
+  }
+}finally{fs.closeSync(lock);fs.unlinkSync('budget.lock')}

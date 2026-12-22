@@ -1,0 +1,44 @@
+[
+  {
+    "tactic": "charge",
+    "file": "postDirect20.jsonl",
+    "kills": [
+      16,
+      0,
+      0
+    ],
+    "wipes": 16,
+    "stalls": 0,
+    "count": 16,
+    "reachedLast": 0,
+    "food": 1408
+  },
+  {
+    "tactic": "cover",
+    "file": "postCover20.jsonl",
+    "kills": [
+      16,
+      0,
+      0
+    ],
+    "wipes": 16,
+    "stalls": 0,
+    "count": 16,
+    "reachedLast": 0,
+    "food": 1407
+  },
+  {
+    "tactic": "dodge",
+    "file": "postCast20.jsonl",
+    "kills": [
+      16,
+      16,
+      15
+    ],
+    "wipes": 1,
+    "stalls": 0,
+    "count": 16,
+    "reachedLast": 16,
+    "food": 1207
+  }
+]

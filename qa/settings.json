@@ -1,6 +1,9 @@
 {
   "paused": true,
   "runLimitCents": 100,
-  "maxScenarios": 10,
-  "focus": "Check post-overhaul progression, combat and UI. Keep balance and design for owner review."
+  "defaultSuite": "checkup",
+  "reasoning": "medium",
+  "defaultPersona": "new",
+  "maxDecisions": 3,
+  "focus": "Prioritize player impact. Use solo and private realm evidence. Keep balance and design for owner review. Never infer a defect from an intended hard fight."
 }

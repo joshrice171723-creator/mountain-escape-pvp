@@ -93,7 +93,7 @@ if(matrix)assert(level<=99&&(level===keep.minCombat||size===1||(size===5&&index=
 const tier=!matrix?option('TIER',5,1,true):level===keep.minCombat?entryTier[index]:
   MATERIALS.findLast(m=>m.level<=level).tier
 const meals=matrix?20:option('FOOD',20,0,true),meal=matrix?mealAt(level):'food'
-const runes=soloSearch?6000:matrix?600:option('RUNES',600,1,true)
+const runes=soloSearch?4800:matrix?600:option('RUNES',600,1,true)
 const arrows=soloSearch?2400:matrix?400:option('ARROWS',400,1,true)
 const modifiers=group=>({
   hp:option(group+'_HP',1,.01),
@@ -148,13 +148,12 @@ function prepare(realm,party,id,i){
   if(weapon!=='sword')g.bag.push(...Array(weapon==='bow'?arrows:runes).fill(weapon==='bow'?'arrow':'rune'))
   if(weapon==='sword'&&style!=='melee')g.bag.push('bow'+tier,...Array(arrows).fill('arrow'))
   g.bag.push(...Array(meals).fill(meal))
-  assert(g.usedSlots(g.bag)<=PACK_SIZE)
+  assert(g.usedSlots(g.bag)<=PACK_SIZE&&g.bag.length<=10000)
   assert(!h.inactive&&!h.immortal&&!g.testUnlock)
   assert.equal(h.level,level)
   assert.equal(h.style,ITEMS[weapon+tier].style)
   h.hp=h.maxHp
   Object.assign(h,nearestGrid(h,entry.x,entry.z))
-  assert(g.enterGate(entry.id))
   return g
 }
 export function trial(seed,observe){
@@ -168,6 +167,8 @@ export function trial(seed,observe){
     iceMembers:new Set(party),fireKeys:index===8?new Set(party):new Set()
   }:{})
   const team=[...party].map((id,i)=>prepare(realm,party,id,i))
+  // Reserve seats only after every profile is connected, equipped and eligible.
+  for(const g of team)assert(g.enterGate(entry.id))
   const combatXP=g=>['attack','strength','ranged','magic','defence','hitpoints','prayer'].reduce((sum,k)=>sum+g.skillXP[k],0)
   const initial=team.map(combatXP)
   const loadout=team.map(g=>{
@@ -246,7 +247,7 @@ export function trial(seed,observe){
       if(trace&&focus)console.log('fight',t,focus.name,focus.id,focus.x,focus.z,attackers.length)
     }
     const assignment=mechanic(r,live,venn)
-    const warned=tactics==='team'?r.monsters.flatMap(a=>a.warning?.circles||[]):[]
+    const warned=tactics==='team'?r.monsters.filter(a=>a.hp>0&&a.floor===dungeonFloor(live[0].hero.x,live[0].hero.z)).flatMap(a=>a.warning?.circles||[]):[]
     const lane=tactics==='direct'?null:lanes.find(c=>{
       if(c.floor!==dungeonFloor(live[0].hero.x,live[0].hero.z)||!live.some(g=>distance(g.hero,c)<23))return false
       if((laneStart.get(c)||0)>0&&t-laneStart.get(c)>195)return false
@@ -296,8 +297,8 @@ export function trial(seed,observe){
   const living=alive().length
   if(trace)console.log('end',JSON.stringify(report()),[...r.used])
   const evidence=record.evidence()
-  const cache=milestone.some(([,name])=>name==='Ledger cache')
-  const cleared=index===7?cache:next===route.length&&living>0
+  const cache=milestone.some(([,name])=>name==='Ledger cache')||index===7&&!!r.cache?.count&&team.some(g=>g.bag.includes('sealFragment'))
+  const cleared=index===7?cache:(next===route.length||next===route.length-1&&completeStep(r,route[next],alive()))&&living>0
   const win=cleared
   const stall=!win&&next<route.length&&living>0
   assert.equal(deaths.length,team.length-living,'Missing or duplicate fatal event')

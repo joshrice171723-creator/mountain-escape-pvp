@@ -366,3 +366,8 @@ Private source only. The owner stopped this pass after the game mechanics. V.91 
 - Training. Use actual damage and the stance at release. A paid spell earns its cast XP once for the player or a trained rival, even on a miss. Trained XP uses twelfths. Level 99 needs 1,303,444 XP. Starting HP is 10, trained HP caps at 99 and each PvP Hitpoints point gives one more HP. Keep PvP allocations separate from combat level.
 - Source review and syntax parsing only. No tests, API work, build or promotion for this pass. Practical training time, special timing under play, protection and freeze behaviour, dungeon outcomes and old-save compatibility still await owner-authorized QA. Older evidence predates these edits. Dashboard work remains separate and paused.
 - Baselines: https://oldschool.runescape.wiki/w/Mithril_equipment and https://github.com/weirdgloop/osrs-dps-calc/blob/main/cdn/json/equipment.json for equipment. https://oldschool.runescape.wiki/w/Experience for base thresholds. Mountain Escape keeps its own combat rules and accelerated thresholds.
+
+
+## 2026-12-22T05:33:42Z | QA Headquarters V.92 manual setup
+
+Private gameplay remains V.91. The unpromoted V.92 source is the QA target. The Windows PrivateGit/snapshot/qa desk uses the pinned host and disposable characters. Start only after owner confirmation in the desk. Keep all testing, billing, builds and deployment paused at handoff. The owner selects the plan and dollar cap. Preserve the existing ledger. Read qa and HANDOFF.md in the private repository. Prior outcomes belong to the earlier combat source. Static checks only. End-to-end QA, practical training times and real multiplayer performance remain unmeasured.

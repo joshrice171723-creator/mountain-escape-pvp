@@ -1,5 +1,11 @@
 # Private development handoff
 
+## V.92 QA Headquarters · 2026-12-22
+
+Prepared the local Chrome dashboard and the pinned private game controller. This is a setup checkpoint. No new game runs, builds, OpenAI API calls or promotions. Use [README.md](README.md) for one owner-confirmed session. The $5 cumulative ceiling still includes the earlier charges.
+
+The game source matches the V.92 combat checkpoint. Two dungeon fixture files now preserve party entry, encounter identities and supplies. Private V.91 remains deployed. Keep all pre-overhaul evidence separate. The new controller and reports have had static inspection only. The first owner-started run is the end-to-end qualification. The QA agent reports issues. Codex and the owner handle source changes and release separately.
+
 ## V.92 combat source checkpoint / 2026-12-22T04:55:41Z
 
 The owner stopped work at the game mechanics. QA, API spending, builds and promotion remain paused. V.91 is the last private build at revision d8f6e387-0ca9-4726-ade1-a115d1dbb7b7. A source checkpoint does not change the playable game.

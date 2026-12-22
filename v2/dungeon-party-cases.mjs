@@ -106,7 +106,7 @@ export function approach(g,p,r){
 // optional. Opening its Ledger cache is the primary completion condition.
 export function tracker(r,team,ordered){
   const log=ordered.map((a,i)=>({
-    number:i+1,total:ordered.length,name:a.name.replace(/^M\d+ /,''),level:a.level,floor:a.floor,
+    id:a.encounterId,actorId:a.id,number:i+1,total:ordered.length,name:a.name.replace(/^M\d+ /,''),level:a.level,floor:a.floor,
     optional:r.d.index===7,entered:null,killed:null,lowest:a.maxHp,maximum:a.maxHp
   }))
   const mobs=new Map()

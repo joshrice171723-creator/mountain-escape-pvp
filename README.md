@@ -1,16 +1,36 @@
 # Mountain Escape PvP
 
-Private game source and Windows client in **v2**. The **game-lab** folder holds the cloud gameplay drivers. **qa** contains the review dashboard and the one-session agent. Read [the current handoff](HANDOFF.md) before changing the game. GitHub contains a snapshot of the pinned host, not a live two-way filesystem. 
+The pinned cloud host holds the game source. The private repository holds the corresponding snapshot in **v2**, the shared drivers in **game-lab**, and the local dashboard in **qa**. Read [the handoff](HANDOFF.md) before editing.
 
-## Opening the desk
-Use PowerShell from this repository with Node 24. Run `pwsh -File qa/Dashboard.ps1` and open [the local dashboard](http://127.0.0.1:48761/). It listens only on this computer. Closing the server stops access. Historical results and pictures live in qa/history. New run records stay in ignored qa/local files. Opening the desk cannot start tests.
+## Run one private QA session
 
-## After the owner ends the hold
-1. Reconcile the current cloud v2 and game-lab source with main. Review all differences, include new dependencies, commit and verify the private remote. Do not restore an old game from this snapshot. Record the deployed baseline separately. Only use a clean, release-ready source without other unpublished changes. Approving an update rebuilds the whole source.
-2. Verify the pinned MepCloud helper and fingerprint, GitHub CLI identity, current API prices, remaining authorization, and the local user-scoped OPENAI_API_KEY. Keep credentials off the game host. The model is gpt-6.3-astra, low effort and default speed. See [OpenAI model pricing](https://developers.openai.com/api/docs/models/gpt-6.3-astra). Cost estimates use $8 input, $10 standard cache writes, $0.40 cached reads and $40 output per million tokens. The meter reserves more before each request. It can stop early. The $5 cumulative limit includes $0.259306 from the original session. Preserve ledger.jsonl across moves. Do not run parallel copies or delete a hold after an ambiguous connection failure.
-3. Only after owner authorization, copy qa/settings.json to qa/local/settings.json and set paused to false there. Restart the desk if necessary. Run `pwsh -File qa/Run.ps1` once. No schedules. Keep Windows, the shell and pinned cloud session available. Codex chat does not have to remain open. Pausing prevents further work at the next guard. A request already sent cannot be recalled.
-4. The planner picks bounded checks. The controller limits tests to the fixed catalog and asks Astra for follow-ups and a report. Only a measured skill filter wrapping failure can currently produce a CSS proposal. An independent API request reviews it. Other cases remain findings. Results of the old combat tests do not trigger repairs. No models can issue shell commands.
-5. Review the proposed change, desktop and mobile measurements, images, reviewer notes and release number. Reject it or select **Approve & publish privately** and confirm. This is a local single-owner tool. Anyone with access to the unlocked local browser can use it. Approval rechecks the branch, cloud fingerprint, release ID and proof. A stale candidate needs a new run. The private update can restart play. Never deploy concurrently. Only a successful served check counts as verified.
-6. If publishing stops, check the active revision, source and the release record before retrying. The private build and GitHub are separate transactions. If GitHub fails after promotion, reconcile the existing live revision without republishing. The original CSS is retained in the staging folder. No automatic rollback after promotion starts. For a rollback use the previous source in a newly numbered private build.
+1. Open **Mountain Escape PvP - QA Dashboard** on the desktop. The shortcut opens [QA Headquarters](http://127.0.0.1:48761/) in Chrome.
+2. Choose **Play the game** and a player profile. Choose **Medium** for the first run.
+3. Enter the maximum for this session. The default is $1.00. The limit is a ceiling.
+4. Choose **Start QA**. Read the plan and confirm the amount. Opening the desk alone cannot start a session.
+5. Keep Windows awake with the cloud connection available. **Stop** blocks new work. The current action or request can finish.
+6. Open **Agent activity** for decisions, **Bug tracker** for evidence and **Budget** for charges and holds. Reopen earlier reports in **Version history**.
 
-The approval path is implementation pending live qualification. Its first trial should use an isolated private environment after the combat hold. No Steam or public publishing.
+The Start menu shortcut is **Mountain Escape QA Desk**. Run `pwsh -File qa/Dashboard.ps1` if you relocate this checkout. Node 24, PowerShell, Git, GitHub CLI, Chrome and the pinned MepCloud helper must be available. The OpenAI key stays in the Windows user environment. The desk reads only a presence flag. The agent sends requests from Windows after confirmation.
+
+## Scope
+
+The director selects the relevant roles. One GPT-6.3 Astra request can cover several specialties. A separate request reviews findings, large comparisons and fixed issues. The interactive player receives the actual character state and available actions. It chooses short sequences and adjusts after each outcome. Repeated movement, combat ticks, long comparisons and scenario measurements run in game code on the pinned host. They do not require a request per attack.
+
+- **Play the game** uses up to three decisions per session. Hunter and team profiles use disposable Realm players. Other profiles use Solo.
+- **Recent changes** focuses on affected systems using saved Git revisions. It excludes large dungeon sweeps. With no baseline, it starts a short character session.
+- **Combat & leveling** starts at levels 1–50, then examines higher levels. Timed windows measure sample rates. They cannot establish total time to 99.
+- **Graphics, HUD & speed** uses a disposable Solo build, Chromium layouts and camera views. The gallery keeps captures. The API reviews selected frames within budget. Host timing does not predict a specific PC or phone.
+- **Economy & crafting** and **Multiplayer** use isolated game logic. Steam matchmaking, remote clients and packet loss need separate qualification.
+- **Dungeon comparison** covers all nine minimum entry levels, 1, 3 and 5 players, three tactics, and 16 attempts per combination. Wipes, route stalls and invalid setups are separate.
+- **Solo first clears** increases each style by one level after a loss and stops at the first clear. A broken trial stops that search. Level 99 is the ceiling. Ashen Vault ends at the Ledger cache.
+- **Full V.92 QA** includes all areas, one selected player profile and both dungeon plans. It can take hours.
+- **Retest a fix** requires a Fixed issue with saved evidence. It reuses the recorded job, player actions or single dungeon attempt. The independent reviewer checks the original expectation. The owner closes verified issues.
+
+## Cost and safety
+
+The desk uses `gpt-6.3-astra` at Standard speed. It reserves an upper estimate before each request. Smaller limits may stop a session before the final report. The cumulative $5 ceiling includes $0.259306 of historical usage and never renews automatically. Estimates use response token counts and the [model rates](https://developers.openai.com/api/docs/models/gpt-6.3-astra). Preserve the local ledger and resolve uncertain receipts before another run. Never run a separate copy against the same allowance.
+
+The repository must be private, clean and in sync with main. Check the deployed version separately. If the source changes, reconcile from the pinned cloud source first and reopen the desk. Do not restore the cloud from an older checkout. Only the isolated visual stage may build during QA. The QA agent cannot change the game, deploy a build or use real player saves. There is no recurring schedule.
+
+Current evidence stays on this computer in ignored files under **qa/local** and **qa/qa-***. Earlier reports are under **qa/history**. Preserve **qa/ledger.jsonl** during any transfer. A temporary host can expire. Keep the Windows controller running for the session.

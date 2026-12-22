@@ -1,9 +1,78 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mountain Escape · QA desk</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0d131b;color:#f2f0e8;font:15px/1.55 "Segoe UI",sans-serif;--gold:#edbf79;--dim:#a3b3c7;--edge:#293644;--bg:#151f2b}button,select,input{font:inherit;color:inherit;cursor:pointer}button,select,input{background:#202f40;border:1px solid #37485c;padding:8px 14px;border-radius:7px}button:hover,button:focus-visible{border-color:var(--gold);color:var(--gold)}a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}header{display:flex;align-items:center;gap:15px;border-bottom:1px solid var(--edge);padding:16px 5%;background:#101923}header b{font:700 19px Georgia;letter-spacing:1px}header small{display:block}small,.muted{color:var(--dim)}.tag,small{font:600 11px/1.6 "Segoe UI",sans-serif;letter-spacing:1.3px;text-transform:uppercase}.tag{color:var(--gold)}.push{margin-left:auto}main{max-width:1430px;padding:24px 5% 60px;margin:auto}h1,h2,h3,p{margin:0 0 10px}h1{font:normal clamp(28px,4vw,45px) Georgia}h2{font:normal 25px Georgia}h3{font-size:17px}.hero{overflow:hidden;position:relative;background:linear-gradient(100deg,#162333 25%,#334c62 74%,#c89265);padding:28px;border-radius:13px;border:1px solid #405365}.hero svg{position:absolute;right:0;bottom:0;height:100%;width:64%;opacity:.92}.hero div{position:relative;max-width:64%;text-shadow:0 1px 6px #12202f}.hero p{color:#cbd6e1;margin:0}.line,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav{border-bottom:1px solid var(--edge);margin:14px 0 24px;gap:18px}nav button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 1px;color:#acbed0;font-weight:600}nav button.on{color:var(--gold);border-color:var(--gold)}.stats,.cards,.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0 24px}.cols{grid-template-columns:1.5fr 1fr}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.box,article,details{padding:18px;background:var(--bg);border:1px solid var(--edge);border-radius:10px;min-width:0}.stats strong{display:block;font-size:30px;font-weight:550;letter-spacing:-1px}.stats .box{padding:15px 19px}.stats .muted{font-size:13px}article{overflow:hidden;padding:0}article div{padding:15px}article img{display:block;object-fit:cover;object-position:top;width:100%;aspect-ratio:1.95}article button{padding:0;border:none;background:none;text-align:left;width:100%}article h3{margin:6px 0}article p{font-size:14px;color:#becad9}.row{border-top:1px solid var(--edge);padding:12px 0;display:flex;gap:12px;align-items:center}.row:last-child{padding-bottom:0}.row b{display:block}.row span{font-size:13px}.bar{height:8px;overflow:hidden;background:#314051;border-radius:10px;margin:6px 0 16px}.bar i{background:#e5b06c;display:block;height:100%}.blue{color:#8ac9f6}.red{color:#ff9f86}details{margin:10px 0}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Consolas,monospace;color:#cad7e7}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:11px;border-bottom:1px solid var(--edge)}th{color:#9daec2;font-size:13px}.scroll{overflow:auto}dialog{width:min(1120px,95%);color:inherit;border:1px solid #4a6078;border-radius:12px;background:#141e29}dialog::backdrop{background:#040b14dd}dialog img{display:block;max-width:100%;margin:auto}footer{margin:26px 0;color:var(--dim);font-size:13px}.primary{background:var(--gold);color:#161e29;font-weight:600}.primary:hover{background:#fff;color:#161e29}.warning{border-left:3px solid var(--gold);padding:12px 16px;background:#24252a;margin:16px 0}button:disabled{opacity:.55;cursor:default}
-@media(max-width:940px){.stats,.cards{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}header a{display:none}.hero div{max-width:90%}}@media(max-width:590px){.cards{grid-template-columns:1fr}nav{gap:9px;font-size:13px}.hero{padding:16px}.hero div{max-width:100%}.hero svg{opacity:.32}.stats{gap:8px}.stats .box{padding:10px}header b{font-size:15px}header{gap:8px}.stats strong{font-size:25px}main{padding:16px 4%}header select{max-width:140px}}
-</style>
-<header><svg width="46" height="46" viewBox="0 0 50 50" fill="none" stroke="#efbc76" stroke-width="2"><path d="M4 6L25 2 46 6V28Q44 38 25 48Q6 38 4 28Z"/><path d="M7 30L18 15 22 21 29 10 43 30M16 33L29 15 32 25 36 24M17 37H33"/></svg><div><b>Mountain Escape PvP</b><small>Private QA desk</small></div><a class=push href="https://github.com/joshrice171723-creator/mountain-escape-pvp" target=_blank rel=noopener>Private GitHub</a><select id=chooser aria-label="Select report" class=push></select></header>
-<main><section class=hero><svg viewBox="0 0 750 190" preserveAspectRatio="none" aria-hidden=true><circle fill="#ffdc92" cx="556" cy="78" r="42"/><path fill="#627586" d="M139 170L305 50 405 112 461 54 557 116 676 28 750 106V191H139Z"/><path fill="#30475e" d="M76 191L245 109 276 121 404 17 545 148 613 70 750 135V191Z"/><path fill="#dbc9ab" d="M350 61L404 17 464 73 410 44 394 63 385 46ZM642 53L676 28 712 66 674 47 665 53 663 44Z"/><path fill="#182c3d" d="M0 191L188 142 283 164 395 91 540 173 693 81 750 104V191Z"/><path fill="#10202e" d="M200 190L389 153 468 177 750 133V191Z"/><g id=trees fill="#10202e"></g></svg><div id=hero></div></section>
-<nav id=nav></nav><div id=body></div><footer id=foot></footer></main><dialog id=zoom><button onclick="zoom.close()">Close ×</button><div id=photo></div></dialog>
-<script src="/dash.js"></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Mountain Escape QA Headquarters · V.92</title>
+  <link rel="icon" type="image/svg+xml" href="/crest.svg">
+  <link rel="stylesheet" href="/desk.css">
+  <link rel="stylesheet" href="/maps.css">
+  <script src="/dungeons.js" defer></script>
+  <script src="/dash.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#page">Skip to report</a>
+  <aside>
+    <div class="brand"><img src="/crest.svg" alt="" width="43" height="43"><div>Mountain Escape<span>PvP &nbsp; / &nbsp; QA Headquarters</span></div></div>
+    <nav id="nav" aria-label="QA desk"></nav>
+    <div id="sidefoot"><div id="connection" role="status">Connecting…</div><span id="foot"></span></div>
+  </aside>
+  <main>
+    <header>
+      <h1 id="page" tabindex="-1">Overview</h1>
+      <button id="back" data-go="overview" hidden>Run controls</button>
+      <label id="choice"><span>Report</span><select id="chooser" aria-label="Choose a report" disabled><option>Loading…</option></select></label>
+    </header>
+    <div id="offline" role="alert" hidden>Can’t reach the QA desk. Reopen it from your Windows shortcut.</div>
+    <section class="hero" aria-label="Run controls" id="controls">
+      <div class="flex">
+        <div class="state-icon" id="signal" aria-hidden="true"></div>
+        <h2 id="status" role="status">Loading QA status…</h2>
+      </div>
+      <p id="description">This desk runs tests only when you confirm.</p>
+      <div class="control-row">
+        <label for="suite" class="suite">What to test
+          <select id="suite" disabled><option value="checkup">Play the game</option>
+            <option value="changed">Recent changes</option>
+            <option value="combat">Combat &amp; leveling</option>
+            <option value="visual">Graphics, HUD &amp; speed</option>
+            <option value="economy">Economy &amp; crafting</option>
+            <option value="multiplayer">Multiplayer</option>
+            <option value="dungeons">Dungeon comparison</option>
+            <option value="solo">Solo first clears</option>
+            <option value="full">Full V.92 QA</option>
+            <option value="retest">Retest a fix</option></select>
+        </label>
+        <label id="playerPick" for="persona">Play as
+          <select id="persona" disabled>
+            <option value="new">New player</option><option value="casual">Casual player</option>
+            <option value="efficient">Efficient player</option><option value="wealth">Wealth builder</option>
+            <option value="hunter">PvP hunter</option><option value="skiller">Skiller</option>
+            <option value="completionist">Completionist</option><option value="team">Team player</option>
+          </select>
+        </label>
+        <label id="targetPick" for="target" hidden>Fixed issue<select id="target" disabled></select></label>
+        <label for="effort">Astra reasoning
+          <select id="effort" disabled><option value="medium">Medium</option><option value="high">High</option></select>
+        </label>
+        <label for="limit">Max per run
+          <span class="dollars">$<input type="text" id="limit" inputmode="decimal" maxlength="7" autocomplete="off" aria-describedby="remaining warning" disabled></span>
+        </label>
+        <button class="primary" id="start" disabled>Start QA</button>
+        <button id="stop" disabled>Stop</button>
+      </div>
+      <div id="remaining"></div>
+      <div id="warning" role="alert"></div>
+    </section>
+    <div id="plan"></div>
+    <div id="body" aria-live="off"><p class="loading">Loading local reports…</p></div>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <div class="modal-head"><h2 id="modal-title"></h2><button aria-label="Close" id="close"></button></div>
+    <div id="detail"></div>
+    <div class="actions" id="actions"></div>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

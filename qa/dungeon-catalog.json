@@ -1,0 +1,407 @@
+[
+  {
+    "dungeon": 4,
+    "name": "Blackpine Keep",
+    "level": 20,
+    "bosses": [
+      {
+        "id": "M12R-1-G3",
+        "floor": 1,
+        "name": "M1 Gaoler Tarn",
+        "level": 36
+      },
+      {
+        "id": "M12R-2-G3",
+        "floor": 2,
+        "name": "M2 Captain Vey",
+        "level": 43
+      },
+      {
+        "id": "M12R-3-G2",
+        "floor": 3,
+        "name": "Marshal Venn",
+        "level": 54
+      }
+    ],
+    "recommended": "25–35",
+    "mobs": [
+      {
+        "name": "Pine sentries",
+        "level": 21
+      },
+      {
+        "name": "Cell rats",
+        "level": 23
+      },
+      {
+        "name": "Bolt crews",
+        "level": 26
+      },
+      {
+        "name": "Iron wardens",
+        "level": 29
+      }
+    ]
+  },
+  {
+    "dungeon": 1,
+    "name": "Emberwatch",
+    "level": 30,
+    "bosses": [
+      {
+        "id": "M12S-1-G3",
+        "floor": 1,
+        "name": "Kilnmaster Orr",
+        "level": 57
+      }
+    ],
+    "recommended": "34–42",
+    "mobs": [
+      {
+        "name": "Coal mites",
+        "level": 31
+      },
+      {
+        "name": "Cinder dogs",
+        "level": 33
+      },
+      {
+        "name": "Slag trolls",
+        "level": 37
+      },
+      {
+        "name": "Cinderlings",
+        "level": 38
+      },
+      {
+        "name": "Kiln adepts",
+        "level": 40
+      }
+    ]
+  },
+  {
+    "dungeon": 2,
+    "name": "Thornwatch",
+    "level": 38,
+    "bosses": [
+      {
+        "id": "M12O-1-G3",
+        "floor": 1,
+        "name": "Thornwarden",
+        "level": 64
+      }
+    ],
+    "recommended": "42–50",
+    "mobs": [
+      {
+        "name": "Briar kits",
+        "level": 39
+      },
+      {
+        "name": "Thorn beetles",
+        "level": 41
+      },
+      {
+        "name": "Bark guards",
+        "level": 44
+      },
+      {
+        "name": "Briar scouts",
+        "level": 46
+      },
+      {
+        "name": "Nettle wolves",
+        "level": 48
+      }
+    ]
+  },
+  {
+    "dungeon": 6,
+    "name": "Dusk Court",
+    "level": 45,
+    "bosses": [
+      {
+        "id": "M12T-2-G3",
+        "floor": 2,
+        "name": "M1 Cantor Iri",
+        "level": 64
+      },
+      {
+        "id": "M12T-2-G4",
+        "floor": 2,
+        "name": "M2 Silent Judge",
+        "level": 70
+      },
+      {
+        "id": "M12T-3-G1",
+        "floor": 3,
+        "name": "The Last Juror",
+        "level": 76
+      }
+    ],
+    "recommended": "50–58",
+    "mobs": [
+      {
+        "name": "Drowned ushers",
+        "level": 51
+      },
+      {
+        "name": "Veil archers",
+        "level": 54
+      },
+      {
+        "name": "Choir shades",
+        "level": 57
+      },
+      {
+        "name": "Court duelists",
+        "level": 60
+      }
+    ]
+  },
+  {
+    "dungeon": 3,
+    "name": "Juniper Gate",
+    "level": 52,
+    "bosses": [
+      {
+        "id": "M12P-1-G3",
+        "floor": 1,
+        "name": "Sluice Keeper",
+        "level": 82
+      }
+    ],
+    "recommended": "56–64",
+    "mobs": [
+      {
+        "name": "Reed eels",
+        "level": 54
+      },
+      {
+        "name": "Mill thieves",
+        "level": 56
+      },
+      {
+        "name": "Lock keepers",
+        "level": 59
+      },
+      {
+        "name": "Mill eels",
+        "level": 61
+      },
+      {
+        "name": "Foam vipers",
+        "level": 63
+      }
+    ]
+  },
+  {
+    "dungeon": 7,
+    "name": "Ashen Vault",
+    "objective": "Ledger cache",
+    "level": 60,
+    "bosses": [
+      {
+        "id": "M12M-1-G22",
+        "optional": true,
+        "floor": 1,
+        "name": "Cinder magistrate",
+        "level": 94
+      }
+    ],
+    "recommended": "65–74",
+    "mobs": [
+      {
+        "name": "Ash jackals",
+        "level": 71
+      },
+      {
+        "name": "Kennel scouts",
+        "level": 72
+      },
+      {
+        "name": "Coin mimics",
+        "level": 74
+      },
+      {
+        "name": "Lock wardens",
+        "level": 75
+      },
+      {
+        "name": "Vault guards",
+        "level": 77
+      },
+      {
+        "name": "Barracks relief",
+        "level": 77
+      },
+      {
+        "name": "Seal thieves",
+        "level": 78
+      },
+      {
+        "name": "Revenue scouts",
+        "level": 78
+      },
+      {
+        "name": "Pay escort",
+        "level": 78
+      },
+      {
+        "name": "Oath mages",
+        "level": 80
+      },
+      {
+        "name": "Prism watchers",
+        "level": 80
+      }
+    ]
+  },
+  {
+    "dungeon": 0,
+    "name": "The Rift",
+    "level": 68,
+    "bosses": [
+      {
+        "id": "M12Q-1-G5",
+        "floor": 1,
+        "name": "Prism Warden",
+        "level": 106
+      }
+    ],
+    "recommended": "72–81",
+    "mobs": [
+      {
+        "name": "Shardlings",
+        "level": 71
+      },
+      {
+        "name": "Hollow scouts",
+        "level": 74
+      },
+      {
+        "name": "Shardlings",
+        "level": 76,
+        "wave": "Resonator"
+      },
+      {
+        "name": "Echo archers",
+        "level": 78
+      },
+      {
+        "name": "Rift hounds",
+        "level": 82
+      },
+      {
+        "name": "Echo wisps",
+        "level": 82
+      }
+    ]
+  },
+  {
+    "dungeon": 5,
+    "name": "Icefall",
+    "level": 75,
+    "bosses": [
+      {
+        "id": "M12U-2-G3",
+        "floor": 2,
+        "name": "M1 Rimehorn",
+        "level": 120
+      },
+      {
+        "id": "M12U-2-G4",
+        "floor": 2,
+        "name": "M2 Pale Wyrm",
+        "level": 129
+      },
+      {
+        "id": "M12U-3-G1",
+        "floor": 3,
+        "name": "M3 Glass Herald",
+        "level": 138
+      },
+      {
+        "id": "M12U-4-G1",
+        "floor": 4,
+        "name": "Choir Matriarch",
+        "level": 150
+      }
+    ],
+    "recommended": "80–90",
+    "mobs": [
+      {
+        "name": "Ice spiders",
+        "level": 101
+      },
+      {
+        "name": "Frost skeletons",
+        "level": 105
+      },
+      {
+        "name": "Glacier giants",
+        "level": 111
+      },
+      {
+        "name": "Ice dragons",
+        "level": 116
+      }
+    ]
+  },
+  {
+    "dungeon": 8,
+    "name": "Ashfall",
+    "level": 85,
+    "bosses": [
+      {
+        "id": "M12V-1-G3",
+        "floor": 1,
+        "name": "M1 Coalmaw",
+        "level": 130
+      },
+      {
+        "id": "M12V-2-G3",
+        "floor": 2,
+        "name": "M2 Brass Widow",
+        "level": 142
+      },
+      {
+        "id": "M12V-2-G4",
+        "floor": 2,
+        "name": "M3 Red Bishop",
+        "level": 154
+      },
+      {
+        "id": "M12V-3-G2",
+        "floor": 3,
+        "name": "M4 Ash Regent",
+        "level": 166
+      },
+      {
+        "id": "M12V-4-G1",
+        "floor": 4,
+        "name": "Crown of Cinders",
+        "level": 180
+      }
+    ],
+    "recommended": "90–99",
+    "mobs": [
+      {
+        "name": "Ember husks",
+        "level": 112
+      },
+      {
+        "name": "Hellhounds",
+        "level": 115
+      },
+      {
+        "name": "Pyre knights",
+        "level": 118
+      },
+      {
+        "name": "Rune drakes",
+        "level": 120
+      }
+    ]
+  }
+]
