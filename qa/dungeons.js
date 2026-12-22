@@ -2,7 +2,7 @@
 window.DungeonReview=(()=>{
   const tactics={charge:'Charge',cover:'Safe spots',dodge:'Safe spots + dodges'}
   const styles={melee:'Melee',ranged:'Ranged',magic:'Magic',hybrid:'Hybrid'}
-  const sizes={1:'Solo',3:'3 players',5:'5 players'}
+  const sizes={1:'Solo',2:'2 players',3:'3 players',4:'4 players',5:'5 players'}
   const colors=['#84d9ff','#ffcf7b','#c7a3ff','#ff9fd6','#a4e0cb']
   const el=id=>document.getElementById(id)
   let root,ui,ctx,run,rows=[],solo=false,dungeonId=4,size=5,column='',bossId='',choice=null,marker=0,cache='',generation=0
@@ -11,11 +11,19 @@ window.DungeonReview=(()=>{
   const name=x=>String(x).replace(/^M\d+ /,'')
   const stamp=tick=>{const s=Math.floor(tick*.6);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
   const option=(id,label,on)=>'<option value="'+text(id)+'" '+(on?'selected':'')+'>'+text(label)+'</option>'
-  const catalog=()=>run?.catalog||ctx.catalog
+  function custom(){
+    if(run?.custom)return run.custom
+    const t=run?.retest&&!solo&&rows[0]
+    return t?{dungeon:t.dungeon,levels:t.startingLevels||Array(t.size).fill(t.level),tactics:[t.tactic],attempts:1}:null
+  }
+  const catalog=()=>{
+    const all=run?.catalog||ctx.catalog,p=custom()
+    return p?all.filter(x=>x.dungeon===p.dungeon):all
+  }
   const recordKey=()=>run?.id?run.id+'/'+(run.part||''):'plan-'+(solo?'solo':'dungeons')
   const attempts=()=>'/attempts/'+encodeURIComponent(run.id)+(run.part?'/'+run.part:'')
   const dungeon=()=>catalog().find(d=>d.dungeon===dungeonId)||catalog()[0]
-  const columns=()=>solo?styles:tactics
+  const columns=()=>solo?styles:custom()?Object.fromEntries(custom().tactics.map(k=>[k,tactics[k]])):tactics
   const groupKey=t=>solo?t.style:t.tactic
   const label=t=>({clear:'Cleared',wipe:'Wipe',invalid:'Invalid',stall:'Route stalled'}[t.status]||'Unknown')
   const boss=(t,id)=>t.bosses?.find(b=>b.id===id)
@@ -25,20 +33,22 @@ window.DungeonReview=(()=>{
   const heading=(d,b,i)=>'Boss #'+(i+1)+' of '+d.bosses.length+' · '+name(b.name)+' · Lv '+b.level
   function planSection(){
     const n=catalog().length
-    const title=run?.retest?'Single attempt replay':solo?'First solo clears':'Dungeon comparison at entry level'
+    const p=custom()
+    const title=run?.retest?'Single attempt replay':p?'Custom dungeon':solo?'First solo clears':run?'Dungeon comparison at entry level':'Plan a dungeon run'
     const progress=solo?rows.length+' attempts saved':rows.length+' / '+run?.total+' saved'
     const action=run?ui.badge(progress,'blue'):
-      '<button class="link" data-choose="'+(solo?'solo':'dungeons')+'" '+(ctx.active?'disabled':'')+'>Choose this test '+ui.icon('arrow')+'</button>'
-    const guide=run?.retest?'This is a replay of one recorded attempt. It cannot establish a minimum level or clear rate.':solo?
+      '<button id="planDungeon" class="link" data-choose="'+(solo?'solo':'custom')+'" '+(ctx.active?'disabled':'')+'>'+(solo?'Choose solo search':'Set up this dungeon')+' '+ui.icon('arrow')+'</button>'
+    const guide=run?.retest?'This is a replay of one recorded attempt. It cannot establish a minimum level or clear rate.':p?
+      'The selected party starts each attempt with level-appropriate gear and food. Only the selected tactics appear.':solo?
       'Start at each dungeon’s minimum level. Increase the starting level by one until the first full clear or level 99. Each style uses safe spots and dodges.':
       'Every entrant starts at the dungeon’s minimum combat level. Solo uses the single-player game. Teams share a private Realm instance.'
     const rule=run?.retest?'Compare the outcome with the original issue.':solo?
       'Each cell shows the lowest successful start observed and the actual level at the kill or finish. Later kills on the same route do not replace the first. A single success says nothing about consistency.':
       'Each boss result counts kills out of valid starts, including route stalls. The second line shows how often the party reached that boss. Invalid attempts stay separate.'
-    return ui.panel(ui.head(title,action)+'<p>'+n+' dungeons · '+(solo?'Melee, ranged, magic and hybrid · One level at a time':'Solo, 3 and 5 players · 3 tactics · 16 attempts each')+'</p>'+
+    return ui.panel(ui.head(title,action)+'<p>'+text(p?DungeonPlan.describe(p,catalog()):run?.retest?'One recorded attempt.':solo?n+' dungeons · Melee, ranged, magic and hybrid · One level at a time':run?n+' dungeons · Solo, 3 and 5 players · 3 tactics · 16 attempts each':'Choose a dungeon and party size here. Set levels, tactics and attempts on the next screen.')+'</p>'+
       '<details><summary>How to read this report</summary><p class="caption">'+guide+'</p><p class="caption">'+rule+'</p>'+
       '<p class="caption">A tactic describes the plan. Check the map for actual actions. In Ashen Vault, opening the Ledger cache completes the run. The guardian is optional.</p></details>'+
-      (rows.length?overview():''))
+      (rows.length&&!p&&!run?.retest?overview():''))
   }
   function overview(){
     const summary=[]
@@ -54,11 +64,12 @@ window.DungeonReview=(()=>{
       ui.table(['Dungeon','Entry','Recommended',...(solo?[]:['Party']),...Object.values(columns()),'Saved','Invalid'],summary)+'</details>'
   }
   function controls(){
+    if(custom())return ''
     const picker='<label>Dungeon<select id="dungeon">'+catalog().map(d=>{
       const n=rows.filter(t=>t.dungeon===d.dungeon).length
       return option(d.dungeon,d.name+' · Lv '+d.level+(run?' · '+n+' saved':''),d.dungeon===dungeonId)
     }).join('')+'</select></label>'
-    const party='<div><span>Party size</span><div class="segments" role="group" aria-label="Party size">'+Object.entries(sizes).map(([id,n])=>
+    const party='<div><span>Party size</span><div class="segments" role="group" aria-label="Party size">'+Object.entries(sizes).filter(([id])=>!run||[1,3,5].includes(+id)).map(([id,n])=>
       '<button data-size="'+id+'" aria-pressed="'+(+id===size)+'">'+n+'</button>').join('')+'</div></div>'
     return '<div class="dungeon-controls">'+picker+(solo?'':party)+'</div>'
   }
@@ -112,19 +123,20 @@ window.DungeonReview=(()=>{
   }
   function matrix(d,groups){
     const list=groups.flatMap(g=>g.all)
+    const limit=custom()?.attempts??16
     const observed=list.filter(valid).flatMap(t=>[...(t.roster||[]),...(t.mobs||[])])
     const mobs=[...new Set([...(d.mobs||[]),...observed].sort((a,b)=>a.level-b.level).map(m=>m.name+' Lv '+m.level))]
     const objective=d.dungeon===7?'Ledger cache':'Full clear'
     const summary=ui.head(d.name,ui.badge('Entry level '+d.level,'gold'))+
       '<div class="tags">'+ui.badge('Recommended '+d.recommended,'blue')+text(solo?'Solo · Safe spots + dodges':sizes[size])+
-      ' · '+list.length+(solo?'':' / 48')+' saved</div>'+
+      (custom()?' · '+text(DungeonPlan.levels(custom())):'')+' · '+list.length+(solo?'':' / '+limit*groups.length)+' saved</div>'+
       '<p class="roster"><strong>Dungeon enemies</strong> '+text(mobs.join(' · '))+'</p>'+
       (d.dungeon===7?'<p class="objective">Open the Ledger cache to clear Ashen Vault. The guardian is optional.</p>':'')
     function outcome(title,fn){
       return '<tr class="totals"><th scope="row">'+title+'</th>'+groups.map(g=>'<td>'+text(g.all.length?fn(g):'—')+'</td>').join('')+'</tr>'
     }
     const stat=(title,fn)=>outcome(title,g=>g.starts.length?fn(g.starts):'—')
-    const totals=outcome('Attempts saved',g=>solo?g.all.length:g.all.length+' / 16')+
+    const totals=outcome('Attempts saved',g=>solo?g.all.length:g.all.length+' / '+limit)+
       outcome('Valid starts',g=>g.starts.length)+stat('Wipes',a=>a.filter(t=>t.status==='wipe').length)+
       stat('Route stalls',a=>a.filter(t=>t.status==='stall').length)+outcome('Invalid attempts',g=>g.all.length-g.starts.length)+
       stat('Player deaths',a=>count(a,'downs'))+stat('Meals eaten',a=>count(a,'food'))
@@ -147,6 +159,10 @@ window.DungeonReview=(()=>{
   function change(){
     stopPlayback();generation++;replay=null
     const d=dungeon()
+    if(!solo&&el('planDungeon')){
+      el('planDungeon').dataset.dungeon=d.dungeon
+      el('planDungeon').dataset.party=size
+    }
     if(!d.bosses.some(b=>b.id===bossId))bossId=''
     const groups=groupsFor(rows.filter(t=>t.dungeon===dungeonId&&(solo||t.size===size)))
     const group=groups.find(g=>g.key===column&&g.all.length)||groups.find(g=>g.all.length)
@@ -194,10 +210,12 @@ window.DungeonReview=(()=>{
       rows=loaded;cache=key
       if(newReport&&rows.length){dungeonId=rows[0].dungeon;if(!solo)size=rows[0].size}
     }
+    if(custom()){dungeonId=custom().dungeon;size=custom().levels.length}
+    else if(run&&!solo&&![1,3,5].includes(size))size=5
     dungeonId=dungeon().dungeon
     root.innerHTML=planSection()+ui.panel(controls()+'<div id="matrix"></div>')+'<div id="evidence" class="spaced"></div>'+
       (!solo&&archive?ui.head(report?'Earlier results from this checkup':'Earlier V.92 report · Different combat build')+archive:'')
-    el('dungeon').onchange=e=>{dungeonId=+e.target.value;choice=null;change()}
+    if(el('dungeon'))el('dungeon').onchange=e=>{dungeonId=+e.target.value;choice=null;change()}
     el('matrix').onclick=e=>{
       const b=e.target.closest('[data-boss]')
       if(!b||b.disabled)return
@@ -256,7 +274,7 @@ window.DungeonReview=(()=>{
       const t=await res.json()
       if(gen!==generation||!box.isConnected)return
       if(!t.frames?.length||!t.map?.tiles?.length||(t.seq!=null&&t.seq!==choice)||t.dungeon!==item.dungeon||t.size!==item.size||t.seed!==item.seed||
-        t.tactic!==item.tactic||t.level!==item.level||t.style!==item.style)throw Error()
+        t.tactic!==item.tactic||t.level!==item.level||t.style!==item.style||JSON.stringify(t.startingLevels)!==JSON.stringify(item.startingLevels))throw Error()
       replay=t
       const b=boss(t,bossId)
       const tick=b?.reached?(solo&&b.killed?b.tick:b.start):
@@ -279,7 +297,7 @@ window.DungeonReview=(()=>{
     const milestones=f.flatMap((frame,i)=>frame.events.filter(e=>/^(Engaged|Defeated|Completed)| down · /.test(e)).map(summary=>[i,summary]))
     const title=!bossId?'Full route':boss?.reached?name(boss.name)+(boss.killed?' defeated':' reached'):'Selected boss never reached'
     const jumps=[[0,'Entry'],...milestones,[f.length-1,'End · '+label(replay)]]
-    el('drawing').innerHTML='<div class="tags">'+ui.badge(title,boss?.killed?'blue':'gold')+text('Start Lv '+replay.level+' · '+tactics[replay.tactic])+'</div>'+
+    el('drawing').innerHTML='<div class="tags">'+ui.badge(title,boss?.killed?'blue':'gold')+text((custom()?DungeonPlan.levels(custom()):'Start Lv '+replay.level)+' · '+tactics[replay.tactic])+'</div>'+
       '<div class="map-controls"><select aria-label="Map floor" id="floor">'+option('auto','Follow party',true)+floors.map(n=>option(n,'Floor '+n,false)).join('')+'</select>'+
       '<button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Fit</button>'+
       '<button id="jumpDown">First death</button></div>'+

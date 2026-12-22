@@ -1,9 +1,11 @@
 // Sent via the pinned transport only after an explicit Start. Keep self-contained.
-module.exports=async function collect(config,fingerprint){
+module.exports=async function collect(config,fingerprint,normalize){
   const fs=require('node:fs'),cp=require('node:child_process'),os=require('node:os')
   const crypto=require('node:crypto'),assert=require('node:assert/strict'),zlib=require('node:zlib')
   const {id,expected,rev,driver,catalog,suite,styles,part,replay}=config
   const search=suite==='solo'
+  const custom=config.custom==null?null:normalize(config.custom,catalog)
+  if(custom)assert(!search&&!replay)
   assert(search||suite==='dungeons')
   assert(/^qa-\d{13}$/.test(id)&&os.hostname()==='e65e68413c84'&&process.cwd()==='/workspace/mep/v2')
   assert(part===undefined||part===suite)
@@ -33,14 +35,20 @@ module.exports=async function collect(config,fingerprint){
   }
   const jobs=[]
   if(replay!==undefined){
-    const {dungeon,size,tactic,seed,style,level,sourceSeq}=replay
+    const {dungeon,size,tactic,seed,style,level,sourceSeq,startingLevels}=replay
     const d=catalog.find(x=>x.dungeon===dungeon)
     assert(d&&Number.isSafeInteger(sourceSeq)&&sourceSeq>=0)
     assert(Number.isInteger(level)&&level>=d.level&&level<=99)
     if(search)assert(size===1&&tactic==='dodge'&&seed===1&&styles.includes(style))
-    else assert([1,3,5].includes(size)&&['charge','cover','dodge'].includes(tactic)&&
-      style===null&&level===d.level&&Number.isInteger(seed)&&seed>=1&&seed<=16)
-    jobs.push({d,size,tactic,seed,level,style})
+    else {
+      assert(style===null&&startingLevels.length===size&&startingLevels[0]===level)
+      normalize({dungeon,levels:startingLevels,tactics:[tactic],attempts:seed},catalog)
+    }
+    jobs.push({d,size,tactic,seed,level,style,startingLevels})
+  }else if(custom){
+    const d=catalog.find(x=>x.dungeon===custom.dungeon)
+    for(let seed=1;seed<=custom.attempts;seed++)for(const tactic of custom.tactics)
+      jobs.push({d,size:custom.levels.length,tactic,seed,level:custom.levels[0],style:null,startingLevels:custom.levels})
   }else if(search){
     // A chain has at most one job queued or running. Only its own valid loss
     // can schedule the next level. Earlier required kills remain replay evidence.
@@ -50,8 +58,8 @@ module.exports=async function collect(config,fingerprint){
     for(let seed=1;seed<=16;seed++)for(const d of catalog)for(const size of [1,3,5])
       for(const tactic of ['charge','cover','dodge'])jobs.push({d,size,tactic,seed,level:d.level,style:null})
   }
-  const one=({d,size,tactic,seed,level,style})=>new Promise(resolve=>{
-    const args={suite,dungeon:d.dungeon,size,tactic,seed,style,level}
+  const one=({d,size,tactic,seed,level,style,startingLevels=Array(size).fill(level)})=>new Promise(resolve=>{
+    const args={suite,dungeon:d.dungeon,size,tactic,seed,style,level,startingLevels}
     const invalid=reason=>({...args,name:d.name,entryLevel:d.level,status:'invalid',reason,bosses:[],frames:[]})
     const file=[d.dungeon,size,tactic,seed,style,level].join('-')
     const child=cp.execFile(process.execPath,[script,JSON.stringify(args)],{
@@ -62,12 +70,13 @@ module.exports=async function collect(config,fingerprint){
       if(err)return resolve(invalid(err.code==='ERR_CHILD_PROCESS_STDIO_MAXBUFFER'?'Replay size limit':err.killed?'Trial timed out':'Trial process failed'))
       try{
         const t=JSON.parse(stdout)
-        for(const [key,value] of Object.entries(args))assert.equal(t[key],value,'Trial identity mismatch')
+        for(const [key,value] of Object.entries(args))assert.deepEqual(t[key],value,'Trial identity mismatch')
         if(t.status==='invalid')return resolve(invalid(t.reason||'Missing evidence'))
         assert(['clear','wipe','stall'].includes(t.status),'Unknown outcome')
         assert(t.entryLevel===d.level&&t.name===d.name&&t.recommended===d.recommended,'Dungeon plan changed')
         assert(t.frames.length>0&&t.frames[0].players.length===size&&t.survivors+t.downs===size,'Missing party evidence')
-        assert(t.levels.length===size&&t.levels.every(n=>Number.isInteger(n)&&n>=level&&n<=99),'Invalid end levels')
+        assert(t.levels.length===size&&t.levels.every((n,i)=>Number.isInteger(n)&&n>=startingLevels[i]&&n<=99),'Invalid end levels')
+        assert(t.loadouts.length===size&&t.loadouts.every((p,i)=>p.level===startingLevels[i]),'Invalid starting levels')
         const mobKey=m=>m.name+' '+m.level
         assert.deepEqual(t.roster.map(mobKey).sort(),d.mobs.filter(m=>!m.wave).map(mobKey).sort(),'Enemy roster changed')
         assert(t.mobs.every(m=>d.mobs.some(x=>mobKey(m)===mobKey(x))),'Unexpected enemy')

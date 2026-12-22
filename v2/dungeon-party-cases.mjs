@@ -5,7 +5,10 @@ import {dungeonFloor} from './dungeons.js'
 import {vaultRails} from './ashen-hall/layout.js'
 import {combatDistance} from './combat-grid.js'
 
-export const partyRoles=size=>size===1?['sword']:size===3?['sword','bow','staff']:['sword','sword','bow','bow','staff']
+export const partyRoles=size=>[
+  null,['sword'],['sword','bow'],['sword','bow','staff'],
+  ['sword','sword','bow','staff'],['sword','sword','bow','bow','staff']
+][size]
 export const entryTier=[8,6,6,7,5,9,3,8,10]
 export function entryKit(weapon,level,tier){
   if(weapon==='sword')return ['plate','helm','legs','gloves','boots','cape','shield',weapon].map(k=>k+tier)

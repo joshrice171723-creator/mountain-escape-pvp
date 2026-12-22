@@ -8,6 +8,7 @@ import {createInterface} from 'node:readline'
 import assert from 'node:assert/strict'
 import collect from './dungeon-host.cjs'
 import {runId} from './control.mjs'
+import DungeonPlan from './dungeon-plan.cjs'
 
 const helper=path.join(os.homedir(),'.codex/tools/MepCloud.ps1')
 const runRemote=cmd=>spawn('pwsh.exe',['-NoProfile','-File',helper,'-Command','cd /workspace/mep/v2 && '+cmd],
@@ -33,6 +34,9 @@ function selectedCase(id,plan,suite,row){
   if(row===undefined)return
   assert(row&&row.suite===suite&&row.runId!==id,'Choose a saved attempt from a different run')
   const {dungeon,size,tactic,seed,style,level,seq}=row
+  assert(Number.isInteger(size)&&size>=1&&size<=5)
+  const startingLevels=row.startingLevels??Array(size).fill(level)
+  assert(startingLevels.length===size&&startingLevels[0]===level)
   const d=plan.find(x=>x.dungeon===dungeon)
   assert(d&&d.name===row.name&&d.level===row.entryLevel,'The dungeon or entry requirement changed')
   assert(Number.isSafeInteger(seq)&&seq>=0)
@@ -40,22 +44,25 @@ function selectedCase(id,plan,suite,row){
     assert(size===1&&tactic==='dodge'&&seed===1&&styles.includes(style))
     assert(Number.isInteger(level)&&level>=d.level&&level<=99)
   }else{
-    assert(sizes.includes(size))
-    assert(level===d.level&&style===null&&tactics.includes(tactic))
-    assert(Number.isInteger(seed)&&seed>=1&&seed<=16)
+    assert(style===null)
+    DungeonPlan.normalize({dungeon,levels:startingLevels,tactics:[tactic],attempts:seed},plan)
   }
-  return {dungeon,size,tactic,seed,style,level,sourceSeq:seq}
+  return {dungeon,size,tactic,seed,style,level,startingLevels,sourceSeq:seq}
 }
-export function packCommand(id,expected,plan,suite='dungeons',part,rev,row){
+export function packCommand(id,expected,plan,suite='dungeons',part,rev,row,custom){
   assert(runId.test(id)&&/^[a-f0-9]{64}$/.test(expected))
   assert(typeof rev==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(rev),'Missing private revision')
   assert(['dungeons','solo'].includes(suite))
   assert.deepEqual(plan,catalog())
   assert(part===undefined||part===suite)
   const replay=selectedCase(id,plan,suite,row)
-  const config={id,expected,rev,catalog:plan,driver:read('dungeon-driver.mjs'),suite,styles,part,replay}
+  if(custom!=null){
+    assert(suite==='dungeons'&&!replay)
+    custom=DungeonPlan.normalize(custom,plan)
+  }
+  const config={id,expected,rev,catalog:plan,driver:read('dungeon-driver.mjs'),suite,styles,part,replay,custom}
   const prefix=read('probe.cjs').split('function run(')[0]
-  const program=prefix+'\n;('+collect.toString()+')('+JSON.stringify(config)+',fingerprint).catch(()=>process.exitCode=1)'
+  const program=prefix+'\n;('+collect.toString()+')('+JSON.stringify(config)+',fingerprint,'+DungeonPlan.normalize.toString()+').catch(()=>process.exitCode=1)'
   const payload=gzipSync(program).toString('base64')
   assert(payload.length<28000,'The remote command is too long')
   return 'node --input-type=commonjs -e "eval(require(\'node:zlib\').gunzipSync(Buffer.from(\''+payload+'\',\'base64\')).toString())"'
@@ -68,6 +75,7 @@ function progress(r){
   const plan=new Map(r.catalog.map(d=>[d.dungeon,d]))
   const replay=selectedCase(r.id,r.catalog,r.suite,r.case)
   if(replay)assert.equal(r.total,1,'A targeted retest runs only one attempt')
+  else if(r.custom)assert.equal(r.total,DungeonPlan.total(r.custom))
   else if(search){
     for(const d of r.catalog)for(const style of styles)next.set(d.dungeon+'/'+style,d.level)
     Object.assign(r,{searches:0,blocked:0,maxTotal:[...next.values()].reduce((sum,n)=>sum+100-n,0)})
@@ -80,7 +88,7 @@ function progress(r){
     assert.equal(t.runId,r.id)
     if(replay){
       assert(t.retest===true&&t.seq===0&&!t.searchEnd&&t.bosses.every(b=>!b.firstKill))
-      for(const [key,value] of Object.entries(replay))assert.equal(t[key],value,'Retest input mismatch')
+      for(const [key,value] of Object.entries(replay))assert.deepEqual(t[key],value,'Retest input mismatch')
     }else if(search){
       const key=t.dungeon+'/'+t.style
       assert(t.size===1&&t.tactic==='dodge'&&t.seed===1&&next.has(key)&&next.get(key)===t.level)
@@ -94,15 +102,23 @@ function progress(r){
       }else next.set(key,t.level+1)
     }else{
       const key=[t.dungeon,t.size,t.tactic,t.seed].join('/')
-      assert(t.level===d.level&&sizes.includes(t.size)&&tactics.includes(t.tactic))
-      assert(Number.isInteger(t.seed)&&t.seed>=1&&t.seed<=16&&!seen.has(key))
+      if(r.custom){
+        const p=r.custom
+        assert(d.dungeon===p.dungeon&&t.size===p.levels.length&&t.level===p.levels[0]&&t.style===null)
+        assert.deepEqual(t.startingLevels,p.levels)
+        assert(p.tactics.includes(t.tactic))
+      }else{
+        assert(t.level===d.level&&sizes.includes(t.size)&&tactics.includes(t.tactic))
+        assert(t.startingLevels.length===t.size&&t.startingLevels.every(n=>n===d.level))
+      }
+      assert(Number.isInteger(t.seed)&&t.seed>=1&&t.seed<=(r.custom?.attempts??16)&&!seen.has(key))
       seen.add(key)
     }
   }
 }
 export async function collectTrials(r,check,save){
   const id=r.id,dir='local/'+id+(r.part?'/'+r.part:'')
-  const command=packCommand(id,r.base.hash,r.catalog,r.suite,r.part,r.base.rev,r.case)
+  const command=packCommand(id,r.base.hash,r.catalog,r.suite,r.part,r.base.rev,r.case,r.custom)
   const accept=progress(r)
   check()
   fs.mkdirSync(dir,{mode:0o700,recursive:true})
@@ -128,7 +144,7 @@ export async function collectTrials(r,check,save){
       if(line.startsWith('NEXT ')){
         check()
         const x=JSON.parse(line.slice(5))
-        r.current=x.name+' · '+(x.style?x.style+' · Level '+x.level:(x.size===1?'Solo':x.size+' players')+' · '+x.tactic+' · Attempt '+x.seed)
+        r.current=x.name+' · '+(x.style?x.style+' · Level '+x.level:(r.custom?DungeonPlan.levels(r.custom):x.size===1?'Solo':x.size+' players')+' · '+DungeonPlan.names[x.tactic]+' · Attempt '+x.seed+' of '+(r.custom?.attempts??16))
         save()
       }else if(line.startsWith('DATA ')){
         size+=line.length-5
@@ -175,7 +191,7 @@ function references(rows){
 function singleLine(t){
   const result=['Single retest only. No minimum level or reliability estimate.',
     t.suite+' row '+t.seq+' repeats original row '+t.sourceSeq,
-    t.name+' start '+t.level+' party '+t.size+' '+(t.style||'')+' '+t.tactic+' seed '+t.seed,
+    t.name+' start '+(t.startingLevels?.join('/')??t.level)+' party '+t.size+' '+(t.style||'')+' '+t.tactic+' seed '+t.seed,
     'Outcome '+t.status]
   if(t.status!=='invalid'){
     result.push('end levels '+t.levels.join('/'),'meals '+t.food,'survivors '+t.survivors)
@@ -206,17 +222,18 @@ function soloLine(rows,d,style){
   return [style,outcome,counts(valid,'wipe')+' wipes',counts(valid,'stall')+' stalls',...bosses,references(trials)].join(', ')
 }
 // Keep prompts compact. Full gear, supplies and map frames stay in local archives.
-export function comparison(rows,plan,suite='dungeons'){
+export function comparison(rows,plan,suite='dungeons',custom){
   if(rows.some(t=>t.retest)){
     assert.equal(rows.length,1,'Keep single retests separate from the original measurements')
     return singleLine(rows[0])
   }
-  const search=suite==='solo'
+  const search=suite==='solo', attempts=custom?.attempts??16
   const lines=[search?
     'Solo. One attempt per ascending level with cover and dodges. First observed clear and first boss kills use starting/actual combat level. Invalid blocks that search. No reliability estimate.':
-    'Entry. Columns: size,tactic,valid/16,invalid,clears,wipes,stalls,meals used,survivors,safe shots,dodges,then reached/killed per boss. Totals exclude invalid. Stalls count as starts. Zero reached means never reached only when valid > 0.']
+    (custom?'Custom. '+DungeonPlan.describe(custom,plan):'Entry.')+' Columns: size,tactic,valid/'+attempts+',invalid,clears,wipes,stalls,meals used,survivors,safe shots,dodges,then reached/killed per boss. Totals exclude invalid. Stalls count as starts. Zero reached means never reached only when valid > 0.']
   lines.push('Final field cites the first '+suite+' row (seq) for each outcome. c clear, w wipe, s stall, i invalid.')
   for(const d of plan){
+    if(custom&&custom.dungeon!==d.dungeon)continue
     lines.push(d.name+' entry '+d.level+' recommended '+d.recommended+(d.objective?' goal '+d.objective:'')+' | '+
       d.bosses.map((b,i)=>'#'+(i+1)+' of '+d.bosses.length+' '+bossLabel(b)).join(' / ')+
       ' | roster '+d.mobs.map(m=>m.name+' '+m.level+(m.wave?' ('+m.wave+')':'')).join(', '))
@@ -224,15 +241,18 @@ export function comparison(rows,plan,suite='dungeons'){
       for(const style of styles)lines.push(soloLine(rows,d,style))
       continue
     }
-    for(const size of sizes)for(const tactic of tactics){
+    for(const size of custom?[custom.levels.length]:sizes)for(const tactic of custom?.tactics??tactics){
       const group=rows.filter(x=>x.dungeon===d.dungeon&&x.size===size&&x.tactic===tactic)
       const valid=group.filter(x=>x.status!=='invalid')
-      lines.push([size,tactic,valid.length+'/16',counts(group,'invalid'),...['clear','wipe','stall'].map(k=>counts(valid,k)),
+      lines.push([size,tactic,valid.length+'/'+attempts,counts(group,'invalid'),...['clear','wipe','stall'].map(k=>counts(valid,k)),
         ...['food','survivors','safeShots','dodges'].map(k=>sum(valid.map(t=>t[k]))),
         ...d.bosses.map(b=>{
           const n=field=>valid.filter(t=>t.bosses.find(x=>x.id===b.id)[field]).length
           return n('reached')+'/'+n('killed')
         }),references(group)].join(','))
+      if(custom&&valid.length){
+        lines.push('Starting levels '+custom.levels.join('/')+', total meals remaining '+sum(valid.flatMap(t=>t.foodLeft))+', furthest observed levels '+custom.levels.map((_,i)=>Math.max(...valid.map(t=>t.levels[i]))).join('/'))
+      }
     }
   }
   return lines.join('\n')

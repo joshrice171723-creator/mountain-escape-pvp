@@ -8,6 +8,8 @@
   <link rel="icon" type="image/svg+xml" href="/crest.svg">
   <link rel="stylesheet" href="/desk.css">
   <link rel="stylesheet" href="/maps.css">
+  <script src="/dungeon-plan.js" defer></script>
+  <script src="/custom-dungeon.js" defer></script>
   <script src="/dungeons.js" defer></script>
   <script src="/dash.js" defer></script>
 </head>
@@ -34,12 +36,13 @@
       <div class="control-row">
         <label for="suite" class="suite">What to test
           <select id="suite" disabled><option value="checkup">Play the game</option>
+            <option value="custom">Custom dungeon</option>
             <option value="changed">Recent changes</option>
             <option value="combat">Combat &amp; leveling</option>
             <option value="visual">Graphics, HUD &amp; speed</option>
             <option value="economy">Economy &amp; crafting</option>
             <option value="multiplayer">Multiplayer</option>
-            <option value="dungeons">Dungeon comparison</option>
+            <option value="dungeons">All dungeons · 1,296 attempts</option>
             <option value="solo">Solo first clears</option>
             <option value="full">Full V.92 QA</option>
             <option value="retest">Retest a fix</option></select>
@@ -53,6 +56,36 @@
           </select>
         </label>
         <label id="targetPick" for="target" hidden>Fixed issue<select id="target" disabled></select></label>
+        <fieldset id="customPane" hidden disabled aria-label="Custom dungeon settings">
+          <div class="custom-heading">
+            <strong>Dungeon setup</strong>
+            <span id="dungeonHint"></span>
+            <output id="attemptTotal" aria-live="polite"></output>
+          </div>
+          <div class="custom-inputs">
+            <label>Dungeon<select id="customDungeon" aria-describedby="dungeonHint"></select></label>
+            <label>Party size<select id="customSize">
+              <option value="1">Solo</option><option value="2">2 players</option><option value="3">3 players</option>
+              <option value="4">4 players</option><option value="5" selected>5 players</option>
+            </select></label>
+            <label id="partyLevelLabel">Starting level<input type="number" id="partyLevel" value="20" min="20" max="99" step="1" inputmode="numeric"></label>
+            <label>Attempts per tactic<input type="number" id="attemptCount" value="1" min="1" max="1296" step="1" inputmode="numeric"></label>
+          </div>
+          <label class="custom-check" id="mixedLabel"><input id="mixedLevels" type="checkbox"> Set a different level for each player</label>
+          <div id="partyLevels" hidden>
+            <label><span>Player 1</span><input type="number" min="20" max="99" step="1" inputmode="numeric" data-seat="0"></label>
+            <label><span>Player 2</span><input type="number" min="20" max="99" step="1" inputmode="numeric" data-seat="1"></label>
+            <label><span>Player 3</span><input type="number" min="20" max="99" step="1" inputmode="numeric" data-seat="2"></label>
+            <label><span>Player 4</span><input type="number" min="20" max="99" step="1" inputmode="numeric" data-seat="3"></label>
+            <label><span>Player 5</span><input type="number" min="20" max="99" step="1" inputmode="numeric" data-seat="4"></label>
+          </div>
+          <div class="approaches" role="group" aria-label="Tactics">
+            <span>Tactics</span>
+            <label class="custom-check"><input type="checkbox" name="approach" value="charge"> Charge</label>
+            <label class="custom-check"><input type="checkbox" name="approach" value="cover"> Safe spots</label>
+            <label class="custom-check"><input type="checkbox" name="approach" value="dodge" checked> Safe spots + dodges</label>
+          </div>
+        </fieldset>
         <label for="effort">Astra reasoning
           <select id="effort" disabled><option value="medium">Medium</option><option value="high">High</option></select>
         </label>

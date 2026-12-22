@@ -3,7 +3,7 @@ import {createServer} from 'node:http'
 import {randomUUID} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {execFileSync,spawn} from 'node:child_process'
-import {balance,begin,blockedReason,currentSession,finish,readSettings,runId,stop,writeRecord,validSelection,efforts,suites,personas,model,deskVersion} from './control.mjs'
+import {balance,begin,blockedReason,currentSession,finish,readSettings,runId,stop,writeRecord,validSelection,selection,efforts,suites,personas,model,deskVersion} from './control.mjs'
 
 import {listIssues,updateIssue,retestPlan} from './issues.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
@@ -16,7 +16,7 @@ const base={
   extra:Object.fromEntries(fs.readdirSync('history').filter(f=>/\.md$|^(trials|followup|mechanics)\.json$/.test(f))
     .map(f=>[f,f.endsWith('json')?json('history/'+f):read('history/'+f)]))
 }
-const assets=new Map([['/',['index.html','text/html']],['/dash.js',['dash.js','text/javascript']],['/dungeons.js',['dungeons.js','text/javascript']],['/maps.css',['maps.css','text/css']],['/desk.css',['desk.css','text/css']],['/crest.svg',['crest.svg','image/svg+xml']],['/ridge.svg',['ridge.svg','image/svg+xml']]])
+const assets=new Map([['/dungeon-plan.js',['dungeon-plan.cjs','text/javascript']],['/custom-dungeon.js',['custom-dungeon.js','text/javascript']],['/',['index.html','text/html']],['/dash.js',['dash.js','text/javascript']],['/dungeons.js',['dungeons.js','text/javascript']],['/maps.css',['maps.css','text/css']],['/desk.css',['desk.css','text/css']],['/crest.svg',['crest.svg','image/svg+xml']],['/ridge.svg',['ridge.svg','image/svg+xml']]])
 let startKey=randomUUID()
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',windowsHide:true,timeout:10000}).trim()
 const keyPresent=process.env.MEP_KEY_PRESENT==='yes'
@@ -108,7 +108,9 @@ createServer(async(req,res)=>{
       try{if(retestPlan(body.retestId).persona!==body.persona)throw Error()}
       catch{return end('The fixed issue must have matching saved evidence and a player profile.',409)}
     }
-    const id=begin(body.limitCents,body.suite,body.effort,s.source,body.persona,body.retestId)
+    let plan
+    try{plan=selection(body.suite,body.dungeonPlan)}catch(error){return end(error.message,400)}
+    const id=begin(body.limitCents,body.suite,body.effort,s.source,body.persona,body.retestId,plan)
     startKey=randomUUID()
     launch(id)
     end(id,202)

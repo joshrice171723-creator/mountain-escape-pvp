@@ -8,6 +8,7 @@ import {combatJobs,combatProgram} from './combat-plan.mjs'
 import {socialJobs,socialProgram} from './social-plan.mjs'
 import {visualProgram} from './visual-plan.mjs'
 import {catalog,collectTrials,comparison} from './dungeon-runner.mjs'
+import DungeonPlan from './dungeon-plan.cjs'
 import {play,people} from './player.mjs'
 import {reviewPrompt} from './review.mjs'
 import {recordIssues,retestPlan} from './issues.mjs'
@@ -22,6 +23,7 @@ const file='local/'+id+'.json'
 const json=f=>JSON.parse(read(f))
 const check=()=>{
   const t=requireRun(id,limitCents)
+  assert.deepEqual(t.dungeonPlan,ticket.dungeonPlan)
   for(const k of ['source','suite','effort','persona','retestId'])assert(t[k]===ticket[k])
 }
 const r={...ticket,dashboard:true,version:92,model,speed:'default',head:source,tool:utilityHash(),
@@ -60,7 +62,7 @@ const combat=[...combatJobs.map(j=>j.id),'combat-styles','pvp-death','mastery-pr
 const areas={
   checkup:[hunt,...(persona==='hunter'?['combat-styles','mastery-progression']:persona==='team'?['multiplayer-trade']:[])],
   combat,visual:['visual-hud'],economy:social('economy'),multiplayer:social('multiplayer'),
-  dungeons:['dungeons'],solo:['solo']
+  dungeons:['dungeons'],custom:['dungeons'],solo:['solo']
 }
 const all=[...new Set(Object.values(areas).flat())]
 const allowed=new Set([...all,...generalJobs,'play-solo','play-realm'])
@@ -117,8 +119,10 @@ function replayRow(target,job){
 }
 async function trials(job,target){
   const plan=catalog()
-  const total=target?1:job==='solo'?plan.reduce((n,d)=>n+4*(100-d.level),0):plan.length*144
+  const custom=job==='dungeons'?ticket.dungeonPlan:null
+  const total=target?1:custom?DungeonPlan.total(custom):job==='solo'?plan.reduce((n,d)=>n+4*(100-d.level),0):plan.length*144
   const group={id,suite:job,part:job,base:r.base,catalog:plan,total,invalid:0,completed:0}
+  if(custom)group.custom=custom
   if(target)group.case=replayRow(target,job)
   const progress=()=>{
     const {base,catalog,case:selection,...data}=group
@@ -133,7 +137,7 @@ async function trials(job,target){
   progress()
   return {job,status:group.invalid===rows.length?'invalid':'observed',
     summary:group.completed+' attempts · '+group.invalid+' invalid',
-    evidence:{comparison:comparison(rows,plan,job),sourceSeq:rows[0]?.sourceSeq,invalid:group.invalid,
+    evidence:{comparison:comparison(rows,plan,job,custom),sourceSeq:rows[0]?.sourceSeq,invalid:group.invalid,
       ...Object.fromEntries(['clear','wipe','stall'].map(k=>[k,rows.filter(t=>t.status===k).length]))}}
 }
 async function conduct(job,target){
@@ -142,7 +146,7 @@ async function conduct(job,target){
   const roles=role(job)
   r.roles=[...new Set([...r.roles,...roles])]
   const spec=[...combatJobs,...socialJobs].find(j=>j.id===job)
-  stage('Playing and measuring',spec?.label||job)
+  stage('Playing and measuring',r.dungeonPlan?DungeonPlan.describe(r.dungeonPlan,catalog()):spec?.label||job)
   r.activities.at(-1).roles=roles
   r.activities.at(-1).job=job
   if(job.startsWith('play-')){
@@ -202,9 +206,10 @@ async function main(){
   r.version=r.base.next
   r.plan=[...new Set(schedule(history,target))]
   r.rounds=Math.max(1,Math.min(5,settings.maxDecisions||3,limitCents<35?1:limitCents<65?2:3))
-  r.objective=people[persona]
+  r.objective=r.dungeonPlan?DungeonPlan.describe(r.dungeonPlan,catalog()):people[persona]
   const prior=!target&&history.find(x=>x.base.hash===r.base.hash&&x.tool===r.tool&&
-    x.persona===persona&&x.effort===effort&&x.suite===suite&&JSON.stringify(x.plan)===JSON.stringify(r.plan))
+    x.persona===persona&&x.effort===effort&&x.suite===suite&&JSON.stringify(x.plan)===JSON.stringify(r.plan)&&
+    JSON.stringify(x.dungeonPlan??null)===JSON.stringify(r.dungeonPlan))
   if(prior||!r.plan.length){
     r.status='Reused evidence'
     r.reused=prior?.id||history[0]?.id

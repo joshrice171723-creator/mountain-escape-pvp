@@ -25,7 +25,8 @@ const plans={
   visual:['Graphics, HUD & speed','Four device layouts, a desktop resize, three camera views, skill book filters, shadow poses and frame timing.'],
   economy:['Economy & crafting','Check supplies, crafting, monster drops, market settlement and bounties.'],
   multiplayer:['Multiplayer','Host an isolated Realm. Join, trade, reconnect and restart. Steam and real players stay disconnected.'],
-  dungeons:['Dungeon comparison','9 dungeons × 3 party sizes × 3 tactics × 16 attempts. 1,296 total. This can take hours.'],
+  custom:['Custom dungeon','Choose one dungeon, set the party and select one or more tactics.'],
+  dungeons:['All dungeons','9 dungeons × 3 party sizes × 3 tactics × 16 attempts. 1,296 total. This can take hours.'],
   solo:['Solo first clears','36 searches. Start at entry level and stop each style at the first clear. Level 99 is the ceiling.'],
   full:['Full V.92 QA','Play, combat, training, economy, multiplayer, visuals, 1,296 dungeon attempts and 36 solo searches. Allow several hours.'],
   retest:['Retest a fix','Replay the saved steps and ask an independent reviewer to check the original expectation.']
@@ -128,6 +129,7 @@ function spending(){
 
 const badges=s=>badge(({observed:'Measured',pass:'Passed',fail:'Mismatch',invalid:'Invalid setup',incomplete:'Incomplete'})[s]||s,s==='fail'?'rose':['incomplete','invalid'].includes(s)?'gold':'blue')
 const titleOf=k=>plans[k]?.[0]||nameOf(k)
+const runTitle=r=>r.dungeonPlan?DungeonPlan.title(r.dungeonPlan,r.catalog||data.catalog):titleOf(r.suite)
 const jump=(id,label='Open report')=>'<button class="link" data-run="'+esc(id)+'">'+esc(label)+icon('arrow')+'</button>'
 const choose=(s,t)=>'<button class="link" data-choose="'+esc(s)+'" '+(data.active?'disabled':'')+'>'+esc(t||titleOf(s))+icon('arrow')+'</button>'
 const pick=(k,items,current,label)=>'<select aria-label="'+esc(label)+'" data-filter="'+k+'">'+[['',label],...items.map(x=>[x,x])].map(([v,t])=>'<option value="'+esc(v)+'" '+(current===v?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
@@ -175,7 +177,7 @@ function results(r,area='tests'){
   if(!part.length)return empty('tests','No measurements for this report','Select a saved run or choose a plan. No run starts until you confirm.',choose(({progress:'combat',performance:'visual',screenshots:'visual',tests:'checkup'})[area]||area))
   return top+panel(head(area==='tests'?'Recorded checks':pages[area],badge(part.length+' records','blue'))+
     part.map(x=>'<details><summary>'+esc(x.summary||nameOf(x.job))+badges(x.status)+'</summary><pre>'+esc(JSON.stringify(x.evidence||x,null,2))+'</pre></details>').join('')+
-    detail('Run plan and source',{jobs:r.plan,source:r.head,game:r.base?.hash,privateVersion:r.base?.version,model:r.model,effort:r.effort,roles:r.roles}))
+    detail('Run plan and source',{jobs:r.plan,dungeonPlan:r.dungeonPlan,source:r.head,game:r.base?.hash,privateVersion:r.base?.version,model:r.model,effort:r.effort,roles:r.roles}))
 }
 function reports(r){
   let result=panel(head('Astra’s report',link('View evidence','tests'))+'<p class="agent-text">'+esc(r.report||r.error||r.summary||r.current||'Waiting for results.')+'</p>'+
@@ -194,7 +196,7 @@ function activity(r){
 }
 function versions(){
   return panel(head('Version history')+'<p>Reports stay on this PC. A new source revision does not replace earlier results.</p>'+
-    data.runs.map(r=>'<div class="run-tools">'+jump(r.id,'V.'+r.version+' · '+when(r)+' · '+titleOf(r.suite))+badge(r.status,'blue')+esc((r.head||'').slice(0,8)+' · '+(r.issueIds?.length||0)+' issues · '+cash(funds(expenses(r.id)),4))+'</div>').join('')+
+    data.runs.map(r=>'<div class="run-tools">'+jump(r.id,'V.'+r.version+' · '+when(r)+' · '+runTitle(r))+badge(r.status,'blue')+esc((r.head||'').slice(0,8)+' · '+(r.issueIds?.length||0)+' issues · '+cash(funds(expenses(r.id)),4))+'</div>').join('')+
     '<div class="run-tools">'+jump('history','Before the V.92 combat changes')+badge('Archive')+'</div>')
 }
 function dashboard(r){
@@ -202,9 +204,10 @@ function dashboard(r){
   if(!r)return '<div class="duo">'+panel(head('What Astra does',badge('Manual start','blue'))+
     '<p>Choose a player and a spending limit. Astra decides what the character does, reads the outcome and adapts. The game runs the combat ticks.</p><p class="spaced">The agent saves what worked, where it got stuck and what to reproduce. It cannot change or publish the game.</p>')+
     panel(head('Evidence to review')+'<p>Each report includes the actions, measured outcomes and API cost. Suspected bugs get a permanent ID.</p><div class="run-tools">'+link('Bug tracker','issues')+link('Prior results','versions')+'</div>')+'</div>'
-  return head(titleOf(r.suite)+' · V.'+(r.version||92),badge(r.status,'blue'))+
+  return head(runTitle(r)+' · V.'+(r.version||92),badge(r.status,'blue'))+
     '<div class="metrics">'+metric('tests','tests','Checks saved',r.results?.length||0,'blue')+metric('issues','issues','Linked issues',r.issueIds?.length||0,'rose')+
     metric('activity','activity','API calls',expenses(r.id).length,'purple')+metric('spending','spending','Run cost',cash(funds(expenses(r.id)),3),'gold')+'</div><div class="spaced">'+
+    (r.dungeonPlan?'<p>'+esc(DungeonPlan.describe(r.dungeonPlan,r.catalog||data.catalog))+'</p>':'')+
     (r.error||r.summary?'<p class="caption">'+esc(r.error||r.summary)+'</p>':'')+
     Object.entries(r.groups||{}).map(([k,g])=>panel(head(titleOf(k),link('Fight maps',k))+meter('Attempts saved',g.completed,g.total)+
       '<p>'+esc(g.invalid+' invalid'+(g.searches!=null?' · '+g.searches+' of 36 searches finished':''))+'</p>')).join('')+
@@ -283,8 +286,10 @@ function updateControls(){
   if(!data)return
   const a=data.active,run=a&&data.runs.find(r=>r.id===a.id),s=$('suite').value,amount=cents(),available=data.availableCents
   const retest=s==='retest',player=['checkup','changed','full'].includes(s),issue=retest?pickedIssue():null
-  const error=retest&&!issue?'Select a fixed issue with saved evidence.':amount<1?'Enter an amount in dollars and cents.':amount>available?'Choose '+cash(available/100)+' or less.':''
-  $('limit').setAttribute('aria-invalid',String(!!error&&!a))
+  const custom=CustomDungeon.show(s==='custom',a||busy||!online)
+  const moneyError=amount<1?'Enter an amount in dollars and cents.':amount>available?'Choose '+cash(available/100)+' or less.':''
+  const error=retest&&!issue?'Select a fixed issue with saved evidence.':custom.error||moneyError
+  $('limit').setAttribute('aria-invalid',String(!!moneyError&&!a))
   $('status').textContent=!online?'Desk disconnected':!a?'QA is paused':a.stopping?'Stopping QA':'QA is running'
   $('signal').innerHTML=icon(a&&!a.stopping?'play':'pause')
   $('description').textContent=!a?'V.92 · GPT-6.3 Astra · Standard speed · One private run per confirmation.':a.stopping?'The current step can finish. No more requests will start.':
@@ -298,8 +303,10 @@ function updateControls(){
   $('start').disabled=!!(a||busy||!online||data.blocked||error)
   $('stop').disabled=!a||a.stopping||busy||!online
   $('stop').innerHTML=icon('stop')+(a?.stopping?'Stopping':'Stop')
-  $('plan').innerHTML=tab==='overview'?'<div class="plan"><div><strong>'+esc(titleOf(s))+'</strong><p>'+esc(plans[s][1]+(player?' '+profiles[$('persona').value]:'')+(issue?' '+issue.title:''))+'</p></div>'+
+  $('plan').innerHTML=tab==='overview'?'<div class="plan"><div><strong>'+esc(titleOf(s))+'</strong><p>'+esc((custom.description||custom.error||plans[s][1])+(player?' '+profiles[$('persona').value]:'')+(issue?' '+issue.title:''))+'</p></div>'+
     (s==='solo'||s==='dungeons'?link('View plan & maps',s):a?link('See activity','activity'):link('View budget','spending'))+'</div>':''
+  const label=s==='custom'?'Review dungeon run':'Start QA'
+  if($('start').textContent!==label)$('start').innerHTML=icon('play')+label
   document.querySelectorAll('[data-update],[data-retest],[data-choose]').forEach(x=>x.disabled=!!(busy||!online||a))
 }
 let refreshing=0,lastView=''
@@ -310,7 +317,7 @@ async function refresh(prefer){
     if(!res.ok)throw Error('Dashboard unavailable')
     const next=await res.json()
     if(serial!==refreshing)return
-    if(next.deskVersion!=='v92.1')throw Error('Reopen the V.92 dashboard.')
+    if(next.deskVersion!=='v92.2')throw Error('Reopen the V.92 dashboard.')
     const first=!data,back=!online
     online=true
     $('connection').textContent='Connected locally'
@@ -319,10 +326,11 @@ async function refresh(prefer){
     $('chooser').disabled=false
     if(first){
       $('limit').value=(Math.min(next.availableCents,next.defaultCents)/100).toFixed(2)
-      $('suite').value=next.defaultSuite
+      CustomDungeon.init(next.catalog,updateControls)
+      $('suite').value=location.hash==='#custom'?'custom':next.defaultSuite
       $('persona').value=next.defaultPersona
       $('effort').value=next.effort
-      key=next.runs[0]?.id||'ready'
+      key=location.hash==='#custom'?'ready':next.runs[0]?.id||'ready'
     }
     const fixes=next.issues.filter(x=>x.status==='Fixed'&&(!['dungeons','solo'].includes(x.job)||x.caseId))
     const oldTarget=$('target').value
@@ -332,6 +340,7 @@ async function refresh(prefer){
       if(fixes.some(x=>x.id===oldTarget))$('target').value=oldTarget
     }
     if(next.active){
+      if(next.active.dungeonPlan)CustomDungeon.set(next.active.dungeonPlan)
       $('suite').value=next.active.suite
       $('persona').value=next.active.persona
       $('effort').value=next.active.effort
@@ -343,7 +352,7 @@ async function refresh(prefer){
     if(!['ready','history'].includes(key)&&!next.runs.some(r=>r.id===key))key='ready'
     lastSession=next.active?.id||null
     data=next
-    const options='<option value="ready">V.92 · Run setup</option>'+next.runs.map(r=>'<option value="'+esc(r.id)+'">'+esc(when(r)+' · '+titleOf(r.suite))+'</option>').join('')+'<option value="history">Pre-overhaul archive</option>'
+    const options='<option value="ready">V.92 · Run setup</option>'+next.runs.map(r=>'<option value="'+esc(r.id)+'">'+esc(when(r)+' · '+runTitle(r))+'</option>').join('')+'<option value="history">Pre-overhaul archive</option>'
     if($('chooser').innerHTML!==options)$('chooser').innerHTML=options
     $('chooser').value=key
     const map=['dungeons','solo'].includes(tab)
@@ -381,15 +390,19 @@ $('close').innerHTML=icon('close')
 $('start').onclick=()=>{
   const limitCents=cents(),suite=$('suite').value,effort=$('effort').value,startKey=data.startKey
   const target=suite==='retest'?pickedIssue():null
-  const persona=target?.persona||$('persona').value
-  const body={limitCents,suite,effort,startKey,source:data.source,persona,retestId:target?.id||'',confirmed:true}
+  const persona=target?.persona||(suite==='custom'?'team':$('persona').value)
+  let dungeonPlan=null
+  if(suite==='custom'){
+    try{dungeonPlan=CustomDungeon.value()}catch{updateControls();return}
+  }
+  const body={limitCents,suite,effort,startKey,source:data.source,persona,dungeonPlan,retestId:target?.id||'',confirmed:true}
   const person=['checkup','full','changed'].includes(suite)?' · '+$('persona').selectedOptions[0].textContent:''
-  modal('Start one private run?','<h3>'+esc(titleOf(suite)+person)+'</h3><p>'+esc(plans[suite][1])+'</p>'+
+  modal('Start one private run?','<h3>'+esc(titleOf(suite)+person)+'</h3><p>'+esc(dungeonPlan?DungeonPlan.describe(dungeonPlan,data.catalog):plans[suite][1])+'</p>'+
     (target?'<p>'+esc(target.id+' · '+target.title)+'</p>':'')+
     '<p>Astra · '+esc(effort)+' reasoning · Standard speed. Source '+esc(data.commit)+'.</p>'+
     '<p>The most this run can spend is <strong>'+cash(limitCents/100)+'</strong> of the '+cash(data.availableCents/100)+' available.</p>'+
     '<p>Keep this PC awake and online. Stop prevents new work. A request already sent can finish. The game and real saves stay unchanged.</p>',
-    'Start for up to '+cash(limitCents/100),()=>send('start',body))
+    (dungeonPlan?'Start '+DungeonPlan.total(dungeonPlan)+(DungeonPlan.total(dungeonPlan)===1?' attempt':' attempts')+' for up to ':'Start for up to ')+cash(limitCents/100),()=>send('start',body))
 }
 $('stop').onclick=()=>{if(data.active)send('stop',{id:data.active.id})}
 $('limit').oninput=updateControls
@@ -416,7 +429,13 @@ document.addEventListener('click',e=>{
   if((d.choose||d.retest)&&!data.active){
     $('suite').value=d.retest?'retest':d.choose
     if(d.retest)$('target').value=d.retest
-    key='ready';go('overview');$('limit').focus()
+    if(d.choose==='custom'&&d.dungeon!=null)CustomDungeon.choose(d.dungeon,d.party)
+    key='ready';go('overview');$(d.choose==='custom'?'customDungeon':'limit').focus()
+  }
+})
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#custom'&&data&&!data.active){
+    $('suite').value='custom';key='ready';go('overview')
   }
 })
 refresh()

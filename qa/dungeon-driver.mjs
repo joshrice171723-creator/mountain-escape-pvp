@@ -103,21 +103,25 @@ export function recorder(out,{dungeonFloor,ITEMS,vaultRails,routePlan},state={})
   }
 }
 
-export async function runTrial({dungeon,size,tactic,seed,suite='dungeons',level,style=null},root=process.cwd()){
+export async function runTrial({dungeon,size,tactic,seed,suite='dungeons',level,style=null,startingLevels=Array(size).fill(level)},root=process.cwd()){
   const search=suite==='solo'
   assert(search||suite==='dungeons')
   if(search)assert(size===1&&seed===1&&tactic==='dodge'&&Number.isInteger(level)&&['melee','ranged','magic','hybrid'].includes(style))
   else assert(style===null)
-  assert(Number.isInteger(dungeon)&&dungeon>=0&&dungeon<=8&&[1,3,5].includes(size))
-  assert(Number.isInteger(seed)&&seed>=1&&seed<=16&&Object.hasOwn(tactics,tactic))
+  assert(Number.isInteger(dungeon)&&dungeon>=0&&dungeon<=8&&Number.isInteger(size)&&size>=1&&size<=5)
+  assert(Number.isInteger(seed)&&seed>=1&&seed<=1296&&Object.hasOwn(tactics,tactic))
+  assert(Array.isArray(startingLevels)&&startingLevels.length===size&&startingLevels[0]===level)
+  assert(startingLevels.every(n=>Number.isInteger(n)&&n>=1&&n<=99))
   const load=file=>import(pathToFileURL(resolve(root,file)).href)
-  const out={suite,dungeon,size,tactic,seed,level,style,status:'invalid',reason:'',ticks:0,downs:0,kills:0,survivors:0,
+  const out={suite,dungeon,size,tactic,seed,level,startingLevels,style,status:'invalid',reason:'',ticks:0,downs:0,kills:0,survivors:0,
     food:0,safeShots:0,dodges:0,stages:[],bosses:[],frames:[],map:{tiles:[],cover:[],gates:[],bosses:[]}}
   const now=Date.now,random=Math.random
   try{
     Object.assign(process.env,{DUNGEON:String(dungeon),PARTY:String(size),TACTICS:tactics[tactic]})
     for(const key of ['QA_LEVEL','QA_SEARCH','QA_STYLE'])delete process.env[key]
-    if(search)Object.assign(process.env,{QA_SEARCH:'first-clear',QA_STYLE:style,QA_LEVEL:String(level)})
+    process.env.QA_LEVEL=String(level)
+    process.env.QA_LEVELS=JSON.stringify(startingLevels)
+    if(search)Object.assign(process.env,{QA_SEARCH:'first-clear',QA_STYLE:style})
     process.argv.push('--entry-case')
     const {trial}=await load('blackpine-party-play.mjs')
     const {dungeonFloor}=await load('dungeons.js')
@@ -127,9 +131,9 @@ export async function runTrial({dungeon,size,tactic,seed,suite='dungeons',level,
     const state={}
     const result=trial(seed,recorder(out,{dungeonFloor,ITEMS,vaultRails,routePlan},state))
     assert(result.index===dungeon&&result.level===out.level&&result.entryLevel===out.entryLevel&&result.size===size)
-    assert(search?out.level>=out.entryLevel&&out.level<=99:out.level===out.entryLevel)
+    assert(startingLevels.every(n=>n>=out.entryLevel&&n<=99))
     assert(result.seed===seed&&result.tactics===tactics[tactic]&&result.mode===(size===1?'Solo':'Realm'))
-    assert(result.loadout.length===size&&result.loadout.every(k=>k.level===out.level&&k.supplies[result.meal]===result.meals))
+    assert(result.loadout.length===size&&result.loadout.every((k,i)=>k.level===startingLevels[i]&&k.supplies[k.meal]===result.meals))
     if(search)assert.equal(ITEMS[result.loadout[0].gear.weapon]?.style,style==='hybrid'?'melee':style)
     assert(out.frames.length===result.t&&result.encounters.length===out.bosses.length)
     for(const [i,b] of out.bosses.entries()){
@@ -165,7 +169,7 @@ export async function runTrial({dungeon,size,tactic,seed,suite='dungeons',level,
     Object.assign(out,{status:clear?'clear':result.stall?'stall':'wipe',
       reason:result.win?(dungeon===7?'Ledger cache opened':'All required stages complete'):result.stall?'Route stalled at '+result.stage:'Party defeated at '+result.stage,
       mode:result.mode,loadouts:result.loadout,meal:result.meal,meals:result.meals,mobs:result.mobs,damage:result.damage,
-      levels:result.levels,gainedXP:result.gainedXP,gainedLevels:result.levels.map(n=>n-out.level),
+      levels:result.levels,gainedXP:result.gainedXP,gainedLevels:result.levels.map((n,i)=>n-startingLevels[i]),
       foodUsed:result.food,foodLeft:result.foodLeft,earnedFood:result.earnedFood,ammoLeft,suppliesLeft,
       deaths:result.deaths,stage:result.stage,objectives:result.objectives,
       downs:result.deaths.length,kills:result.kills,survivors:result.living,food:sum(result.food),

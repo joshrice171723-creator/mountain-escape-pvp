@@ -1,5 +1,9 @@
 # Private development handoff
 
+## V.92 custom dungeon controls · 2026-12-22
+
+The [custom dungeon setup](http://127.0.0.1:48762/#custom) supports one to five players. Each can start at a different eligible combat level. Gear and food follow that player's level. The host repeats only the requested tactics and number of attempts. Each report retains the starting roster, outcomes, maps and individual replay parameters. The separate full comparison and solo search remain available. This changes the QA desk and disposable party fixtures only. No game run, paid request, gameplay change or private deployment.
+
 ## V.92 QA Headquarters · 2026-12-22
 
 Prepared the local Chrome dashboard and the pinned private game controller. This is a setup checkpoint. No new game runs, builds, OpenAI API calls or promotions. Use [README.md](README.md) for one owner-confirmed session. The $5 cumulative ceiling still includes the earlier charges.

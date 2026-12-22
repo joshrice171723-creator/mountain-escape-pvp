@@ -230,3 +230,36 @@ button.shot img{object-fit:contain;background:#101721}
  #limit{width:100%}
  .filters select{max-width:100%}
 }
+
+#customPane{
+  flex:1 0 100%;grid-column:1/-1;min-width:0;margin:1px 0 5px;padding:16px 18px;
+  border:1px solid #455879;border-radius:12px;background:rgba(14,24,40,.95)
+}
+.custom-heading,.approaches{display:flex;align-items:center;flex-wrap:wrap;gap:9px 15px}
+.custom-heading{margin-bottom:15px;font-size:16px}
+#dungeonHint{color:#bfccdf;font-size:13px}
+#attemptTotal{margin-left:auto;border-radius:6px;background:#392f24;color:#ffda9e;font-weight:650;padding:5px 10px;font-size:14px}
+.custom-inputs,#partyLevels{display:grid;align-items:end;gap:12px}
+.custom-inputs{grid-template-columns:2fr 1.12fr 1fr 1.25fr}
+#partyLevels{grid-template-columns:repeat(5,minmax(0,1fr));margin:4px 0 15px}
+#customPane label{align-items:stretch;flex-direction:column;justify-content:flex-start;grid-column:auto;gap:7px}
+#customPane select,#customPane input[type=number]{padding:9px 11px;height:42px;width:100%;min-width:0;color:#fafbff;font-size:14px;background-color:#1c2a40;border:1px solid #4a607e;border-radius:7px}
+#customPane input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#customPane input[type=number]:invalid{border-color:#f39589}
+#customPane label.custom-check{flex-direction:row;align-items:center;width:fit-content;cursor:pointer;padding:9px 0}
+#customPane [type=checkbox]{width:17px;height:17px;accent-color:#f2bf73;margin:0;cursor:pointer}
+#customPane .approaches{border-top:1px solid var(--line);padding-top:12px;margin-top:5px;gap:8px}
+.approaches>span{color:#afc0d8;margin-right:7px;font-size:13px}
+#customPane .approaches label{padding:9px 13px;border:1px solid #384d69;background:#17243a;border-radius:8px}
+#customPane .approaches label:has(:checked){background:#362d23;border-color:#997046;color:#ffda9e}
+@media(max-width:900px){
+ .custom-inputs,#partyLevels{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #customPane{padding:13px}
+}
+@media(max-width:550px){
+ #customPane{padding:12px}
+ .custom-inputs{grid-template-columns:1fr}
+ #attemptTotal{margin-left:0}
+ .approaches>span{width:100%}
+ #customPane .approaches label{width:100%}
+}

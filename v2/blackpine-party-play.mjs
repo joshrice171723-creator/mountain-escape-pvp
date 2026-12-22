@@ -19,7 +19,7 @@ import {beginRound,endRound,STEP,TICK_MS} from './gameplay-clock.js'
 const matrix=process.argv.includes('--entry-case')
 const index=matrix?Number(process.env.DUNGEON):4
 const size=matrix?Number(process.env.PARTY):5
-assert([1,3,5].includes(size)&&Number.isSafeInteger(index)&&DUNGEONS[index])
+assert(Number.isInteger(size)&&size>=1&&size<=5&&Number.isSafeInteger(index)&&DUNGEONS[index])
 const solo=size===1
 if(solo)globalThis.localStorage={getItem:()=>null,setItem(){}}
 prepareDungeons()
@@ -89,10 +89,13 @@ const option=(name,fallback,min=0,integer=false)=>{
   return n
 }
 const level=matrix?option('QA_LEVEL',keep.minCombat,keep.minCombat,true):option('LEVEL',20,1,true)
-if(matrix)assert(level<=99&&(level===keep.minCombat||size===1||(size===5&&index===4&&level===25)))
-const tier=!matrix?option('TIER',5,1,true):level===keep.minCombat?entryTier[index]:
-  MATERIALS.findLast(m=>m.level<=level).tier
-const meals=matrix?20:option('FOOD',20,0,true),meal=matrix?mealAt(level):'food'
+const startingLevels=matrix&&process.env.QA_LEVELS?JSON.parse(process.env.QA_LEVELS):Array(size).fill(level)
+assert(Array.isArray(startingLevels)&&startingLevels.length===size&&startingLevels[0]===level)
+if(matrix)assert(startingLevels.every(n=>Number.isInteger(n)&&n>=keep.minCombat&&n<=99))
+const tiers=startingLevels.map(n=>!matrix?option('TIER',5,1,true):n===keep.minCombat?entryTier[index]:
+  MATERIALS.findLast(m=>m.level<=n).tier)
+const mealIds=startingLevels.map(n=>matrix?mealAt(n):'food')
+const meals=matrix?20:option('FOOD',20,0,true),meal=mealIds[0],tier=tiers[0]
 const runes=soloSearch?4800:matrix?600:option('RUNES',600,1,true)
 const arrows=soloSearch?2400:matrix?400:option('ARROWS',400,1,true)
 const modifiers=group=>({
@@ -115,6 +118,7 @@ function tune(a){
   }
 }
 function prepare(realm,party,id,i){
+  const level=startingLevels[i],tier=tiers[i],meal=mealIds[i]
   const g=solo?soloGame():realm.join(id,id),h=g.hero,weapon=roles[i]
   // Set the normal prerequisites on disposable in-memory profiles.
   if(solo){bindIceAccess(g,true,new Set(index===8?[h.id]:[]));g.save=()=>true}
@@ -171,10 +175,10 @@ export function trial(seed,observe){
   for(const g of team)assert(g.enterGate(entry.id))
   const combatXP=g=>['attack','strength','ranged','magic','defence','hitpoints','prayer'].reduce((sum,k)=>sum+g.skillXP[k],0)
   const initial=team.map(combatXP)
-  const loadout=team.map(g=>{
+  const loadout=team.map((g,i)=>{
     const supplies={}
     for(const id of g.bag)supplies[id]=(supplies[id]||0)+1
-    return {gear:{...g.equipped},spell:g.hero.style==='magic'?g.spell:null,level:g.hero.level,supplies}
+    return {gear:{...g.equipped},meal:mealIds[i],spell:g.hero.style==='magic'?g.spell:null,level:g.hero.level,supplies}
   })
   const food=team.map(()=>0),damage=team.map(()=>0)
   const deaths=[],safeShots=lanes.map(()=>0),safeTargets=new Set(),safeTicks=lanes.map(()=>0)
@@ -269,7 +273,7 @@ export function trial(seed,observe){
       }
       if(lane&&distance(h,lane)<32&&lastMove>t-26&&useRail(g,i,lane,behind,railTime))continue
       if(roles[i]==='sword'&&h.style==='ranged'&&g.setStyle('melee')){
-        const shield=g.bag.indexOf('shield'+tier)
+        const shield=g.bag.indexOf('shield'+tiers[i])
         if(shield!==-1)g.use(shield)
       }
       if(t-lastMove===28){

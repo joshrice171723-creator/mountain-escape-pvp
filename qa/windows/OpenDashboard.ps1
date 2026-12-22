@@ -5,7 +5,7 @@ $url='http://127.0.0.1:48762'
 function Test-MountainEscapeDashboard {
   try {
     $state=Invoke-RestMethod -UseBasicParsing -Uri "$url/state" -TimeoutSec 3 -MaximumRedirection 0
-    return ($state.deskVersion -eq 'v92.1' -and $null -ne $state.paused -and $null -ne $state.party -and $null -ne $state.charges -and $state.commit -match '^[0-9a-f]+$')
+    return ($state.deskVersion -eq 'v92.2' -and $null -ne $state.paused -and $null -ne $state.party -and $null -ne $state.charges -and $state.commit -match '^[0-9a-f]+$')
   }catch{return $false}
 }
 try {
