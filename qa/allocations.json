@@ -1,0 +1,15 @@
+{
+  "project": "Mountain Escape PvP",
+  "currency": "USD",
+  "limitCents": 11500,
+  "renew": false,
+  "liveRequests": false,
+  "buckets": [
+    { "id": "qa", "label": "Playtesting and independent review", "cents": 4000 },
+    { "id": "development", "label": "AI development", "cents": 3000 },
+    { "id": "npc", "label": "NPC decisions and dialogue", "cents": 1000 },
+    { "id": "art", "label": "Game art", "cents": 500 },
+    { "id": "marketing", "label": "Marketing", "cents": 500 },
+    { "id": "reserve", "label": "Reserve", "cents": 2500, "locked": true }
+  ]
+}
