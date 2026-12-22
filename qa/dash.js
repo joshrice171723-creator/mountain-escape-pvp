@@ -34,6 +34,7 @@ paths.newrun='M12 5v14M5 12h14'
 const pages={overview:'Overview',newrun:'New run',issues:'Bug tracker',activity:'Agent activity',tests:'All checks',combat:'Combat lab',progress:'Progression',economy:'Economy',dungeons:'Dungeons',solo:'Solo first clears',multiplayer:'Multiplayer',screenshots:'Graphics & HUD',performance:'Performance',spending:'Budget',versions:'Version history'}
 Object.assign(paths,{activity:paths.play,combat:paths.fixes,progress:paths.arrow,economy:paths.spending,solo:paths.pin,multiplayer:paths.overview,performance:paths.check,versions:paths.tests})
 const plans={
+  brief:['Automatic QA','The model selects tests and player profiles from your instructions. Large dungeon comparisons can take hours. The report lists unsupported requests.'],
   checkup:['Play the game','The selected model chooses actions, checks the result, then adapts. One disposable character, up to three decisions.'],
   changed:['Recent changes','Focus on changed systems since a saved run. With no baseline, play one fresh character. Dungeon matrices stay off.'],
   combat:['Combat & leveling','Solo and Realm. Start with levels 1–50, then check through 99. Short training samples show pace, not time to max.'],
@@ -199,7 +200,7 @@ function briefCopy(text){
 }
 function reports(r){
   let result=panel(head('Report · '+modelText(r.model,r.effort),link('View evidence','tests'))+'<p class="agent-text">'+esc(r.report||r.error||r.summary||r.current||'Waiting for results.')+'</p>'+
-    briefCopy(r.instructions)+(r.investigation?'<p class="spaced">'+esc(r.investigation.reason)+'</p>':'')+
+    briefCopy(r.instructions)+(r.proposal?'<h3>Selected tests</h3><p>'+esc(r.proposal.areas.join(' · '))+'</p><h3>Coverage limits</h3><p class="agent-text">'+esc(r.proposal.gaps.join('\n')||'No gaps identified during planning.')+'</p>':'')+(r.investigation?'<p class="spaced">'+esc(r.investigation.reason)+'</p>':'')+
     (r.issueIds?.length?link('View '+r.issueIds.join(', '),'issues'):'')+(r.reused?jump(r.reused):''))
   if(r.review)result+=panel(head('Independent review')+'<p class="agent-text">'+esc(r.review.report)+'</p>'+detail('Decision',r.review.reason))
   if(r.findings?.length||r.review?.findings?.length)result+=panel(head('Findings for this run')+detail('Supporting details',[...r.findings||[],...r.review?.findings||[]]))
@@ -309,11 +310,11 @@ function updateControls(){
   const custom=CustomDungeon.show(s==='custom',busy||!online)
   const model=$('model').value,effort=$('effort').value,config=data.models[model]
   const relativeBudget=amount*data.models[data.model].input/config?.input
-  const outdated=data.deskVersion!=='v92.4'
+  const outdated=data.deskVersion!=='v92.5'
   const note=$('instructions').value
-  const briefError=outdated?'Reopen the desktop shortcut after this run to enable the updated controls.':new TextEncoder().encode(note).length>60000?'Shorten your instructions to 60 KB.':''
+  const briefError=s==='brief'&&!note.trim()?'Enter instructions or select a manual test.':outdated?'Reopen the desktop shortcut after this run to enable the updated controls.':new TextEncoder().encode(note).length>60000?'Shorten your instructions to 60 KB.':''
   $('briefCount').textContent=note.trim()?note.length.toLocaleString()+' / 40,000 characters':'No instructions added'
-  for(const name of ['instructions','clearBrief','loadBrief'])$(name).disabled=busy||!online||outdated
+  for(const name of ['instructions','clearBrief'])$(name).disabled=busy||!online||outdated
   const modelError=config?.efforts.includes(effort)?'':'Choose a thinking level supported by this model.'
   const moneyError=amount<1?'Enter an amount in dollars and cents.':amount>available?'Choose '+cash(available/100)+' or less.':''
   const error=retest&&!issue?'Select a fixed issue with saved evidence.':briefError||custom.error||modelError||moneyError
@@ -352,7 +353,7 @@ async function refresh(prefer){
     if(!res.ok)throw Error('Dashboard unavailable')
     const next=await res.json()
     if(serial!==refreshing)return
-    if(!['v92.3','v92.4'].includes(next.deskVersion))throw Error('Reopen the V.92 dashboard.')
+    if(!['v92.3','v92.5'].includes(next.deskVersion))throw Error('Reopen the V.92 dashboard.')
     const first=!data,back=!online
     online=true
     $('connection').textContent='Connected locally'
@@ -362,11 +363,11 @@ async function refresh(prefer){
     if(first){
       $('limit').value=(Math.min(next.availableCents,next.defaultCents)/100).toFixed(2)
       CustomDungeon.init(next.catalog,updateControls)
-      $('suite').value=location.hash==='#custom'?'custom':next.defaultSuite
+      $('suite').value=location.hash==='#custom'?'custom':'brief'
       $('persona').value=next.defaultPersona
       $('model').replaceChildren(...Object.entries(next.models).map(([id,v])=>new Option(v.name,id)))
-      $('model').value=next.model
-      fillThinking(next.models[next.model],next.effort)
+      $('model').value='gpt-6-luna'
+      fillThinking(next.models[$('model').value],next.effort)
       key=next.active?.id||next.runs[0]?.id||'ready'
       if(['#custom','#new-run'].includes(location.hash))tab='newrun'
     }
@@ -440,22 +441,17 @@ $('start').onclick=()=>{
 }
 $('stop').onclick=()=>{if(data.active)send('stop',{id:data.active.id})}
 $('instructions').oninput=updateControls
-$('clearBrief').onclick=()=>{$('instructions').value='';updateControls();$('instructions').focus()}
-$('loadBrief').onclick=async()=>{
-  const field=$('instructions'),before=field.value
-  if(before.trim()&&!confirm('Replace the current instructions with the V.93 checklist?'))return
-  try{
-    const res=await fetch('/checklist',{cache:'no-store'})
-    if(!res.ok)throw Error()
-    const text=await res.text()
-    if(field.disabled||field.value!==before)return
-    field.value=text
-    field.rows=7
-    updateControls()
-    field.focus()
-    field.scrollTop=0
-  }catch{announce('Checklist unavailable. Paste your instructions in the box.')}
+$('briefFile').onchange=async e=>{
+  const file=e.target.files[0]
+  if(!file)return
+  e.target.value=''
+  if(file.size>60000)return announce('Choose a text file under 60 KB.')
+  const text=(await file.text()).replace(/\r+\n/g,'\n')
+  if(text.length>40000)return announce('Instructions exceed 40,000 characters.')
+  $('instructions').value=text
+  updateControls()
 }
+$('clearBrief').onclick=()=>{$('instructions').value='';updateControls();$('instructions').focus()}
 $('limit').oninput=updateControls
 $('limit').onblur=()=>{if(cents()>0)$('limit').value=(cents()/100).toFixed(2)}
 $('model').onchange=()=>{

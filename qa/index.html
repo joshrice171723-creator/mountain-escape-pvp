@@ -35,10 +35,18 @@
       <button id="stop" disabled>Stop</button><p id="description">This desk runs tests only when you confirm.</p>
       <div id="liveSpend"></div></section>
     <section class="hero" id="controls" hidden>
-      <h2>1. Choose your test</h2><p id="typeGuide"></p>
+      <h2>1. What should QA investigate?</h2>
+      <div class="brief">
+        <label for="instructions">Instructions for this run</label>
+        <label>Load text file <input type="file" id="briefFile" accept=".txt,.md,text/plain,text/markdown"></label>
+        <button type="button" id="clearBrief" disabled>Clear</button>
+        <textarea id="instructions" rows="8" maxlength="40000" disabled placeholder="Paste your test goals and reporting requirements…" aria-describedby="briefNote briefCount"></textarea>
+        <div id="briefNote">Automatic planning uses your instructions to select supported checks. Extra text uses credits. Leave out secrets.</div>
+        <output id="briefCount"></output>
+      </div><p id="typeGuide"></p>
       <div class="control-row">
-        <label for="suite" class="suite">What to test
-          <select id="suite" disabled><option value="checkup">Play the game</option>
+        <label for="suite" class="suite">Test selection
+          <select id="suite" disabled><option value="brief">Automatic from instructions</option><option value="checkup">Play the game</option>
             <option value="custom">Custom dungeon</option>
             <option value="changed">Recent changes</option>
             <option value="combat">Combat &amp; leveling</option>
@@ -99,15 +107,8 @@
           <span class="dollars">$<input type="text" id="limit" inputmode="decimal" maxlength="7" autocomplete="off" aria-describedby="remaining warning" disabled></span>
         </label>
       </div>
-      <div id="modelRates"></div><div id="remaining"></div><h2>3. Add instructions</h2>
-      <div class="brief">
-        <label for="instructions">Instructions for this run <small>Optional</small></label>
-        <button type="button" id="loadBrief" disabled>Load V.93 checklist</button>
-        <button type="button" id="clearBrief" disabled>Clear</button>
-        <textarea id="instructions" rows="3" maxlength="40000" disabled placeholder="Paste your test goals and reporting requirements…" aria-describedby="briefNote briefCount"></textarea>
-        <div id="briefNote">The model uses this text for decisions and reports. The plan controls which tests run. Extra text uses credits. Leave out secrets.</div>
-        <output id="briefCount"></output>
-      </div>
+      <div id="modelRates"></div><div id="remaining"></div>
+
       <div id="plan"></div><button class="primary" id="start" disabled>Review run</button>
       <div id="warning" role="alert"></div>
     </section>

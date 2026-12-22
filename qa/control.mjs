@@ -13,11 +13,11 @@ export const cent = 100_000
 export const total = 500 * cent
 export const archived = 2_593_060
 export const runId = /^qa-\d{13}$/
-export const suites=['checkup','custom','changed','combat','visual','economy','multiplayer','dungeons','solo','full','retest']
+export const suites=['brief','checkup','custom','changed','combat','visual','economy','multiplayer','dungeons','solo','full','retest']
 export const personas=['new','casual','efficient','wealth','hunter','skiller','completionist','team']
 export const validSelection=(suite,persona,retestId)=>suites.includes(suite)&&personas.includes(persona)&&
   (suite==='retest'?/^QA-\d{4,9}$/.test(retestId):!retestId)
-export const deskVersion='v92.4'
+export const deskVersion='v92.5'
 export function readBrief(text=''){
   if(typeof text!=='string'||text.length>40000||Buffer.byteLength(text)>60000||
      /sk-[A-Za-z0-9_-]{16,}|bearer\s+\S+|[\\/]Users[\\/]|OPENAI_API_KEY|Cookie:|\x00/i.test(text))
@@ -66,6 +66,7 @@ export function blockedReason(account) {
 }
 export function begin(limitCents,suite,model,effort,source,persona,retestId='',requestedPlan,brief) {
   const instructions=readBrief(brief)
+  if(suite==='brief'&&!instructions)throw Error('Instructions required')
   const dungeonPlan=selection(suite,requestedPlan)
   if (!validSelection(suite,persona,retestId)||!validModel(model,effort)||!/^[a-f0-9]{40}$/.test(source)) throw Error('Unknown test plan.')
   const account=balance()

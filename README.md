@@ -6,7 +6,7 @@ The pinned cloud host holds the game source. The private repository holds the co
 
 1. Open **Mountain Escape PvP - QA Dashboard** on the desktop. The shortcut opens [QA Headquarters](http://127.0.0.1:48763/) in Chrome.
 2. Choose **What to test**. Use a player profile for **Play the game**. Use party settings for **Custom dungeon**.
-3. Paste optional **Instructions for this run** or choose **Load V.93 checklist**. The selected plan controls the available checks. The model receives the instructions with each player decision and review. Check the preview before confirming. Select **QA model** and **Thinking level**. Set **Max per run**. The default limit is $1.00.
+3. Open **New run** and paste your instructions. Automatic planning chooses supported checks, reports gaps and uses the same per-run spending cap. Manual presets remain available. Select the model, thinking level and budget.
 4. Choose **Review dungeon run** for a custom party or **Start QA** for other plans. Check the model, thinking level and maximum before confirming. Opening the desk alone cannot start a session.
 5. Keep Windows awake with the cloud connection available. **Stop** blocks new work. The current action or request can finish.
 6. Open **Agent activity** for decisions, **Bug tracker** for evidence and **Budget** for charges and holds. Reopen earlier reports in **Version history**.
@@ -30,7 +30,7 @@ The director selects the relevant roles. One request to the selected model can c
 
 ## Cost and safety
 
-Choose [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra) or [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna). All three support Low, Medium, High, Extra high and Max. Terra and Luna also offer None. The default remains Astra Medium. Each confirmation locks one model and thinking level for the entire run at Standard speed. The desk never substitutes another model. Your API project must have access to the selected model.
+Choose [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra) or [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna). All three support Low, Medium, High, Extra high and Max. Terra and Luna also offer None. The default is Luna Medium. Each confirmation locks one model and thinking level for the entire run at Standard speed. The desk never substitutes another model. Your API project must have access to the selected model.
 
 For custom dungeon runs, the game executes the tactics. The model reviews the saved evidence. Budget and Version history identify the model and thinking level for each run.
 

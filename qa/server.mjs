@@ -66,7 +66,6 @@ createServer(async(req,res)=>{
     if(req.headers.host!==host+':'+port)return end('Local access only',403)
     const u=req.url
     if(req.method==='GET'){
-      if(u==='/checklist')return end(readBrief(read('local/v93-brief.txt')))
       if(u==='/state')return end(JSON.stringify(state()),200,'application/json')
       if(/^\/shots\/qa-\d{13}-[a-z0-9-]{1,42}\.jpg$/.test(u)&&fs.existsSync(u.slice(7)))
         return end(fs.readFileSync(u.slice(7)),200,'image/jpeg')
@@ -112,7 +111,7 @@ createServer(async(req,res)=>{
       catch{return end('The fixed issue must have matching saved evidence and a player profile.',409)}
     }
     let plan,instructions
-    try{instructions=readBrief(body.instructions);plan=selection(body.suite,body.dungeonPlan)}catch(error){return end(error.message,400)}
+    try{instructions=readBrief(body.instructions);if(body.suite==='brief'&&!instructions)throw Error('Paste your QA instructions.');plan=selection(body.suite,body.dungeonPlan)}catch(error){return end(error.message,400)}
     const id=begin(body.limitCents,body.suite,body.model,body.effort,s.source,body.persona,body.retestId,plan,instructions)
     startKey=randomUUID()
     launch(id)

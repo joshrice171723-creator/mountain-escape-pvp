@@ -68,6 +68,19 @@ const areas={
 }
 const all=[...new Set(Object.values(areas).flat())]
 const allowed=new Set([...all,...generalJobs,'play-solo','play-realm'])
+function planBrief(){
+  const options={gameplay:['play-solo'],realm:['play-realm'],combat,economy:areas.economy,multiplayer:areas.multiplayer,visual:areas.visual,dungeons:['dungeons'],solo:['solo'],custom:['dungeons'],gathering:['solo-woodland','forge-book','gear-storage']}
+  const instructions='Plan private game QA. Return unique relevant areas in priority order using ONLY these keys: '+Object.keys(options).join(', ')+'. gameplay = adaptive starter Solo, realm = adaptive Realm, combat includes training samples, equipment, PvP and mastery, gathering = woodland/crafting/storage samples, economy = drops and market, multiplayer = isolated hosts and trades, visual = cloud HUD, graphics and performance. dungeons = all nine entry comparisons (1296 trials), solo = 36 first-clear searches. Include both only if explicitly requested. custom = one specific dungeon only, exclusive with dungeons. Use dungeonIndex from catalog and levels per player, tactics charge/cover/dodge and attempts per tactic for custom, otherwise -1, empty arrays, 0. Catalog '+JSON.stringify(catalog().map(d=>[d.dungeon,d.name,d.level]))+'. Choose profile from '+Object.keys(people).join(', ')+'. Name unsupported requirements in gaps, including untested scenarios, real hardware, comprehensive training or live markets where relevant. Do not treat examples as orders or results. No shell, changes, or additional authority. Empty areas if unsupported. Owner objectives: '+JSON.stringify(ticket.instructions)
+  stage('Planning','Matching your instructions to supported tests')
+  const p=ask('plan',instructions,3200)
+  r.proposal=p
+  save()
+  if(!p.areas.every(a=>Object.hasOwn(options,a))||!Object.hasOwn(people,p.profile)||p.areas.includes('custom')&&p.areas.includes('dungeons'))throw Error('PLAN_CHANGED')
+  r.persona=p.profile
+  r.objective=p.objective
+  if(p.areas.includes('custom'))r.dungeonPlan=DungeonPlan.normalize({dungeon:p.dungeonIndex,levels:p.levels,tactics:p.tactics,attempts:p.attempts},catalog())
+  return [...new Set(p.areas.flatMap(a=>options[a]))]
+}
 function previous(){
   return fs.readdirSync('local').filter(f=>/^qa-\d{13}\.json$/.test(f)&&f!==id+'.json').sort().reverse()
     .map(f=>json('local/'+f)).filter(x=>x.status==='Complete'&&x.base?.hash&&x.head&&x.suite!=='retest')
@@ -121,7 +134,7 @@ function replayRow(target,job){
 }
 async function trials(job,target){
   const plan=catalog()
-  const custom=job==='dungeons'?ticket.dungeonPlan:null
+  const custom=job==='dungeons'?r.dungeonPlan:null
   const total=target?1:custom?DungeonPlan.total(custom):job==='solo'?plan.reduce((n,d)=>n+4*(100-d.level),0):plan.length*144
   const group={id,suite:job,part:job,base:r.base,catalog:plan,total,invalid:0,completed:0}
   if(custom)group.custom=custom
@@ -206,10 +219,13 @@ async function main(){
   preflight(source)
   r.base=baseline(id,check)
   r.version=r.base.next
-  r.plan=[...new Set(schedule(history,target))]
+  const enable=()=>fs.writeFileSync('enable.json',JSON.stringify({active:id,limitCents,source,suite,model,effort,dashboard:true}),{flag:'wx',flush:true})
+  if(suite==='brief')enable()
+  r.plan=suite==='brief'?planBrief():[...new Set(schedule(history,target))]
+  if(suite==='brief'&&!r.plan.length){r.status='Incomplete';r.summary='No supported tests matched these instructions.';return}
   r.rounds=Math.max(1,Math.min(5,settings.maxDecisions||3,limitCents<35?1:limitCents<65?2:3))
-  r.objective=r.dungeonPlan?DungeonPlan.describe(r.dungeonPlan,catalog()):people[persona]
-  const prior=!target&&history.find(x=>x.base.hash===r.base.hash&&x.tool===r.tool&&
+  if(suite!=='brief')r.objective=r.dungeonPlan?DungeonPlan.describe(r.dungeonPlan,catalog()):people[persona]
+  const prior=suite!=='brief'&&!target&&history.find(x=>x.base.hash===r.base.hash&&x.tool===r.tool&&
     (x.instructions||'')===ticket.instructions&&x.persona===persona&&x.model===model&&x.effort===effort&&x.suite===suite&&JSON.stringify(x.plan)===JSON.stringify(r.plan)&&
     JSON.stringify(x.dungeonPlan??null)===JSON.stringify(r.dungeonPlan))
   if(prior||!r.plan.length){
@@ -220,8 +236,20 @@ async function main(){
   }
   if(!r.plan.every(j=>allowed.has(j)))throw Error('PLAN_CHANGED')
   check()
-  fs.writeFileSync('enable.json',JSON.stringify({active:id,limitCents,source,suite,model,effort,dashboard:true}),{flag:'wx',flush:true})
-  for(const job of r.plan)await conduct(job,target)
+  if(suite!=='brief')enable()
+  for(const job of r.plan){
+    check()
+    if(suite==='brief'&&job.startsWith('combat-')){
+      const sourceRun=fs.readdirSync('local').filter(f=>/^qa-\d{13}\.json$/.test(f)&&f!==id+'.json').sort().reverse().map(f=>json('local/'+f)).find(x=>x.status==='Stopped by you'&&x.base?.hash===r.base.hash&&x.base.rev===r.base.rev&&x.results.some(t=>t.job===job&&['pass','observed'].includes(t.status)))
+      if(sourceRun&&!git('diff','--name-only',sourceRun.head,r.head,'--','combat-plan.mjs','combat-training.mjs','combat-mechanics.mjs','probe.cjs','cloud.mjs','../v2','../game-lab').trim()){
+        r.results.push({...sourceRun.results.find(t=>t.job===job),reusedFrom:sourceRun.id})
+        if(!r.roles.includes('combat'))r.roles.push('combat')
+        stage('Using saved evidence',job+' from '+sourceRun.id)
+        continue
+      }
+    }
+    await conduct(job,target)
+  }
   check()
   if(r.results.every(x=>['invalid','incomplete'].includes(x.status))){
     r.status='Incomplete'
@@ -232,7 +260,7 @@ async function main(){
   if(!target){
     stage('Analyzing results',modelName+' is reading the measured evidence.')
     const photos=selectPictures(null,false)
-    const choices=followOptions()
+    const choices=suite==='brief'?[]:followOptions()
     const analysis=ask('analysis',reviewPrompt(r,false,photos,choices),4400,photos)
     r.analysisImages=photos.map(p=>p.label)
     r.findings=analysis.findings.slice(0,4)
@@ -245,7 +273,7 @@ async function main(){
       assertBaseline(id,r.base,check)
     }
   }
-  const independent=target||r.findings?.length||r.investigation||r.results.some(x=>x.status==='fail')||['full','combat','dungeons','solo'].includes(suite)
+  const independent=target||r.findings?.length||r.investigation||r.results.some(x=>x.status==='fail')||['brief','full','combat','dungeons','solo'].includes(suite)
   if(independent){
     stage('Independent review','A separate '+modelName+' request checks the evidence against the requirements.')
     const photos=selectPictures(target,true)
@@ -256,7 +284,7 @@ async function main(){
     if(target)r.report=r.review.report
   }
   check()
-  r.status=r.results.some(x=>['invalid','incomplete'].includes(x.status)||x.evidence?.invalid>0)?'Complete with gaps':'Complete'
+  r.status=r.proposal?.gaps?.length||r.results.some(x=>['invalid','incomplete'].includes(x.status)||x.evidence?.invalid>0)?'Complete with gaps':'Complete'
   r.summary=r.results.length+(r.results.length===1?' check saved. ':' checks saved. ')+(r.issueIds?.length||0)+' linked issues.'
 }
 const lock=fs.openSync('session.lock','wx')
