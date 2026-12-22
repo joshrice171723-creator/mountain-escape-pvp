@@ -8,7 +8,7 @@ import {balance,begin,blockedReason,currentSession,finish,readSettings,runId,sto
 import {listIssues,updateIssue,retestPlan} from './issues.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 delete process.env.OPENAI_API_KEY
-const host='127.0.0.1', port=48761, origin='http://'+host+':'+port, token=randomUUID()
+const host='127.0.0.1', port=48762, origin='http://'+host+':'+port, token=randomUUID()
 const read=f=>fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''), json=f=>JSON.parse(read(f))
 fs.mkdirSync('local',{recursive:true})
 const base={

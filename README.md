@@ -4,7 +4,7 @@ The pinned cloud host holds the game source. The private repository holds the co
 
 ## Run one private QA session
 
-1. Open **Mountain Escape PvP - QA Dashboard** on the desktop. The shortcut opens [QA Headquarters](http://127.0.0.1:48761/) in Chrome.
+1. Open **Mountain Escape PvP - QA Dashboard** on the desktop. The shortcut opens [QA Headquarters](http://127.0.0.1:48762/) in Chrome.
 2. Choose **Play the game** and a player profile. Choose **Medium** for the first run.
 3. Enter the maximum for this session. The default is $1.00. The limit is a ceiling.
 4. Choose **Start QA**. Read the plan and confirm the amount. Opening the desk alone cannot start a session.
