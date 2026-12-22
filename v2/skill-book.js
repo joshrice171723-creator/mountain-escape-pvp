@@ -68,11 +68,11 @@ function equipText(r){
   return Object.entries(gates).map(([key,n])=>skillNames[key]+' '+n).join(' + ')
 }
 function itemDetail(item){
-  const fields=['Power','Accuracy','Defence','Healing','Magic','Ranged','Strength','Spell damage %']
+  const fields=['Power','Accuracy','Defence','Healing','Magic','Ranged','Strength','Spell damage %','Ranged strength','Ammo recovery %','Ranged aim','Magic aim']
   const stats=Object.entries(item.stats||{}).filter(([name,n])=>n&&fields.includes(name))
   const detail=stats.map(([name,n])=>name+' '+(n>0?'+':'')+n)
   if(item.slot==='weapon')detail.push(item.stats['Seconds per hit']+'s',item.twoHanded?'Two hands':'One hand')
-  if(item.ammo)detail.push('Includes '+item.ammo)
+  if(item.ammo)detail.push('Uses '+item.ammo+'s up to +'+item.ammoCap)
   return detail.join(' · ')
 }
 function equipmentSource(id){

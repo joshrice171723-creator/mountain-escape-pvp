@@ -45,6 +45,9 @@ function clip(value,n){
 function compact(result){
   const {job,status,summary,evidence:e}=result
   if(!e)return clip(result,820)
+  if(job==='math'&&e.starter)return JSON.stringify({job,status,summary,starter:e.starter,
+    problems:e.problems.slice(0,6),tables:e.records.map(t=>[t.id,t.rows,t.status]),
+    examples:e.excerpts.filter(s=>s.q||['weapon-ammo','pvp-finishers'].includes(s.table)).slice(0,4),limits:e.limits})
   if(job==='math')return JSON.stringify({job,status,summary,...e})
   if(e.screens)return JSON.stringify({job,status,summary,shadowPose:e.shadowPose,views:e.screens.map(s=>({
     device:s.id,viewport:[s.width,s.height],modeOK:s.modeOK,issues:s.issues,controls:s.controls,missing:s.missing,

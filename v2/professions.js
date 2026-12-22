@@ -195,9 +195,18 @@ for(let i=0;i<7;i++){
   add('inscription',i,'ink'+i,'ink',{['herb'+i]:1,coal:1},prep)
   add('leather',i,strap,'strap',{['hide'+i]:1,[thread]:1},xp,{desc:i?'Leather binding.':'Use to bind a field trap.'})
   add('leather',i,'craftedHide'+i,'leather body',{['hide'+i]:3,[thread]:1,['clasp'+i]:1},xp*3,
-    {slot:'armor',icon:'armor:v',stats:{Defence:2*n,'Ranged power':n},desc:'Light armor for ranged attacks.'})
+    {slot:'armor',icon:'armor:v',stats:{Defence:2*n,'Ranged power':n},desc:'Light armour for ranged accuracy.'})
   add('tailor',i,'craftedRobe'+i,'robe',{['fiber'+i]:4,[thread]:2,['dye'+i]:1},xp*2,
     {slot:'armor',icon:'armor:p',stats:{Defence:n,'Magic power':n},desc:'Boosts magic power.'})
+  for(const [part,slot,title,cost] of [
+    ['Helm','helm','hood',1],['Legs','legs','leggings',2],['Gloves','gloves','gloves',1],
+    ['Boots','boots','boots',1],['Cape','cape','mantle',2]
+  ]){
+    add('leather',i,'craftedHide'+part+i,'leather '+title,{['hide'+i]:cost,[thread]:1},xp*cost,
+      {slot,icon:slot+':v',stats:{Defence:n},desc:'Light protection for archers.'})
+    add('tailor',i,'craftedRobe'+part+i,'silk '+title,{['fiber'+i]:cost+1,[thread]:1,['dye'+i]:1},xp*cost,
+      {slot,icon:slot+':p',stats:{Defence:n},desc:'Light protection for spellcasters.'})
+  }
   add('tailor',i,'craftedCape'+i,'cape',{['fiber'+i]:2,[thread]:1},xp,
     {slot:'cape',icon:'cape',stats:{Defence:n},desc:'Adds protection to the cape slot.'})
   if(i>=4)add('inscription',i,'craftedBook'+i,'grimoire',{['ink'+i]:4,['page'+i]:8,['clasp'+i]:1},xp*6,

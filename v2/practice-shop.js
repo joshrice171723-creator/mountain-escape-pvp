@@ -9,7 +9,7 @@ function score(id,style){
   const {stats,slot}=ITEMS[id]
   const power=stats[style[0].toUpperCase()+style.slice(1)+' power']||0
   return slot==='weapon'?(stats.Power+(stats.Accuracy||0)*.5)/(stats['Seconds per hit']||2.4)
-    :(stats.Defence||0)+power
+    :(stats.Defence||0)+power+(ITEMS[id].aimByStyle?.[style]||0)
 }
 
 function bestUpgrade(g,ids,buy){

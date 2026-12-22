@@ -35,6 +35,7 @@ function playerProgram(rounds){
   return [imports,head,hunt,skillActions.toString(),'\nawait ('+journey.toString()+')('+rounds+')'].join('\n')
 }
 async function journey(rounds){
+  assert(!h.immortal&&!g.testShop&&g.kills===0&&g.gold===0&&!g.kitClaimed)
   const dir=process.env.MEP_QA_DIR,market=realm?.marketService||new Market()
   const offer=()=>{
     const menu=new Map()
@@ -68,7 +69,7 @@ async function journey(rounds){
     if(existsSync(dir+'/STOP'))return
     const finished=round===rounds||t>=capTicks
     const menu=finished?new Map():offer()
-    const snapshot={...state(),gear:h.equipped,food:g.food,meals,looted,coins,hits,deaths:deaths.length,stance:h.stance,
+    const snapshot={...state(),immortal:!!h.immortal,gear:h.equipped,food:g.food,meals,looted,coins,hits,deaths:deaths.length,stance:h.stance,
       items:Object.fromEntries([...new Set(g.bag)].slice(0,24).map(id=>[id,count(id)])),events:events.slice(-5),
       firstKill:log.find(l=>l.what.includes(' defeated.'))?.sec??null,legal:!!validBuild(g),town:!!g.inTown}
     const message={round,finished,state:snapshot,last,options:Object.fromEntries([...menu.values()].map(a=>[a.id,a.label]))}
@@ -101,6 +102,11 @@ export async function play(r,mode,ask,check,save,replay=null){
   const seen={job,status:'incomplete',summary:'Waiting for the character.',evidence:{mode,persona:r.persona,decisions:[],rows:[],limits:['Disposable character. The agent chooses from available actions. The game resolves combat ticks.']}}
   r.results.push(seen)
   const e=seen.evidence
+  const math=r.results.find(t=>t.job==='math')?.evidence
+  if(math?.starter){
+    assert(math.hash===r.base.hash&&math.starter.revision===r.base.rev)
+    e.math=math.starter
+  }
   const rounds=replay?.length||r.rounds
   assert(Number.isInteger(rounds)&&rounds>=1&&rounds<=5)
   try{
@@ -117,6 +123,7 @@ export async function play(r,mode,ask,check,save,replay=null){
         'Adapt after failure. Use real gear, food and ammo. Avoid repeating a dead end. No quests. '+
         'Make meaningful progress using starter-kit and hunt if appropriate. Decision '+(round+1)+' of '+rounds+'. Prior goals '+JSON.stringify(e.decisions.map(d=>d.goal))+
         (r.instructions?'\nOwner QA objectives for available actions only. Keep these rules and output format. Examples are not observations. '+JSON.stringify(r.instructions):'')+
+        (e.math?' Combat reference from this source '+JSON.stringify(e.math):'')+
         '. Actual observation '+JSON.stringify({state,last,options}),1200)
       assert(Array.isArray(decision.actions)&&decision.actions.length>=1&&decision.actions.length<=4&&
         decision.actions.every(id=>Object.hasOwn(options,id))&&typeof decision.goal==='string')

@@ -30,10 +30,15 @@ export function stanceButtons(current,style='melee'){
   return '<div class="stance-row">'+buttons.join('')+'</div><small class="stance-tip">'+tips[current]+' · XP per damage · '+trainingText(style,current)+'</small>'
 }
 export function combatSummary(s,target){
-  const rows={'Max hit':s.maxHit,Accuracy:Math.round(100*s.accuracy)+'%',DPS:s.dps.toFixed(1),Interval:s.speed.toFixed(2)+'s',Weight:(s.weight||0).toFixed(1)+' kg',Type:s.type}
+  const rows={'Max hit':s.previewMax??s.maxHit,Accuracy:Math.round(100*s.accuracy)+'%',DPS:s.dps.toFixed(1),Interval:s.speed.toFixed(2)+'s',Weight:(s.weight||0).toFixed(1)+' kg',Type:s.type}
   if(s.windup)rows['Wind-up']=s.windup+' ticks'
   if(s.strengthBonus!=null)rows[s.type==='ranged'?'Ranged bonus':'Strength bonus']='+'+s.strengthBonus
-  if(s.ammoBonus)rows['Ammo included']='+'+s.ammoBonus
+  if(s.ammoBonus)rows['Ammo']=s.ammoName+' +'+s.ammoBonus
+  if(s.ammoRecovery)rows['Ammo saved']=s.ammoRecovery+'%'
+  if(s.armorPierce)rows['Armour bypass']=s.armorPierce+'%'
+  if(s.weakness)rows['Openings']=s.weakness
+  if(s.matchedBonus)rows['Matched damage']='+'+s.matchedBonus+'%'
+  if(s.extraChance&&s.previewMax!==s.previewLow)rows['Mastery roll']=Math.round(s.extraChance*100)+'% for cap '+s.previewMax+', otherwise '+s.previewLow
   if(s.spellPercent!=null)rows['Spell damage']='+'+s.spellPercent+'%'
   if(s.targetArmor){
     const values=Object.values(s.targetArmor),low=Math.min(...values)

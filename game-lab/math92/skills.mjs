@@ -1,4 +1,4 @@
-// V.92 static arithmetic. Import data and pure catalog helpers only. Never start a game.
+// current source static arithmetic. Import data and pure catalog helpers only. Never start a game.
 import {stances} from '../../v2/combat.js'
 import {ITEMS, SKILLS, SPELLS} from '../../v2/game.js'
 import {skillNames} from '../../v2/skill-book.js'
@@ -101,7 +101,7 @@ export async function calculate() {
     if(!ok) tables[0].problems.push('Threshold or boundary mismatch at level '+l)
   }
   if(MAX_LEVEL!==99||MAX_XP!==1303444||agilityThreshold(99)!==192080||levelForXP(MAX_XP+1)!==99||levelForAgility(192081)!==99)
-    tables[0].problems.push('Maximum level or XP cap differs from V.92.')
+    tables[0].problems.push('Maximum level or XP cap differs from current source.')
   if(tables[0].problems.length) tables[0].status='Needs review'
 
   const actions=[]

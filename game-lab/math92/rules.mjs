@@ -68,13 +68,13 @@ async function startingConditions(){
 }
 export async function calculate(){
  const rows=Object.entries(suites).flatMap(([area,list])=>list.split(' ').map(f=>[area,...fixture(f)]))
- rows.push(...await startingConditions(),['World',...fixture('ore-safespot',true)])
+ rows.push(...await startingConditions())
  rows.sort((a,b)=>Number(a[2]==='Passed')-Number(b[2]==='Passed'))
  const problems=rows.filter(r=>r[2]!=='Passed').map(r=>r[1]+' · '+r[2]+' · '+r[3].slice(0,180))
  return [{id:'rule-checks',title:'Game rules',description:(rows.length-problems.length)+' of '+rows.length+' offline checks passed. Each row is one file or focused check. Review the starting conditions before judging a failure.',
    columns:['Area','Check','Result','Evidence'],status:problems.length?'Needs review':'Verified',rows,problems,
    notes:['Each fixture checks a specific rule in memory. A mismatch can mean an old expectation or a game defect. Incomplete checks give no verdict.',
     'The old inventory check assumes an empty bag. The cooking check subtracts 30 HP from a new character. Compare the focused checks below. An assertion stops the rest of that file.',
-    'The ore check requires damage in two shots. Either can miss. The control forces accurate rolls in memory and keeps the same cover, depletion and flank assertions.',
+    'The ore fixture controls accuracy inside the game test to isolate cover, depletion and flanks.',
     'These checks cannot measure live multiplayer, device performance, visual quality, player demand or dungeon clears.']}]
 }

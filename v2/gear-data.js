@@ -1,6 +1,5 @@
 // Regular equipment in unlock order. The suffixes are permanent save IDs.
-// The ranged power is the strength of one fitted projectile. The game uses
-// universal arrows and bolts, so the launcher determines the usable strength.
+// Crossbow frame differences are resolved before the actual projectile is added.
 const suffixes=[1,2,4,5,6,3,7,8,9,10,11,12]
 // Common metal comparisons use the OSRS Wiki equipment bonuses.
 // The custom material tiers and rare drops keep their own progression.

@@ -23,7 +23,7 @@ export function rivalTrading(items,slots,compatible,refresh){
   function score(id,style){
     if(!id)return 0
     const s=items[id].stats
-    return (s.Power||0)+(s.Accuracy||0)*.35+(s.Defence||0)+(s[specialty[style]]||0)
+    return (s.Power||0)+(s.Accuracy||0)*.35+(s.Defence||0)+(s[specialty[style]]||0)+(items[id].aimByStyle?.[style]||0)
   }
   function gain(a,id){
     const it=items[id],slot=it.slot
@@ -76,7 +76,7 @@ export function rivalTrading(items,slots,compatible,refresh){
     market.expire()
     restockFood(customer,market)
     function refill(){
-      const ammo=a.training?.style==='ranged'?(a.equipped.weapon?.startsWith('crossbow')?'bolt':'arrow'):a.training?.style==='magic'?'rune':null
+      const ammo=a.training?.style==='ranged'?(items[a.equipped.weapon]?.ammo||'arrow'):a.training?.style==='magic'?'rune':null
       if(ammo&&a.bag.filter(id=>id===ammo).length<5){
         for(let n=a.bag.filter(id=>id===ammo).length;n<12&&customer.gold>=items[ammo].price;n++)if(!customer.buy(ammo))break
         if(ammo==='rune'&&!a.bag.includes('voidRune')&&!a.bag.includes('fireRune'))a.spell='spark'
@@ -86,7 +86,7 @@ export function rivalTrading(items,slots,compatible,refresh){
     let best=null,value=0,cost=Infinity
     for(const id of customer.shopItems){
       const price=market.stock.has(id)?tradePrice('buyResale',id,1):items[id].price
-      const reserve=id.startsWith('crossbow')&&!a.bag.includes('bolt')?items.bolt.price*5:0
+      const reserve=items[id].ammo==='bolt'&&!a.bag.includes('bolt')?items.bolt.price*5:0
       if(price+reserve>customer.gold)continue
       const improvement=gain(a,id)
       if(improvement>value||improvement>0&&improvement===value&&price<cost){

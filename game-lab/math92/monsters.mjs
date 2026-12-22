@@ -1,4 +1,4 @@
-// V.92 private source. Pure probability partitions and source roster construction only.
+// current source private source. Pure probability partitions and source roster construction only.
 // No saves, live servers, peers, combat steps, loot sampling or level searches.
 import {dragons,powerByBoss} from '../../v2/bosses.js'
 import {Game,ITEMS,SPELLS,actor,campCreature,installRivals} from '../../v2/game.js'
@@ -200,7 +200,7 @@ function dataTables(){
     'Lowest defence roll','Stab roll','Slash roll','Crush roll','Ranged roll','Magic roll','Stab armour','Slash armour','Crush armour',
     'Ranged armour','Magic armour','Defence skill','Magic defence skill','X','Z','Floor','Loot code','Encounter','Technique','Warning ticks','Cycle ticks','Impact %','Impact vs 0 armour','Impact vs 160 armour','World boss hit at 0 armour','World boss hit at 160 armour','Enraged hit at 0 armour','Enraged hit at 160 armour'
   ],[
-    'Game, Realm and DungeonRuns constructors supply fresh V.92 positions. Mine and dungeon homes appear once for both modes. Dormant slots and human rivals are excluded.',
+    'Game, Realm and DungeonRuns constructors supply fresh current source positions. Mine and dungeon homes appear once for both modes. Dormant slots and human rivals are excluded.',
     'Lowest defence roll compares (skill + 9) × (64 + armour). A build can favor another attack. The five weapon comparisons use actual attack rolls.',
     'Basic hits use combatStats without target effects. Boss patterns and silver patrol techniques replace normal hits where applicable. Boss reach is the warning lock range.',
     'Impact shows the configured damage reference before protection for a damaging technique. A heal, summon or interrupt may deal no damage. A tick is 0.6 seconds.',

@@ -43,7 +43,7 @@ const MathView=(()=>{
      '<p>'+esc(new Date(generatedAt).toLocaleString())+' · '+(target.version?'Verified game source ':'Game source ')+esc(hash.slice(0,8))+'</p>'+
      '<details><summary>Version details</summary><p>Calculated from <b>'+esc(target.label)+'</b>. '+
        (target.version&&target.revision!==report.revisionAtCollection?'The private server ran V.'+esc(buildAtCollection)+' at collection. These calculations use the source released as V.'+esc(target.version)+'.':
-       target.version?'The same release was live when these calculations were made.':'No verified release matches this source. The server ran V.'+esc(buildAtCollection)+' at collection.')+
+       target.version?'The calculations match the selected build. The live world can run a different version.':'No verified release matches this source. The server ran V.'+esc(buildAtCollection)+' at collection.')+
        '</p><p class="caption">Source '+esc(hash)+'</p></details>'+
      '<p class="caption">Automatic QA reads these tables when your brief calls for them. Calculations predict outcomes. Only playtests measure real fights, routes and training time.</p>'+
      '<div class="run-tools"><strong>'+number(count)+' rows across '+tables.length+' tables</strong><button id="mathReview" class="link">'+(countIssues?number(countIssues)+' flags to review':'See rule checks')+icon('arrow')+'</button></div>')+

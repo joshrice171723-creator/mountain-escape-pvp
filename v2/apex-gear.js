@@ -14,15 +14,15 @@ const apex=[
 
 // These PvP weapons have their own power, aim and interval. A change to
 // ordinary level-99 gear must not retune an existing specialist build.
-const apexStats={staff:[81,58,2.4],greataxe:[152,49,2.9],dagger:[68,50,1.45],
-  bow:[117,64,2.4],hatchet:[109,53,2.1]}
+const apexStats={staff:[81,58,2.4],greataxe:[152,49,2.9],dagger:[90,100,1.8],
+  bow:[117,64,3],hatchet:[109,53,2.1]}
 export function registerApex(item,items){
   for(const [id,name,family,page,gates,twoHanded] of apex){
     const base=items[family+'12']
     const stats={...base.stats}
     if(base.slot==='weapon'){
       const [Power,Accuracy,seconds]=apexStats[family]
-      Object.assign(stats,{Power,Accuracy,'Seconds per hit':seconds})
+      Object.assign(stats,{Power,Accuracy,'Seconds per hit':family==='staff'&&id!=='cataclysmStaff'?3:seconds})
     }
     const [[skill,level]]=Object.entries(gates)
     const flags={requirement:{skill,level,pvp:true,gates},page,twoHanded,

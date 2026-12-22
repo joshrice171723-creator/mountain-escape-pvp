@@ -1,3 +1,6 @@
+import {pvpImpact} from './pvp-impact.js'
+import {registerLightArmor} from './armor-profiles.js'
+import {registerProjectiles,projectile,projectileFor} from './ammunition.js'
 import {fieldMotion} from './field-motion.js'
 import {petSpot,petPrice} from './hatchling.js'
 import {wallSites} from './wall-sites.js'
@@ -132,7 +135,8 @@ export function rivalWeapon(a,b){
       return a.bag.includes('rune')||Object.entries(spellCost(spell,{equipped:{weapon:id}},ITEMS))
         .every(([key,n])=>count(a.bag,key)>=n)
     }
-    return !w.ammo||a.bag.includes(w.ammo)||(a.quiver?.id===w.ammo&&a.quiver.n>0)
+    const ammo=w.ammo&&projectileFor(a,w.ammo)
+    return !ammo||a.bag.includes(ammo)||(a.quiver?.id===ammo&&a.quiver.n>0)
   }
   for(const style of [...order.filter(s=>s!==b.ward),b.ward]){
     if(!style)continue
@@ -186,6 +190,7 @@ item('valePendant','Vale necklace',95,'necklace','necklace','A blue stone in a b
 item('watchRing','Watch ring',65,'ring','ring','A brass band set with garnet.',1,null,{Defence:1})
 registerEquipment(item)
 registerArmory(item)
+registerLightArmor(item)
 registerPotions(item)
 registerRelics(item)
 registerVaultLoot(item,ITEMS)
@@ -202,12 +207,14 @@ registerWoodland(item,ITEMS)
 registerMining(item)
 registerProfessionSources(item,ITEMS)
 registerProfessions(item,ITEMS)
+registerProjectiles(item,ITEMS)
 for(const it of Object.values(ITEMS))if(it.requirement?.level>=70)it.monsterOnly=true
 for(const [id,it] of Object.entries(ITEMS))if(id.startsWith('grilledFish')&&it.slot==='food')it.quick=true
 const quickBite=id=>ITEMS[id]?.quick
 const stock=new Map([0,10,20,30,40,50,60].map(cap=>[cap,Object.keys(ITEMS).filter(id=>{
   const it=ITEMS[id]
   if(!cap||it.monsterOnly||it.slot==='bones')return false
+  if(it.supplyLevel)return it.supplyLevel<=cap
   if(id.endsWith('PotionLarge'))return cap>=40
   if(id.endsWith('PotionMedium'))return cap>=20
   return (it.requirement?.level||0)<=cap
@@ -620,7 +627,7 @@ function rival(i){
       a.beastSkill=a.level
       a.hp=a.maxHp=fieldHealth(a.level,{heavy:species==='golem',dragon:species==='wyrm'})
       a.defence=rift?18:6
-      a.resistances=creatureArmor(a.name,species,a.defence)
+      a.resistances=creatureArmor(a.name,species,a.beastSkill)
     }
     if(!rift&&!mine){
       const boss=species==='wyrm',stone=species==='golem'
@@ -631,7 +638,7 @@ function rival(i){
       a.beastSkill=a.level
       a.hp=a.maxHp=fieldHealth(a.level,{heavy:stone,dragon:boss})
       a.defence=Math.floor(a.level/(stone||boss?4:8))
-      a.resistances=creatureArmor(a.name,species,a.defence)
+      a.resistances=creatureArmor(a.name,species,a.beastSkill)
     }
     if(a.name==='Elder Rift Wyrm')configurePackAttack(a)
     if(i>=bossStart)prepareBoss(a,bosses[i-bossStart])
@@ -703,7 +710,7 @@ function separateGear(hero,profile){
   }
 }
 function validActor(a,separated=false){
-  if(a?.quiver!=null&&(!['arrow','bolt'].includes(a.quiver.id)||!positive(a.quiver.n)||a.quiver.n>1000000))return false
+  if(a?.quiver!=null&&(!projectile(a.quiver.id)||!positive(a.quiver.n)||a.quiver.n>1000000))return false
   return a&&[a.x,a.z,a.hp].every(Number.isFinite)&&a.aggro&&validItems(a.bag)&&slots(a.bag)<=PACK_SIZE&&
     a.equipped&&typeof a.equipped==='object'&&!Array.isArray(a.equipped)&&Object.entries(a.equipped).every(([slot,id])=>typeof id==='string'&&Object.hasOwn(ITEMS,id)&&gearSlots.includes(slot)&&
       (ITEMS[id].slot===slot||slot==='ring2'&&ITEMS[id].slot==='ring'&&baseItemId(id)!==baseItemId(a.equipped.ring)||(slot==='shield'&&ITEMS[id].offhand)))&&(compatibleHands(a.equipped)||savedSecondHand(a.equipped))&&legalSockets(a.equipped)&&
@@ -745,6 +752,12 @@ export class Game {
         a.maxHp=fresh.maxHp;a.resistances=fresh.resistances
       }else continue
       a.healthRules=1
+    }
+    // Saves include the previous monster armour. Refresh it independently
+    // of health migrations, leaving the current fight and wounds intact.
+    for(const a of this.rivals){
+      if(a.species&&!a.training&&!a.player&&!a.rosterId&&a.beastSkill>0&&a.wardIndex==null)
+        a.resistances=creatureArmor(a.name,a.form??a.species,a.beastSkill)
     }
     // Append new bosses after the saved roster to keep existing IDs stable.
     if(this.rivals.length>=bossStart){
@@ -1401,7 +1414,11 @@ export class Game {
     return combatStats(this,ITEMS,SPELLS,opponent,attacker)
   }
   setStyle(style){
-    const strength=it=>it.stats.Power*100+it.stats.Accuracy
+    const strength=it=>{
+      const id=it.ammo&&projectileFor(this.hero,it.ammo)
+      const ammo=id?Math.min(it.ammoCap,projectile(id).strength):0
+      return (it.stats.Power+ammo)*100+it.stats.Accuracy
+    }
     if(this.hero.hp<=0)return false
     const current=this.hero.armed&&ITEMS[this.equipped.weapon]
     if(current?.style==='magic'&&(style==='melee'||style==='magic')){
@@ -2434,7 +2451,7 @@ export class Game {
     if(a.specialQueued&&(duel&&this.duelRules()?.specials===false||!weapon?.special||a.specialWeapon!==a.equipped.weapon||a.specialEnergy<weapon.special.cost))cancelSpecial(a)
     const spell=!mastery&&a.style==='magic'?SPELLS[hero?this.spell:a.spell]:null
     const queued=!mastery&&weapon?.special&&(hero?a.specialQueued&&a.specialWeapon===a.equipped.weapon&&a.specialEnergy>=weapon.special.cost:!a.species&&!(a.specialCd>0))?weapon.special:null
-    const ammo=weapon?.ammo||'arrow'
+    const ammo=a.style==='ranged'?projectileFor(a,weapon?.ammo||'arrow'):null
     const boltGlyph=!duel&&spell===SPELLS.spark&&hasGlyph(a,9)
     const runes=spell&&spellCost(spell,a,ITEMS)
     const cost=a.wardIndex!=null||a.species&&!hero&&!a.player&&!a.rosterId?{}:
@@ -2501,6 +2518,10 @@ export class Game {
     if(b.wardIndex!=null)this.prison?.start(a,b)
     if(boltGlyph)a.boltCount=((a.boltCount||0)+1)%4
     if(!duel)for(const [id,n] of Object.entries(cost))for(let i=0;i<n;i++){
+      if(ammo===id&&!a.inactive?.includes('cape')){
+        const recovery=ITEMS[a.equipped?.cape]?.recoverAmmo
+        if(recovery&&Math.random()*100<recovery)continue
+      }
       if(a.quiver?.id===id){
         if(--a.quiver.n===0)a.quiver=null
       }else this.spendSupply(a,id)
@@ -2516,7 +2537,7 @@ export class Game {
     if(!duel&&!(this.disengage>0)&&b.autoRetaliate&&b===h&&!this.targetId&&!this.goal&&!this.dx&&!this.dz&&this.canFight(a))this.target(a.id)
     if(b!==h&&!(b.districtRole==='reinforcement'&&b.returning)){if(!b.foe||b.player)b.foe=a.id;b.pickup=null}
     if(!duel&&(hero||b===h)){this.combatTimer=8;this.shortcutLock=10}
-    const {rawSpeed,accuracy,maxHit,set}=combatStats(this,ITEMS,SPELLS,b,a,mastery,queued)
+    const {rawSpeed,accuracy,maxHit,lowHit,extraChance,set}=combatStats(this,ITEMS,SPELLS,b,a,mastery,queued,ammo,false)
     const maulCharges=queued?.instant&&hero?(a.doubleStrike&&a.specialEnergy>=queued.cost*2?2:1):0
     if(hero&&!mastery&&!followUp)recentSwings.set(a,{target:b,tick:this.worldTick})
     let special=queued
@@ -2548,13 +2569,18 @@ export class Game {
     this.emit('attack',a,{targetId:b.id,style:a.style,stance:a.stance,spell:spell?.name,weapon:weaponId,
       special:effect,flight,castId,targetX:b.x,targetZ:b.z,targetUpper:!!b.upper,targetTowerY:b.towerY})
     const landing=Math.min(1,accuracy+supportAccuracy(a)+specialistAim(a,b)/100+(special?.aim||0))
-    const limitHit=Math.max(1,Math.floor(maxHit*(special?.damage??1)*(boltGlyph?1.15:1)+1e-9))
+    const rollDamage=()=>{
+      const cap=extraChance&&Math.random()<extraChance?maxHit:lowHit
+      return rollHit(Math.max(1,Math.floor(cap*(special?.damage??1)*(boltGlyph?1.15:1)+1e-9)))
+    }
     const hit=Math.random()<landing
-    const rolled=hit?rollHit(limitHit):0
+    const rolled=hit?rollDamage():0
     const critical=hit&&rolled>0&&Math.random()<(a.jewels?.crit||0)
     const origin={x:edge?.x??a.x,z:edge?.z??a.z,upper:!!a.upper,towerY:a.towerY,galleryY:a.galleryY,shortcutY:a.shortcutY,
       gridFootprint:edge?.reason==='clear'?1:gridSize(a),gridOverlay:a.gridOverlay}
-    const strike={a,b,duel,spell,special,set,critical,weaponId,prayerApplied:true,origin,sourceId:a.id,targetId:b.id,layer:combatLayer(a),
+    const extra=maulCharges?maulCharges-(followUp?1:0):(special?.hits??1)-1
+    const burst=extra>0||special?.shots===2?{targetId:b.id,raw:0,simultaneous:extra>0}:null
+    const strike={a,b,duel,spell,special,set,critical,burst,weaponId,prayerApplied:true,origin,sourceId:a.id,targetId:b.id,layer:combatLayer(a),
       launchTick:this.worldTick,dueTick:mastery?undefined:this.worldTick+travel,remaining:flight,
       gearEffects,launchMods:getLaunchMods(a),launchJewels:a.jewels,launchBlessing:a.blessing??null,launchPair:endgamePair(a),
       ammo:a.style==='ranged'?ammo:undefined,rolled:a.wardIndex!=null?Math.min(rolled,a.form==='binder'?12:15):eliteDamage(a,rolled),castId,style:a.style,stance:a.stance}
@@ -2570,9 +2596,8 @@ export class Game {
     if(mastery||travel)this.pendingStrikes.push(strike)
     else{
       this.queueHit(strike)
-      const extra=maulCharges?maulCharges-(followUp?1:0):(special?.hits??1)-1
       for(let i=0;i<extra&&b.hp>0;i++){
-        const impact=Math.random()<landing?rollHit(limitHit):0
+        const impact=Math.random()<landing?rollDamage():0
         this.queueHit({...strike,secondary:true,rolled:impact,critical:false,part:i+2})
       }
     }
@@ -2580,11 +2605,11 @@ export class Game {
       t=>lawful(a,t)&&combatOpen(a,t)&&!covered(a,t)&&!this.sameParty(a.id,t.id),
       t=>{
         // The energy has already been spent. Retain the released technique for every pierced target.
-        const stats=combatStats(this,ITEMS,SPELLS,t,a,mastery,special)
+        const stats=combatStats(this,ITEMS,SPELLS,t,a,mastery,special,ammo,false)
         return {maxHit:stats.maxHit,accuracy:stats.accuracy+supportAccuracy(a)+specialistAim(a,t)/100}
       })
     if(special?.shots===2){
-      const second=Math.random()<landing?rollHit(limitHit):0
+      const second=Math.random()<landing?rollDamage():0
       this.pendingStrikes.push({...strike,secondary:true,rolled:second,critical:false,
         remaining:flight+.6,dueTick:strike.dueTick+1})
     }
@@ -2621,7 +2646,7 @@ export class Game {
       }
     }
   }
-  resolveStrike({a,b,duel,spell,special,set,rolled,origin=a,element,projectile,prayerApplied=false,castId,style,stance,critical,masteryId,page=false,secondary=false,part,weaponId,gearEffects,launchMods,launchJewels,launchBlessing,launchPair}){
+  resolveStrike({a,b,duel,spell,special,set,rolled,burst,origin=a,element,projectile,prayerApplied=false,castId,style,stance,critical,masteryId,page=false,secondary=false,part,weaponId,gearEffects,launchMods,launchJewels,launchBlessing,launchPair}){
     // Recheck at resolution. An earlier hit in this round can reserve the fifth mage.
     if(this.prison&&(b.wardIndex!=null||b.boss==='dragon')){
       if(!this.prison.allowed(a,b))return
@@ -2629,6 +2654,7 @@ export class Game {
     }
     const hero=a===this.hero
     const guarded=b.ward===style&&b.wardCharge>0
+    const pvp=(hero||a.player||a.training||a.rosterId)&&(b===this.hero||b.player||b.training||b.rosterId)
     // A ward blocks an ordinary monster's matching basic attack at contact.
     // Party encounters, special moves and player hits still exert pressure.
     const blocked=guarded&&rolled>0&&a.species&&!a.player&&!a.training&&!a.rosterId&&
@@ -2646,7 +2672,7 @@ export class Game {
       const outgoing=style==='melee'&&(gearEffects?launchPair:endgamePair(a))==='DPS'?1.10:1
       const incoming=endgamePair(b)==='Tank'?.90:1
       // Resolve the defender's current ward at contact, including airborne shots.
-      const guard=guarded?.60:1
+      const guard=guarded&&!pvp?.60:1
       rolled=Math.max(1,Math.round(rolled*outgoing*incoming*guard*(prayerApplied?1:blessing==='divine'?1.12:prayerFactor(blessing,style,'Offensive'))*(b.blessing==='stone'?.9:prayerFactor(b.blessing,style,'Defensive'))*(b.barrierTime>0?.8:1)))
     }
     if(rolled>0&&!(duel&&this.duelRules()?.unarmored))rolled=collectionImpact(a,b,style,rolled,gearEffects)
@@ -2654,6 +2680,7 @@ export class Game {
     if(!duel&&rolled>0)rolled=shieldDamage(a,b,rolled,style,element??spell?.school,projectile??(style!=='melee'),origin)
     if(!duel&&rolled>0)rolled=specialistImpact(this,a,b,rolled)
     if(!duel&&rolled>0)rolled=modifierImpact(this,a,b,rolled,critical)
+    if(pvp&&rolled>0)rolled=pvpImpact(rolled,guarded,burst,b.id)
     let amount=b.immortal?0:rolled
     if(amount&&!duel&&a.form==='spider'&&!a.catchOwner&&!a.boss&&!safe(b)){
       const type=spiderType(a.biome)
@@ -3005,8 +3032,8 @@ export class Game {
   pageHit(a,b,style,scale,source=a,rearCut=false){
     if(a!==this.hero||!a.hp||!b.hp||this.inDuel()||!lawful(a,b)||!combatOpen(a,b)||this.sameParty(a.id,b.id)||covered(a,b)||concealedFrom(a,b)||smokeBlocked(a,b))return false
     const view=source===a?this:Object.assign(Object.create(this),{hero:source})
-    const {accuracy,maxHit}=combatStats(view,ITEMS,SPELLS,b,source,true)
-    const rolled=Math.random()<accuracy?Math.round(rollHit(maxHit)*scale):0
+    const {accuracy,maxHit,lowHit,extraChance}=combatStats(view,ITEMS,SPELLS,b,source,true,undefined,undefined,false)
+    const rolled=Math.random()<accuracy?Math.round(rollHit(extraChance&&Math.random()<extraChance?maxHit:lowHit)*scale):0
     startAttack(a)
     breakConcealment(a)
     this.combatTimer=8

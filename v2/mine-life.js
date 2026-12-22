@@ -49,7 +49,7 @@ export function createMineActors(actor,gear){
         const a=actor(id,name,x,z,hp,variant)
         gear(a)
         const defence=Math.floor(skill/(heavy&&!training?4:8))
-        a.resistances=creatureArmor(name,form,defence)
+        a.resistances=creatureArmor(name,form,skill)
         return Object.assign(a,{mineSlot:id,mineDetect,crossingGuard,mineZone:zone.id,kind,card,home:{x,z},gridFootprint:1,
           lead:slot===0&&!!card.route,style,level,beastSkill:skill,beastMagic:style==='magic'?skill:Math.max(1,Math.round(skill*.75)),rank:Math.ceil(level/10),form,
           species:form==='golem'?'golem':'wolf',biome:['pine','moor','frost','fire'][zoneIndex],

@@ -41,7 +41,7 @@ export function registerUndergroundGear(items){
       Object.assign(stats,{Power:heavy.Power+4,Accuracy:Math.max(1,heavy.Accuracy-5)})
     }
     if(name==='Nettle fang')stats.Accuracy+=5
-    if(name==='Vey’s sabre')stats.Power+=4
+    if(name==='Vey’s sabre'){stats.Power+=4;stats['Seconds per hit']=2.4}
     if(name==='Iri’s hymnal')stats.Accuracy+=8
     if(name==='Cinderfang dagger')stats.Power+=5
     if(name==='Ashbound spellbook')stats.Accuracy+=9
@@ -52,6 +52,7 @@ export function registerUndergroundGear(items){
     if(base==='watchRing'||base==='valePendant')stats.Defence=1+Math.floor(m.level/12)
     items[id]={...original,name,stats,tier:m.tier,requirement:{...original.requirement,level:m.level,...(base==='warhammer'?{strength:m.level-5}:{})},
       price:m.cost,monsterOnly:true,rarity:'Rare',desc:'Underground trophy · '+name+'.'}
+    if(name==='Vey’s sabre')items[id].baseInterval=2.4
     tuneTrophy(items[id])
   }
 }

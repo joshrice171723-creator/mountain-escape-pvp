@@ -4,7 +4,7 @@ import {MATERIALS} from './equipment.js'
 const relics={
   wolf:['thornHowl','Thornhowl','bow:c','ranged',90,11,74,105,7,4],
   golem:['faultMaul','Faultline maul','hammer:f','melee',80,10,79,81,1.8,7],
-  wyrm:['nightSpire','Nightspire','staff:g','magic',99,12,36,27,10,4]
+  wyrm:['nightSpire','Nightspire','staff:g','magic',99,12,36,27,10,5]
 }
 
 export function registerRelics(item){

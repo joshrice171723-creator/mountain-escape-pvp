@@ -1,5 +1,6 @@
 // QA operations use a fixed allowlist on the pinned game host. Never include a credential.
 const fs=require('node:fs'),cp=require('node:child_process'),crypto=require('node:crypto')
+const qaStage='../graphics/stage-v93-combat'
 const allowed=['combat-styles','mastery-progression','prayer','pvp-death','dungeon-combat-gates','forge-book','solo-woodland','gear-transfer','market','adventure-characters','gear-storage']
 const fingerprint=(root='.')=>{
  const h=crypto.createHash('sha256')
@@ -39,4 +40,4 @@ function run(id,job,expected){
  return {state:'passed',detail:rows.slice(0,4)}
 }
 if(require.main===module) throw Error('Use the QA Desk to authorize a run.')
-module.exports={fingerprint,allowed}
+module.exports={fingerprint,allowed,qaStage}

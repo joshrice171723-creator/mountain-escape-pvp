@@ -1,3 +1,4 @@
+import {projectileFor} from './ammunition.js'
 import {Game,ITEMS,SPELLS} from './game.js'
 import {spellCost} from './spell-schools.js'
 import {inVenue,courtAt} from './duel-venue.js'
@@ -14,7 +15,7 @@ function ready(realm,a,now){
   if([...realm.players.values()].some(g=>g.targetId===a.id||g.goal===a))return false
   if(!a.armed||ITEMS[a.equipped.weapon]?.style!==a.style||!a.training)return false
   if(a.style==='ranged'){
-    const ammo=ITEMS[a.equipped.weapon].ammo
+    const ammo=projectileFor(a,ITEMS[a.equipped.weapon].ammo)
     return a.bag.includes(ammo)||a.quiver?.id===ammo&&a.quiver.n>0
   }
   if(a.style!=='magic')return true

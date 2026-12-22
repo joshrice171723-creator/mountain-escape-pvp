@@ -1,3 +1,4 @@
+import {projectileFor} from './ammunition.js'
 import {transferReady} from './gear-transfer.js'
 import {leaveFounderCourt} from './founder-court.js'
 import {challengeDecision} from './npc-social.js'
@@ -66,7 +67,7 @@ function fits(bag,prize,gold){
 function practiceStyle(g){
   const h=g.hero
   if(h.style==='ranged'){
-    const ammo=ITEMS[h.equipped.weapon]?.ammo||'arrow'
+    const ammo=projectileFor(h,ITEMS[h.equipped.weapon]?.ammo||'arrow')
     if(!g.bag.includes(ammo)&&!(h.quiver?.id===ammo&&h.quiver.n))return 'melee'
   }
   if(h.style==='magic'){

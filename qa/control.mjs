@@ -13,7 +13,7 @@ export const cent = 100_000
 export const total = 500 * cent
 export const archived = 2_593_060
 export const runId = /^qa-\d{13}$/
-export const suites=['brief','checkup','custom','changed','combat','visual','economy','multiplayer','dungeons','solo','full','retest']
+export const suites=['brief','checkup','playboth','custom','changed','combat','visual','economy','multiplayer','dungeons','solo','full','retest']
 export const personas=['new','casual','efficient','wealth','hunter','skiller','completionist','team']
 export const validSelection=(suite,persona,retestId)=>suites.includes(suite)&&personas.includes(persona)&&
   (suite==='retest'?/^QA-\d{4,9}$/.test(retestId):!retestId)

@@ -15,7 +15,7 @@ const pairs=[
   },
   {
     role:'Healer', tint:'c', bonus:'Restore 35% more health with healing spells.',
-    weapon:['solaceStaff','Solace staff','staff','magic',76,36,1.65],
+    weapon:['solaceStaff','Solace staff','staff','magic',76,36,3],
     armor:['solaceVest','Solace vest','armor','prayer',50]
   }
 ]
@@ -45,7 +45,7 @@ export function registerEndgame(item,items){
     const description=partner=>'Entry pair. Equip with '+partner+'. '+bonus
     item(id,name,18000,'weapon',icon+':'+tint,description(label),13,magic?'magic':'melee',
       {Power,Accuracy,Range:magic?26:1.8,'Seconds per hit':seconds},
-      {...flags(skill),twoHanded:!magic})
+      {...flags(skill),twoHanded:!magic,...(magic?{baseInterval:seconds}:{})})
     item(body,label,14000,'armor',art+':'+tint,description(name),13,null,{Defence},flags(required))
   }
 }

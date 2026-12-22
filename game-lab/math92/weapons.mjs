@@ -1,7 +1,9 @@
-// V.92 formula audit. Import the private source, never instantiate a game or run a fight.
+// current source formula audit. Import the private source, never instantiate a game or run a fight.
 import {Game, ITEMS, SPELLS} from '../../v2/game.js'
 import {applyArmor, combatStats} from '../../v2/combat.js'
 import {spellAccess, spellCost} from '../../v2/spell-schools.js'
+import {projectile} from '../../v2/ammunition.js'
+import {pvpImpact} from '../../v2/pvp-impact.js'
 import {physicalMax} from '../../v2/hit-calculation.js'
 import {TICK_MS} from '../../v2/gameplay-clock.js'
 
@@ -53,8 +55,8 @@ function expectedHits(maxHit,lowHit=maxHit){
   const remaining=new Float64Array(hp+1)
   for(let h=1;h<=hp;h++){
     const m=h<hp*.3 ? lowHit : maxHit
-    let next=remaining[h-1]
-    for(let d=1;d<=m && d<h;d++) next+=remaining[h-d]
+    let next=0
+    for(let d=0;d<=m;d++)next+=remaining[Math.max(0,h-pvpImpact(Math.max(1,d),false))]
     remaining[h]=1+next/(m+1)
   }
   return remaining[hp]
@@ -72,7 +74,7 @@ function forwardHits(maxHit,lowHit){
       result+=alive[h]
       const m=h<hp*.3 ? lowHit : maxHit
       for(let r=0;r<=m;r++){
-        const left=h-Math.max(1,r)
+        const left=h-pvpImpact(Math.max(1,r),false)
         if(left>0) next[left]+=alive[h]/(m+1)
       }
     }
@@ -114,7 +116,7 @@ function makeTargets(game,L,armorRows,check){
 }
 
 function supply(id,w,spell,actor,check){
-  if(w.style==='ranged') return {label:'1 '+ITEMS[w.ammo].name,count:1}
+  if(w.style==='ranged') return {label:'1 '+ITEMS[actor.quiver.id].name,count:1}
   if(!spell) return {label:'None',count:0}
   const cost=spellCost(spell,actor,ITEMS)
   const expected={...spell.cost}
@@ -136,12 +138,13 @@ function checkAttack(L,id,w,spellId,spell,profile,stats,check){
   const penetration=spellId==='comet'?.25:(spell?.pierce || 0)
   const d=Math.floor((L+8)*(64+armor)*(1-penetration))
   const p=chance(a,d)
-  const power=w.stats.Power
+  const ammo=w.ammo?Math.min(w.ammoCap,projectile(stats.ammoId).strength):0
+  const power=w.stats.Power+ammo
   const max=spell ? Math.floor(spell.damage*(100+w.stats['Spell damage %'])/100) :
     Math.max(1,Math.round((L+8+(w.style==='ranged'?3:0))*(64+power)/640))
   const ticks=Math.round(w.baseInterval*1000/600)+(spell?.castTicks || 0)
   let total=0
-  for(let r=0;r<=max;r++) total+=Math.max(1,r)
+  for(let r=0;r<=max;r++) total+=pvpImpact(Math.max(1,r),false)
   check('Attack type',label,stats.type,type)
   check('Attack roll',label,stats.attackRoll,a)
   check('Defence roll',label,stats.defenceRoll,d)
@@ -149,7 +152,7 @@ function checkAttack(L,id,w,spellId,spell,profile,stats,check){
   check('Minimum hit',label,stats.minHit,1)
   check('Maximum hit',label,stats.maxHit,max)
   if(!spell) check('Physical strength',label,stats.strengthBonus,power)
-  if(w.style==='ranged') check('Projectile strength',label,stats.ammoBonus,w.ammo==='arrow'?7:10)
+  if(w.style==='ranged') check('Projectile strength',label,stats.ammoBonus,ammo)
   check('Attack interval',label,stats.speed,ticks*.6)
   check('Direct DPS',label,stats.dps,p*total/(max+1)/(ticks*.6))
 }
@@ -176,6 +179,12 @@ export async function calculate(){
         equipped:{weapon:id},armed:true,autocast:w.style==='magic',hp,maxHp:hp}
       applyArmor(actor,actor.equipped,ITEMS)
       if(w.style==='ranged') check('Projectile type',id,w.ammo,/crossbow/i.test(id)?'bolt':'arrow')
+      if(w.ammo){
+        const ids=catalog.map(([id])=>id).filter(k=>projectile(k)?.kind===w.ammo&&projectile(k).level<=L&&projectile(k).strength<=w.ammoCap)
+        const ammo=ids.sort((a,b)=>projectile(b).strength-projectile(a).strength)[0]
+        actor.quiver={id:ammo,n:1}
+        check('Launcher limit',id,projectile(ammo).strength,w.ammoCap)
+      }
       const eligibleSpells = w.style==='magic' ? spells.filter(([sid,s])=>{
         const allowed=spellAccess(game,s)
         check('Spell access','L'+L+' '+id+' '+sid,allowed,L>=s.level)
@@ -211,8 +220,8 @@ export async function calculate(){
         const attempts=distributions.get(key)/accuracy
         const seconds=(attempts-1)*speed
         const req=w.requirement
-        rows.push([L,w.name,profile.name,type,round(accuracy*100,3),maxHit,round(dps,4),
-          round(seconds),Math.round(speed*1000/TICK_MS),s?.name || (w.ammo ? ITEMS[w.ammo].name : '—'),
+        rows.push([L,w.name,profile.name,type,round(accuracy*100,3),stats.previewMax,round(dps,4),
+          round(seconds),Math.round(speed*1000/TICK_MS),s?.name || (w.ammo ? ITEMS[actor.quiver.id].name : '—'),
           profile.body,round(attempts,3),round(dps*speed,4),w.style,req.skill+' '+req.level+
           (req.strength?' + strength '+req.strength:''),stats.attackRoll,stats.defenceRoll,
           profile.defense[type],s?.level ?? null,!!s?.members,cost.label,id])
@@ -223,6 +232,18 @@ export async function calculate(){
   check('Coverage','Staff, spell and skill combinations',spellPairs,4614)
   check('Coverage','Matchup rows',rows.length,pairs*6)
   check('Coverage','Armor profiles',armorRows.length,levels.length*6)
+  const grades=[]
+  for(const [id,w] of weapons.filter(([,w])=>w.ammo)){
+    const L=w.requirement.level
+    for(const [ammo] of catalog.filter(([key])=>projectile(key)?.kind===w.ammo)){
+      const a=projectile(ammo)
+      const actor={id:'archer',player:true,style:'ranged',stance:'accurate',equipped:{weapon:id},armed:true,quiver:{id:ammo,n:1},hp,maxHp:hp}
+      applyArmor(actor,actor.equipped,ITEMS)
+      const stats=combatStats({hero:actor,levels:{attack:L,strength:L,magic:L,ranged:L,defence:L}},ITEMS,SPELLS,{rank:1,defence:0},actor)
+      check('Ammo cap and quiver',id+' '+ammo,stats.ammoBonus,Math.min(a.strength,w.ammoCap))
+      grades.push([L,w.name,ITEMS[ammo].name,a.strength,w.ammoCap,stats.ammoBonus,stats.maxHit,round(stats.dps,4),id,ammo])
+    }
+  }
   const audit=summary()
   const common={status:audit.status==='Verified'?'Calculated':'Needs review',
     problems:audit.problems.length ? ['See Weapon formula checks for differences.'] : []}
@@ -236,10 +257,14 @@ export async function calculate(){
         'Skill level sets Attack, Strength, Ranged and Magic for the attacker. The target has matching Defence and Magic. Both use Accurate stance.',
         'The attacker equips only the weapon. No bonuses from prayers, boosts, special attacks, jewelry, masteries, sets or off-hand gear.',
         'Each focus uses the eligible spell with the highest opening direct damage per second. Ties favor fewer runes, then lower Magic. Members have access to all listed spells.',
-        'Damage per attack includes misses. A landed zero becomes one. Each tick lasts 0.6 seconds. The projectile bonus counts once.',
+        'Damage per attack includes misses. A landed zero becomes one. Each tick lasts 0.6 seconds. Ranged uses the highest eligible ammunition within the launcher limit. Single hits above 40 use PvP scaling.',
         '99 HP time starts at the first possible impact, even on a miss. It ends on the lethal hit. The calculation includes misses and excess damage on the last hit.',
         'Assumes steady attacks, full supplies and equal travel times. Excludes movement, healing, return fire, damage over time and status combinations. These are formula results.'
       ]},
+    {...common,id:'weapon-ammo',title:'Ammunition by launcher',
+      description:'Each launcher at its required level against an unarmored rank 1 target. Each row assumes the listed quiver is supplied.',
+      columns:['Ranged level','Launcher','Ammunition','Strength','Launcher limit','Applied','Max hit','DPS','Weapon ID','Ammo ID'],rows:grades,
+      notes:['Accurate stance. No other equipment, vulnerabilities or prayer. Includes above-cap ammunition to check the limit.']},
     {...common,id:'weapon-armor',title:'Target armor by skill level',
       description:'Use the target name and skill level to find the exact equipment and defence bonuses for a matchup.',
       columns:['Skill level','Target','Body','Required Defence','Stab','Slash','Crush','Ranged','Magic','Equipment','Item IDs'],rows:armorRows,
@@ -249,7 +274,7 @@ export async function calculate(){
     {id:'weapon-checks',title:'Weapon formula checks',
       description:comparisons+' direct attack calculations cover '+pairs+' weapon and skill combinations, including '+spellPairs+' staff, spell and skill combinations before armor.',
       columns:['Check','Comparisons','Differences','First difference'],...audit,
-      notes:['Independent arithmetic uses the same V.92 item and spell catalog as combatStats. It checks rolls, accuracy, damage, projectile strength, spell cost and timing.',
+      notes:['Independent arithmetic uses the same current source item and spell catalog as combatStats. It checks rolls, accuracy, damage, projectile strength, spell cost and timing.',
         'Each integer attack roll must beat the defence roll. The independent calculation counts winning roll pairs and sums damage outcomes.',
         'Two independent calculations agree when expected landed hits match the sum of survival probabilities. Each damage distribution is checked once.',
         'The level 40 controls use the existing melee reference examples at +129, +130 and +133 Strength bonus. These checks do not exercise a running game.']}

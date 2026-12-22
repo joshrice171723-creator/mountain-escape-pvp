@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import {sourceInfo,labelRun,labelMath} from './versions.mjs'
 import probe from './probe.cjs'
-import {savedMath,mathIndex,computeMath} from './math.mjs'
+import {savedMath,mathIndex,computeMath,mathFile} from './math.mjs'
 import {createServer} from 'node:http'
 import {randomUUID} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
@@ -22,7 +22,7 @@ const base={
 }
 let calculating=false,mathCache,mathTime
 function calculations(){
- const stamp=fs.existsSync('local/calculations.json.gz')?fs.statSync('local/calculations.json.gz').mtimeMs:0
+ const stamp=fs.existsSync(mathFile)?fs.statSync(mathFile).mtimeMs:0
  if(mathTime!==stamp){
    mathCache=savedMath()
    mathTime=stamp

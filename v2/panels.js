@@ -432,7 +432,7 @@ function createLayer(game,view,docked,onFold,saleQuantity=()=>''){
       const transferAll=quantity==='all'||(quantity==='auto'&&(i.stackable||id==='food'))
       const reserved=Math.min(qty,offered[id]||0)
       if(reserved)offered[id]-=reserved
-      const verb=trading?(reserved===qty?'Offered':'Offer'):transfer?(action==='deposit'?'Deposit':'Withdraw')+(transferAll?' all':''):id==='toolBox'?'Open':i.slot==='bones'?'Bury':i.slot==='potion'?'Drink':i.slot==='food'?'Eat · +'+i.stats.Healing+' HP':i.slot==='raw'?(i.cookLevel?'Use on fire':'Inspect'):['arrow','bolt'].includes(id)?'Equip':i.stackable?'Select':'Equip'
+      const verb=trading?(reserved===qty?'Offered':'Offer'):transfer?(action==='deposit'?'Deposit':'Withdraw')+(transferAll?' all':''):id==='toolBox'?'Open':i.slot==='bones'?'Bury':i.slot==='potion'?'Drink':i.slot==='food'?'Eat · +'+i.stats.Healing+' HP':i.slot==='raw'?(i.cookLevel?'Use on fire':'Inspect'):i.slot==='ammo'&&i.style==='ranged'?'Equip':i.stackable?'Select':'Equip'
       return `<div class="fp-cell${!transfer&&game.selectedFood===id?' food-selected':''}" data-item="${id}">
         <button class="fp-slot" data-action="${trading?'offer':action}" ${reserved===qty?'disabled':''} data-value="${trading||transfer?id:n}" ${transfer&&transferAll?'data-all="1"':''} aria-label="${verb} ${i.name}" title="${verb} ${i.name}">
         ${i.stackable?'<b title="'+(qty-reserved)+'">'+(transfer?'×'+(qty-reserved):stackLabel(qty-reserved))+'</b>':''}${itemImage(i)}<strong>${i.name}</strong>${transfer?'<small>'+verb+'</small>':''}</button>

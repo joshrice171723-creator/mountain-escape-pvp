@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 
-// Release numbers belong to promoted game sources. A newer QA tool commit,
+// Release numbers belong to verified game sources, including isolated previews. A newer QA tool commit,
 // an older live client, or a planned next version cannot identify a test.
 const folder=new URL('./releases/',import.meta.url)
 const releases=fs.readdirSync(folder).filter(f=>/^\d+\.json$/.test(f)).map(f=>{

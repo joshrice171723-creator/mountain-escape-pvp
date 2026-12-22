@@ -60,16 +60,19 @@ function transport(program,id,check,seconds=90){
  return JSON.parse(text)
 }
 function identify(id){
- const info=run(id,'identify'), version=Number(fs.readFileSync('../outputs/Riftmarch.html','utf8').match(/<!-- private-release: (\d+) -->\s*$/)?.[1])
+ const info=run(id,'identify'), version=Number(fs.readFileSync(qaStage+'/Riftmarch.html','utf8').match(/<!-- private-release: (\d+) -->\s*$/)?.[1])
+ const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(qaStage+'/'+file)).digest('hex')
  const ready=['node_modules/playwright-core','node_modules/esbuild','/usr/bin/chromium',
    '/usr/bin/timeout','../game-lab/astra/drive.mjs','../graphics'].every(p=>fs.existsSync(p))
- console.log(JSON.stringify({...info,host:require('node:os').hostname(),rev:fs.readFileSync('../outputs/private-build.txt','utf8').trim(),
-   version,ready,css:crypto.createHash('sha256').update(fs.readFileSync('compass-vitals.css')).digest('hex')}))
+ console.log(JSON.stringify({...info,host:require('node:os').hostname(),rev:fs.readFileSync(qaStage+'/private-build.txt','utf8').trim(),
+   version,ready,sha256:digest('Riftmarch.html'),soloSha256:digest('Solo.html'),css:crypto.createHash('sha256').update(fs.readFileSync('compass-vitals.css')).digest('hex')}))
 }
 export function baseline(id,check){
  const info=transport(prefix()+'\n;('+identify.toString()+')('+JSON.stringify(id)+')',id,check)
  if(!info.rev||!Number.isInteger(info.version)||info.version<1||info.host!==host||!info.ready)
    throw Error('HOST_TOOLS')
+ const record=JSON.parse(read('releases/'+info.version+'.json'))
+ if(['rev','hash','sha256','soloSha256'].some(k=>record[k]!==info[k]))throw Error('SOURCE_CHANGED')
  if(info.hash!==localFingerprint()||info.css!==hash(fs.readFileSync('../v2/compass-vitals.css')))throw Error('SOURCE_CHANGED')
  return info
 }
@@ -92,7 +95,7 @@ function worker(config,fingerprint) {
  const fs=require('node:fs'), cp=require('node:child_process'), path=require('node:path')
  const {id,job,code,expected,rev,seconds}=config
  const root=path.resolve('../game-lab/agent',id)
- const same=()=>fingerprint()===expected&&fs.readFileSync('../outputs/private-build.txt','utf8').trim()===rev
+ const same=()=>fingerprint()===expected&&fs.readFileSync(qaStage+'/private-build.txt','utf8').trim()===rev
  const send=o=>console.log(JSON.stringify(o))
  if(!same())return send({error:'SOURCE_CHANGED'})
  fs.mkdirSync(root,{recursive:true,mode:0o700})
@@ -132,7 +135,7 @@ export async function runProgram(r,job,code,check,seconds=720){
 function interactive(config){
  const {id,job,mode,code,expected,rev}=config
  const dir=require('node:path').resolve('../game-lab/agent',id,job)
- const guard=()=>fingerprint()===expected&&fs.readFileSync('../outputs/private-build.txt','utf8').trim()===rev
+ const guard=()=>fingerprint()===expected&&fs.readFileSync(qaStage+'/private-build.txt','utf8').trim()===rev
  if(!guard())throw Error('Changed')
  fs.mkdirSync(dir,{recursive:true,mode:0o700})
  const env={PATH:process.env.PATH,HOME:dir,LANG:'C.UTF-8',MAX_SPEED:'100',POLICY:'ammo',MEP_QA_DIR:dir,RIFTMARCH_DATA:dir+'/data'}

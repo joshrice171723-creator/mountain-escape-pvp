@@ -35,7 +35,7 @@ export function itemUse(id){
   if(slot==='bones')return '+'+stats['Prayer XP']+' Prayer XP'
   if(slot==='food')return (item.quick?'Quick bite · ':'')+'+'+stats.Healing+' HP'
   if(slot==='weapon'){
-    const power=item.style==='magic'?'Spell +'+stats['Spell damage %']+'%':item.style==='ranged'?'Shot +'+stats.Power+' with '+item.ammo:'Power '+stats.Power
+    const power=item.style==='magic'?'Spell +'+stats['Spell damage %']+'%':item.style==='ranged'?(stats.Power?'Frame +'+stats.Power+' · ':'')+item.ammo+'s up to +'+item.ammoCap:'Power '+stats.Power
     return [item.type,power,'Aim '+stats.Accuracy,stats['Seconds per hit']+'s'].join(' · ')
   }
   if(slot==='ammo')return item.desc
@@ -43,8 +43,8 @@ export function itemUse(id){
   if(id.endsWith('Bar'))return 'Forge equipment'
   if(timber.has(id))return 'Fletching · Firemaking'
   if(/^rawFish|^rawMeat/.test(id))return 'Cooking'
-  const traits=Object.entries(stats||{}).filter(([key,n])=>n&&/^(Defence|.* power)$/.test(key))
-  if(traits.length)return traits.map(([key,n])=>key+' +'+n).join(' · ')
+  const traits=Object.entries(stats||{}).filter(([key,n])=>n&&/^(Defence|.* power|.* aim|Ammo recovery %)$/.test(key))
+  if(traits.length)return traits.map(([key,n])=>key==='Ammo recovery %'?'Ammo saved '+n+'%':key+' +'+n).join(' · ')
   return item.desc||slot
 }
 export const itemUseHtml=id=>safe(itemUse(id))

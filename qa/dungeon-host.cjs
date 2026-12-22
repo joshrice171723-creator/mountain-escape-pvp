@@ -11,7 +11,7 @@ module.exports=async function collect(config,fingerprint,normalize){
   assert(part===undefined||part===suite)
   const root='../game-lab/agent/'+id,dir=part?root+'/'+part:root,script=dir+'/dungeon-driver.mjs'
   const verify=()=>{
-    assert.equal(fs.readFileSync('../outputs/private-build.txt','utf8').trim(),rev,'Private revision changed during collection')
+    assert.equal(fs.readFileSync(qaStage+'/private-build.txt','utf8').trim(),rev,'Private revision changed during collection')
     assert.equal(fingerprint(),expected,'Game changed during collection')
   }
   verify()

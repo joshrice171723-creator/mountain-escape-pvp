@@ -25,7 +25,7 @@ export const bossRadius={selene:1.6,kaia:1.6,nyra:1.6,titan:3.6,dragon:7.5,baby:
 export function prepareBoss(a,b){
   Object.assign(a,{name:b.name,...(b.heads?{dragonType:b.key}:{boss:b.key}),hp:b.hp,maxHp:b.hp,gold:b.gold,level:b.level,beastSkill:b.level,
     warning:null,sequence:0,cd:1.2,defence:Math.floor(b.level/4)})
-  a.resistances=creatureArmor(b.name,a.species,a.defence)
+  a.resistances=creatureArmor(b.name,a.species,b.level)
 }
 
 // Keep the Titan model and saved identifier. Balance the summit separately.

@@ -21,7 +21,7 @@ function projection(game,id){
   g.hero={
     x:h.x,z:h.z,hp:h.hp,stance:h.stance,autocast:h.autocast,moving:h.moving,weaken:h.weaken,
     masteryBranch:h.masteryBranch&&{...h.masteryBranch},boosts:{...h.boosts},
-    equipped:{...h.equipped},bag
+    equipped:{...h.equipped},quiver:h.quiver&&{...h.quiver},bag
   }
   for(const key of ['xp','points','pvpResetVersion','gold','testUnlock','spell'])g[key]=game[key]
   g.levels={...game.levels}
@@ -43,7 +43,7 @@ function ratings(g){
     'Food healing':(j.foodBonus||0)/100,'Max HP':h.maxHp,Defence:h.defence,Weight:h.weight+j.weight,
     Set:s.set?setDescriptions[s.set-8].split(' · ')[0]:'None',
     'Aim bonus':s.accuracyBonus+(off&&!off.offhand?off.stats.Accuracy||0:0)+j.accuracy+c.accuracy,
-    'Weapon power':weapon?.stats.Power||0,'Gear power':h.gearPower,Type:title(s.type),
+    'Weapon power':weapon?.stats.Power||0,'Ammo power':s.ammoBonus||0,'Ammo saved':(s.ammoRecovery||0)/100,'Gear power':h.gearPower,Type:title(s.type),
     'Run drain':j.runDrain,Recovery:j.energyRecovery,'Crit bonus':j.crit,'Crit damage':j.critMultiplier||0,
     'Life steal':j.leech+c.leech,'Armor bonus':(1+j.armor)*c.armor-1,'Armor pierce':j.armorIgnore||0,
     'Healing bonus':(1+j.healing)*c.healing-1,'Damage bonus':j.damage,'Heavy damage':j.heavyDamage,
@@ -51,7 +51,7 @@ function ratings(g){
     ...Object.fromEntries(Object.entries(h.resistances).map(([type,n])=>[title(type)+' def.',n]))
   }
 }
-const percentages=new Set(['Food healing','Run drain','Recovery','Crit bonus','Crit damage','Life steal','Armor bonus','Armor pierce','Healing bonus','Damage bonus','Heavy damage'])
+const percentages=new Set(['Ammo saved','Food healing','Run drain','Recovery','Crit bonus','Crit damage','Life steal','Armor bonus','Armor pierce','Healing bonus','Damage bonus','Heavy damage'])
 function display(key,value){
   if(percentages.has(key))return (value>0?'+':'')+Number((value*100).toFixed(2))+'%'
   if(key==='Interval')return value.toFixed(1)+' s'

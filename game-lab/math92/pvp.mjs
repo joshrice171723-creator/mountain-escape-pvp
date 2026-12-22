@@ -1,6 +1,7 @@
-// V.92. In-memory arithmetic only. No simulation, game instance, I/O or random trials.
+// current source. In-memory arithmetic only. No simulation, game instance, I/O or random trials.
 import assert from 'node:assert/strict'
 import {ITEMS, SPELLS, SKILLS, Game, actor} from '../../v2/game.js'
+import {pvpImpact} from '../../v2/pvp-impact.js'
 import {combatStats} from '../../v2/combat.js'
 import {recoveryTicks, STEP} from '../../v2/gameplay-clock.js'
 import {prayerFactor, prayers} from '../../v2/prayers.js'
@@ -75,7 +76,7 @@ function burst(g,b,ward,charges,early=false){
   assert(!set&&g.hero.style==='melee')
   const p=Math.min(1,accuracy+(spec?.aim||0))
   const limit=Math.max(1,Math.floor(maxHit*(spec?.damage??1)+1e-9))
-  const guard=(ward ? .60 : 1)*prayerFactor(b.blessing,'melee','Defensive')
+  const guard=prayerFactor(b.blessing,'melee','Defensive')
   const rolls=spec?.instant?charges+Number(!early):spec?.hits??1
   const pmf=[1-p]
   for(let i=0;i<=limit;i++){
@@ -88,9 +89,16 @@ function burst(g,b,ward,charges,early=false){
     for(const [i,x] of prob.entries())for(const [j,y] of pmf.entries())next[i+j]+=x*y
     prob=next
   }
+  // Defensive blessing applies per strike, then the release shares one pressure curve and ward.
+  const capped=[]
+  for(const [raw,weight] of prob.entries()){
+    const hit=pvpImpact(raw,ward,{raw:0,simultaneous:rolls>1,targetId:b.id},b.id)
+    capped[hit]=(capped[hit]||0)+weight
+  }
+  prob=Array.from(capped,x=>x||0)
   near(sum(prob),1)
   const expected=sum(prob.map((x,i)=>x*i))
-  if(guard===1)near(expected,rolls*p*meanHit(limit))
+  if(!ward&&guard===1&&rolls*limit<=(rolls>1?55:40))near(expected,rolls*p*meanHit(limit))
   const tail=Array(prob.length+1).fill(0)
   for(let i=prob.length-1;i>=0;i--)tail[i]=tail[i+1]+prob[i]
   return {
@@ -108,7 +116,7 @@ function food(n){
 }
 const openingNote='Percentages use independent hit rolls, including misses. The target stays in legal contact. No return attacks, healing ticks, poison, critical hits or special shield actions.'
 const gearNote='Both players train all seven skills to the listed level with no PvP investment. The attacker wears matching plate, full helm, legs, boots and gloves. They use aggressive stance and the best unlocked Edge. The defender uses balanced stance.'
-const wardNote='Blade reduces each matching player hit by 40% before rounding. Each Bastion rank uses its own factor. Protection must be charged at contact. Gear lists use game item IDs.'
+const wardNote='Pressure scales above 40 damage for one hit or 55 for simultaneous hits. Blade reduces the result by 40% before rounding. Each Bastion rank uses its own factor. Protection must be charged at contact. Gear lists use game item IDs.'
 
 function finishes(){
   const finish=table('finishers','Knockout chances at contact',
@@ -309,11 +317,12 @@ function builds(){
   for(const {name,g} of list)for(const {name:other,g:target} of list){
     const a=g.hero,b=target.hero,s=stats(g,b)
     const diff=Math.abs(a.level-b.level)
-    const avg=s.accuracy*meanHit(s.maxHit)
+    const expected=max=>Array.from({length:max+1},(_,i)=>pvpImpact(Math.max(1,i),false)).reduce((x,y)=>x+y,0)/(max+1)
+    const avg=s.accuracy*((1-s.extraChance)*expected(s.lowHit)+s.extraChance*expected(s.maxHit))
     near(avg/s.speed,s.dps)
     assert(!s.set)
     match.rows.push([name,other,a.level,b.level,diff,bands.find(n=>n>=diff)??null,s.type,s.attackRoll,s.defenceRoll,percent(s.accuracy),
-      s.maxHit,round(avg),round(s.speed),round(s.dps),b.maxHp,percent(avg/b.maxHp)])
+      s.previewMax,round(avg),round(s.speed),round(s.dps),b.maxHp,percent(avg/b.maxHp)])
   }
   return [roster,match]
 }

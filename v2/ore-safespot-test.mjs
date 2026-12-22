@@ -43,7 +43,9 @@ for(const mode of ['Solo','Realm']){
       if(!a.hp)break
       assert(shotClear(h,a,6))
       const before=g.pendingStrikes.length
-      g.fight(h,a,.6,true)
+      // Exercise legal contact across the rock independently of accuracy luck.
+      const random=Math.random
+      try{Math.random=()=>.1;g.fight(h,a,.6,true)}finally{Math.random=random}
       if(g.pendingStrikes.length>before){
         assert.equal(g.pendingStrikes.at(-1).style,'ranged')
         shots++

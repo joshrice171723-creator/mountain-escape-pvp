@@ -9,13 +9,16 @@ import {gunzipSync} from 'node:zlib'
 import {randomUUID} from 'node:crypto'
 import {revision} from '../game-lab/math92/report.mjs'
 import probe from './probe.cjs'
+import {sourceInfo} from './versions.mjs'
 
-const file='local/calculations.json.gz'
+export const mathFile='local/calculations-'+probe.fingerprint('../v2')+'.json.gz'
+const file=mathFile
 const unpack=bytes=>JSON.parse(gunzipSync(bytes,{maxOutputLength:100*1024*1024}))
 export function savedMath(){
  if(!fs.existsSync(file))return null
  const r=unpack(fs.readFileSync(file))
- return {...r,current:r.hash===probe.fingerprint('../v2')&&r.code===revision()}
+ const target=sourceInfo(r.hash,r.rev)
+ return {...r,current:target.version===r.build&&target.revision===r.rev&&r.hash===probe.fingerprint('../v2')&&r.code===revision()}
 }
 export async function computeMath(base=null,check=()=>{}){
  check()
@@ -25,7 +28,7 @@ export async function computeMath(base=null,check=()=>{}){
  if(cached?.current&&(!base||base.rev===cached.rev))return cached
  // Send only the reviewed fingerprint function and two fixed digests.
  const program="const fs=require('node:fs'),crypto=require('node:crypto');import('../game-lab/math92/report.mjs').then(m=>m.report("+
-   probe.fingerprint.toString()+",'"+hash+"','"+code+"'))"
+   probe.fingerprint.toString()+",'"+hash+"','"+code+"','"+probe.qaStage+"'))"
  const payload=Buffer.from(program).toString('base64')
  const command='set -eu; cd /workspace/mep/v2; test "$(hostname)" = e65e68413c84; timeout -k 5 300 node -e "eval(Buffer.from(\''+payload+'\',\'base64\').toString())"'
  const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!/(openai|api_key|secret|token)/i.test(k)))
@@ -35,6 +38,8 @@ export async function computeMath(base=null,check=()=>{}){
  const encoded=stdout.trim().split('\n').at(-1)
  if(!encoded.startsWith('MATH '))throw Error('No calculation report')
  const bytes=Buffer.from(encoded.slice(5),'base64'),r=unpack(bytes)
+ const target=sourceInfo(hash,r.rev)
+ if(!target.version||target.version!==r.build||target.revision!==r.rev)throw Error('SOURCE_CHANGED')
  if(!r.tables?.length||r.code!==code||r.hash!==hash||revision()!==code||probe.fingerprint('../v2')!==hash||base&&base.rev!==r.rev)throw Error('SOURCE_CHANGED')
  const temp=file+'.'+randomUUID()+'.pending'
  fs.writeFileSync(temp,bytes,{flag:'wx',flush:true})

@@ -135,6 +135,7 @@ export function launchOffense(game,shot,id,power){
   }
   const count=id==='R04'?2:id==='M01'||id==='A13'?3:id==='AS06'&&facing(a,b)<-.5?4:1
   if(count>1){
+    shot.burst={targetId:b.id,raw:0,simultaneous:false}
     const interval=id==='M01'?2:id==='A13'?.6:.18
     const flight=shot.remaining
     const total=shot.rolled

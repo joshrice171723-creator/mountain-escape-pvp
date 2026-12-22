@@ -1,6 +1,6 @@
 // OSRS Wiki (Old School), Attack speed, Ranged Strength and Fire spells.
 // Reference calculations and intentional exceptions are in the QA notes.
-// Local exceptions include signature set haste and the Nightspire focus.
+// Signature set haste remains an intentional local exception.
 import assert from 'node:assert/strict'
 import {Game,ITEMS,SKILLS,SPELLS} from './game.js'
 import {Realm} from './realm.js'
@@ -12,6 +12,7 @@ import {signatureWeapons} from './sets.js'
 import {spellCost} from './spell-schools.js'
 import {runeStatus} from './spell-layout.js'
 import {combatPrayer} from './prayers.js'
+import {pvpImpact} from './pvp-impact.js'
 import {PACK_SIZE} from './pack-size.js'
 
 const realm=new Realm(null,()=>false,{encounters:true,iceMembers:new Set(['tester'])})
@@ -20,9 +21,9 @@ const attacks=Object.entries(SPELLS).filter(([,s])=>!s.instant&&s.level<=99)
 const duration={
   dagger:4,shortSword:4,sword:5,hatchet:5,greataxe:6,warhammer:6,greatSword:7,
   shortBow:4,bow:6,crossbow:6,heavyCrossbow:7,staff:5,
-  galeKnife:4,slateHammer:6,giltPick:6,riftFang:4,sunAnvil:6,faultMaul:7,nightSpire:4,
+  galeKnife:4,slateHammer:6,giltPick:6,riftFang:4,sunAnvil:6,faultMaul:7,nightSpire:5,
   reedArc:4,cragBow:6,foxArc:4,riftArc:4,daybreakBow:6,thornHowl:4,
-  underNettlefang:4,underVeyssabre:5,underSilentgavel:6,underWyrmfang:4,
+  underNettlefang:4,underVeyssabre:4,underSilentgavel:6,underWyrmfang:4,
   underCinderfangdagger:4,underMagistrateswarhammer:6
 }
 const variant=id=>id+'~1~1~'+'a'.repeat(32)
@@ -74,7 +75,10 @@ function test(mode,g){
       assert.equal(w.ammo,ammo)
       assert.equal(stats.ammoBonus,ammo==='arrow'?7:10)
       assert(w.launcherPower>=0)
-      assert.equal(w.launcherPower+stats.ammoBonus,w.stats.Power)
+      assert.equal(w.launcherPower,w.stats.Power)
+      assert.equal(stats.strengthBonus,w.launcherPower+stats.ammoBonus+h.gearPower+(h.jewels?.power||0))
+      assert.equal(stats.ammoId,ammo)
+      assert(stats.ammoBonus<=w.ammoCap)
       assert.equal(w.twoHanded,family!=='crossbow')
     }
     assert(fire(),id)
@@ -117,7 +121,7 @@ function test(mode,g){
       h.bag=stock()
       const status=runeStatus(g,s)
       assert(!status.locked&&status.casts===1,id+' preview '+key)
-      assert.equal(g.combatStats(b).speed,((s.castTicks||0)+(id==='nightSpire'?4:5))*STEP)
+      assert.equal(g.combatStats(b).speed,((s.castTicks||0)+5)*STEP)
       for(let i=0;i<(s.castTicks||0);i++){
         assert(!fire(),key+' charged early')
         assert.deepEqual(h.bag,stock())
@@ -191,7 +195,39 @@ function test(mode,g){
   for(const [family,style] of [['craftedRobe','magic'],['craftedHide','ranged']]){
     for(let i=1;i<=6;i++)assert(ITEMS[family+i].aimByStyle[style]>ITEMS[family+(i-1)].aimByStyle[style])
   }
-  for(const [blessing,level,aim,power] of [['edge3',70,20,23],['flight3',74,20,23],['ember3',77,25,4]]){
+  // V.93, Mountain Escape rules. The ammunition cap, family weaknesses
+  // and burst curve are deliberate differences from Old School.
+  for(const [family,style,expected,aim] of [
+    ['fieldHide','ranged',[55,55,55,60,45],37],
+    ['fieldRobe','magic',[10,10,10,8,60],42]
+  ]){
+    const parts=['armor','helm','legs','boots','gloves','cape']
+    h.equipped=Object.fromEntries(parts.map(k=>[k,family+k+'3']))
+    g.stats()
+    assert.deepEqual(Object.values(h.resistances),expected)
+    assert.equal(parts.reduce((n,k)=>n+ITEMS[h.equipped[k]].aimByStyle[style],0),aim)
+  }
+  equip('shortBow3')
+  h.bag.push('arrow','arrow8')
+  assert.equal(g.combatStats(b).ammoBonus,7)
+  assert(g.use(h.bag.indexOf('arrow8')))
+  const aimed=g.combatStats(b)
+  assert.equal(aimed.ammoId,'arrow8')
+  assert.equal(aimed.ammoBonus,49)
+  assert(fire())
+  assert.equal(h.quiver,null)
+  assert.equal(g.combatStats(b).ammoBonus,7)
+  equip('giltPick')
+  assert.equal(g.combatStats(b).matchedBonus,50)
+  const rival={...b,species:null,player:true}
+  assert.equal(g.combatStats(rival).matchedBonus,0)
+  equip('staff3')
+  assert(g.setSpell('fire1'))
+  const ice={...b,name:'Ice Giant'}
+  assert.equal(g.combatStats(ice).matchedBonus,75)
+  assert.equal(g.combatStats({...ice,player:true,species:null}).matchedBonus,0)
+  equip('dagger8')
+  for(const [blessing,level,aim,power of [['edge3',70,20,23],['flight3',74,20,23],['ember3',77,25,4]]){
     h.blessing=null;h.ward=null;h.wardCharge=100
     g.levels.prayer=level;g.levels.defence=69
     assert(g.setWard('melee'));assert(g.setWard(blessing))
@@ -255,6 +291,18 @@ function restore(){
 restore()
 
 // A duel checks ingredients, but practice consumes neither runes nor XP.
+for(const [raw,expected] of [[1,1],[40,40],[148,78],[339,89]]){
+  assert.equal(pvpImpact(raw,false),expected)
+  assert.equal(pvpImpact(raw,true),Math.round(expected*.6))
+}
+for(const [hits,expected] of [[[69,69],89],[[76,76],92],[[92,91,91],102]]){
+  for(const guarded of [true,false]){
+    const burst={targetId:'victim',raw:0,simultaneous:true}
+    const total=hits.reduce((n,hit)=>n+pvpImpact(hit,guarded,burst,'victim'),0)
+    assert.equal(total,guarded?Math.round(expected*.6):expected)
+    assert.equal(pvpImpact(10,guarded,burst,'other'),guarded?6:10)
+  }
+}
 function practice(){
   const match=new Realm(),social=match.social
   const a=match.join('p1','Caster'),b=match.join('p2','Guard')

@@ -65,11 +65,12 @@ const hunt='play-'+gameMode
 const social=area=>socialJobs.filter(j=>j.area===area).map(j=>j.id)
 const combat=[...combatJobs.map(j=>j.id),'combat-styles','pvp-death','mastery-progression']
 const areas={
+  playboth:['math','play-solo','play-realm'],
   checkup:[hunt,...(persona==='hunter'?['combat-styles','mastery-progression']:persona==='team'?['multiplayer-trade']:[])],
   combat,visual:['visual-hud'],economy:social('economy'),multiplayer:social('multiplayer'),
   dungeons:['dungeons'],custom:['dungeons'],solo:['solo']
 }
-const all=[...new Set(Object.values(areas).flat())]
+const all=[...new Set(Object.entries(areas).filter(([key])=>key!=='playboth').flatMap(([,jobs])=>jobs))]
 const allowed=new Set([...all,...generalJobs,'math','play-solo','play-realm'])
 function planBrief(){
   const options={...Object.fromEntries(Object.keys(mathTopics).map(k=>[k,['math']])),math:['math'],gameplay:['play-solo'],realm:['play-realm'],combat,economy:areas.economy,multiplayer:areas.multiplayer,visual:areas.visual,dungeons:['dungeons'],solo:['solo'],custom:['dungeons'],gathering:['solo-woodland','forge-book','gear-storage']}
@@ -191,7 +192,17 @@ async function conduct(job,target){
     else if(job==='math'){
       const definition=r.mathPlan||mathPlan(['math'])
       const tables=await computeMath(r.base,check)
+      assert(tables.build===r.version&&tables.rev===r.base.rev&&tables.hash===r.base.hash)
       result=mathEvidence(tables,definition)
+      const matchup=tables.tables.find(t=>t.id==='weapon-matchups')
+      if(matchup&&r.plan.some(j=>j.startsWith('play-'))){
+        const rows=matchup.rows.flatMap((row,i)=>row[0]===1&&row[2]==='Naked'&&['sword1','bow1','staff1','shortBow1'].includes(row.at(-1))
+          ?[[i+1,row[1],row[3],row[5],row[6],row[8],row[9],row[20]]]:[])
+        if(suite==='playboth')assert(rows.length>=3)
+        result.evidence.starter={build:tables.build,revision:tables.rev,table:matchup.id,
+          assumptions:'Level 1, accurate stance vs naked player. Use for timing and supplies. Monster defenses and weaknesses differ.',
+          columns:['row','weapon','type','max hit','DPS','ticks','spell or ammo','cost'],rows}
+      }
       if(definition.groups.includes('rules'))checkedRules=tables.tables.find(t=>t.id==='rule-checks')
     }else if(['solo','dungeons'].includes(job))result=await trials(job,target)
     else{
@@ -243,9 +254,11 @@ async function main(){
   r.base=baseline(id,check)
   r.target=sourceInfo(r.base.hash,r.base.rev)
   r.version=r.target.version
+  assert(r.version===r.base.version&&r.target.revision===r.base.rev)
   const enable=()=>fs.writeFileSync('enable.json',JSON.stringify({active:id,limitCents,source,suite,model,effort,dashboard:true}),{flag:'wx',flush:true})
   if(suite==='brief')enable()
   r.plan=suite==='brief'?planBrief():[...new Set(schedule(history,target))]
+  if(suite==='playboth')r.mathPlan=mathPlan(['weapons','pvp','monsters','rules'])
   if(['full','combat','economy'].includes(suite)){
     r.mathPlan=mathPlan([suite==='full'?'math':suite])
     r.plan.unshift('math')
@@ -289,7 +302,7 @@ async function main(){
   if(!target){
     stage('Analyzing results',modelName+' is reading the measured evidence.')
     const photos=selectPictures(null,false)
-    const choices=suite==='brief'?[]:followOptions()
+    const choices=['brief','playboth'].includes(suite)?[]:followOptions()
     const analysis=ask('analysis',reviewPrompt(r,false,photos,choices),4400,photos)
     r.analysisImages=photos.map(p=>p.label)
     r.findings=analysis.findings.slice(0,4)

@@ -1,3 +1,4 @@
+import {projectileRecipes} from './ammunition.js'
 import {combatDistance} from './combat-grid.js'
 import {MATERIALS} from './equipment.js'
 import {PACK_SIZE} from './pack-size.js'
@@ -56,6 +57,7 @@ const bowRecipes=[
 // Higher grades have no matching bar. Reuse a same-grade frame to preserve access costs.
 const recipes=[
   ['arrow','12 arrows',1,12],['bolt','10 bolts',3,10],
+  ...projectileRecipes,
   ...bowRecipes,
   ...bowRecipes.flatMap(([id,name,level,count,grade,bar])=>[
     ['shortBow'+id.slice(3),name.replace('longbow','shortbow'),level,count,grade,bar],

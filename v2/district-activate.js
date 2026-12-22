@@ -41,7 +41,7 @@ export function configureCreature(a,form,level,biome,name){
   const hp=a.hp<=0?0:Math.max(1,Math.min(maxHp,Math.round(a.hp/a.maxHp*maxHp)))
   Object.assign(a,{healthRules:1,form,biome,name:name??title,style,level,beastSkill:skill,hp,maxHp,defence,
     species:dragon?'wyrm':stone?'golem':'wolf',gearPower:training?0:stone?4:1,hostile:true,
-    resistances:creatureArmor(name??title,form,defence),
+    resistances:creatureArmor(name??title,form,skill),
     spell:style==='magic'&&biome==='frost'?'frost':style==='magic'&&biome==='fire'?'flame':'spark',
     tint:knight?0xd8ac57:tint,armed:knight,armored:knight,tier:knight?3:0})
   if(knight)a.color='#28538a'

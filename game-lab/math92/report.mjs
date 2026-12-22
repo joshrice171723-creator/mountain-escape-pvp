@@ -12,12 +12,13 @@ export function revision(){
  }
  return h.digest('hex')
 }
-export async function report(fingerprint,hash,code){
+export async function report(fingerprint,hash,code,stage){
  assert.equal(os.hostname(),'e65e68413c84')
  assert.equal(process.cwd(),'/workspace/mep/v2')
- const marker=()=>fs.readFileSync('../outputs/private-build.txt','utf8').trim()
+ assert(/^\.\.\/(?:outputs|graphics\/stage-[a-z0-9-]+)$/.test(stage))
+ const marker=()=>fs.readFileSync(stage+'/private-build.txt','utf8').trim()
  const rev=marker()
- const build=Number(fs.readFileSync('../outputs/Riftmarch.html','utf8').match(/<!-- private-release: (\d+) -->\s*$/)?.[1])
+ const build=Number(fs.readFileSync(stage+'/Riftmarch.html','utf8').match(/<!-- private-release: (\d+) -->\s*$/)?.[1])
  assert(Number.isInteger(build))
  function guard(){
    assert.equal(revision(),code)

@@ -36,6 +36,7 @@ const pages={overview:'Overview',newrun:'New run',math:'Math & rules',issues:'Bu
 Object.assign(paths,{activity:paths.play,combat:paths.fixes,progress:paths.arrow,economy:paths.spending,solo:paths.pin,multiplayer:paths.overview,performance:paths.check,versions:paths.tests})
 const plans={
   brief:['Automatic QA','The model chooses calculations, playtests and player profiles. It reads matching results before writing its report. Large dungeon comparisons can take hours. The report lists unsupported requests.'],
+  playboth:['Combat playtest · Solo and Realm','Check combat math. Then play with a fresh character in each mode. The model picks up to three batches of actions per mode.'],
   checkup:['Play the game','The selected model chooses actions, checks the result, then adapts. One disposable character, up to three decisions.'],
   changed:['Recent changes','Focus on changed systems since a saved run. With no baseline, play one fresh character. Dungeon matrices stay off.'],
   combat:['Combat & leveling','Solo and Realm. Start with levels 1–50, then check through 99. Short training samples show pace, not time to max.'],
@@ -362,7 +363,7 @@ function showQueue(r){
 function updateControls(){
   if(!data)return
   const a=data.active,run=a&&data.runs.find(r=>r.id===a.id),s=$('suite').value,amount=cents(),available=data.availableCents
-  const retest=s==='retest',player=['checkup','changed','full'].includes(s),issue=retest?pickedIssue():null
+  const retest=s==='retest',player=['playboth','checkup','changed','full'].includes(s),issue=retest?pickedIssue():null
   const custom=CustomDungeon.show(s==='custom',busy||!online)
   const model=$('model').value,effort=$('effort').value,config=data.models[model]
   const relativeBudget=amount*data.models[data.model].input/config?.input
@@ -490,7 +491,7 @@ $('start').onclick=()=>{
   }
   const instructions=$('instructions').value
   const body={instructions,limitCents,suite,model,effort,startKey,source:data.source,persona,dungeonPlan,retestId:target?.id||'',confirmed:true}
-  const person=['checkup','full','changed'].includes(suite)?' · '+$('persona').selectedOptions[0].textContent:''
+  const person=['playboth','checkup','full','changed'].includes(suite)?' · '+$('persona').selectedOptions[0].textContent:''
   modal('Start one private run?','<h3>'+esc(data.target.label+' · '+titleOf(suite)+person)+'</h3><p>'+esc(dungeonPlan?DungeonPlan.describe(dungeonPlan,data.catalog):plans[suite][1])+'</p>'+
     (instructions.trim()?briefCopy(instructions)+'<p>Only the selected checks run. The model will flag missing evidence.</p>':'<p>No additional instructions.</p>')+
     (target?'<p>'+esc(target.id+' · '+target.title)+'</p>':'')+
