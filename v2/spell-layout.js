@@ -20,7 +20,7 @@ export function runeStatus(g,s,counts=runeCounts(g)){
  const casts=rows.length?Math.min(...rows.map(r=>Math.floor(r.have/r.need))):Infinity
  const locked=!spellAccess(g,s)
  const hint=[s.name,s.category+' / '+s.school,'Magic '+s.level,s.members?'Members':'',s.desc,
-   s.damage?'Base hit '+s.damage:'',free?'Staff supplies '+ITEMS[free].name:'',rows.length?'Have / Need':'No runes required',
+   s.damage?'Base hit '+s.damage:'',s.castXP?'Cast XP '+s.castXP:'',free?'Staff supplies '+ITEMS[free].name:'',rows.length?'Have / Need':'No runes required',
    ...rows.map(r=>r.name+'  '+r.have+' / '+r.need+(r.have<r.need?'  (short '+(r.need-r.have)+')':''))]
  return {rows,casts,locked,spent:!locked&&!casts,hint:hint.filter(Boolean).join(' · ')}
 }

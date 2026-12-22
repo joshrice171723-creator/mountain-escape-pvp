@@ -65,6 +65,8 @@ export function buildBook(book){
    glacier:9,leech:10,weaken:10,comet:16,eclipse:22,blight:16,eruption:24,tempest:30,storm:24,
    fire1:12,fire2:16,fire3:20,fire4:24,frost1:6,frost2:16,frost3:22,permafrost:30}
  const gates={flame:13,fire1:35,fire2:59,fire3:75,fire4:95,frost2:58,frost3:70,permafrost:94}
+ // Base Magic XP on release. Bespoke spells follow the level curve.
+ const castXP={fire3:42.5,fire4:50.5,frost2:34,frost3:40,permafrost:52}
  const freezeTicks={frost1:4,glacier:5,frost2:8,frost3:16,permafrost:32}
  for(const [id,s] of Object.entries(book)){
    if(gates[id])s.level=gates[id]
@@ -73,6 +75,7 @@ export function buildBook(book){
      s.desc=(s.castTicks?'Stand still for '+s.castTicks+' ticks. ':'')+'Freeze for '+s.freeze+' seconds. Cannot refresh an active freeze.'
    }
    if(!s.instant){
+     if(s.level<=99)s.castXP=castXP[id]??Math.min(50.5,5+s.level*.5)
      const base=[8,13,18,24,29,33,38,43][s.tier]??1
      const factor={Fire:1.1,Storm:1.08,Frost:.8,Blood:.77,Nature:.83}[s.school]??1
      s.damage=hits[id]??Math.max(1,Math.round(base*factor))

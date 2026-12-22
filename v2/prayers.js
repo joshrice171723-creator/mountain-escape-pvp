@@ -1,7 +1,7 @@
 export const prayers=[
- ['melee','Blade','Protection',43,'sword','Block ordinary monster melee hits. Reduce melee hits from players, elites and bosses by 40%.'],
- ['ranged','Volley','Protection',40,'bow','Block ordinary monster ranged hits. Reduce ranged hits from players, elites and bosses by 40%.'],
- ['magic','Arcane','Protection',37,'staff','Block ordinary monster magic hits. Reduce magic hits from players, elites and bosses by 40%.'],
+ ['melee','Blade','Protection',43,'sword','Block ordinary monster melee attacks. Reduce matching player, elite, dungeon and special hits by 40%. Floor hazards bypass protection.'],
+ ['ranged','Volley','Protection',40,'bow','Block ordinary monster ranged attacks. Reduce matching player, elite, dungeon and special hits by 40%. Floor hazards bypass protection.'],
+ ['magic','Arcane','Protection',37,'staff','Block ordinary monster magic attacks. Reduce matching player, elite, dungeon and special hits by 40%. Floor hazards bypass protection.'],
  ['focus','Focus','Offensive',5,'xp','Increase the attack roll by 8%.'],
  ['stone','Stoneguard','Defensive',12,'shield','Reduce incoming attack damage by 10%.'],
  ['mend','Renew','Restoration',20,'heart','Restore 1 health every 6 seconds.'],

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {STEP,TICK_MS} from './gameplay-clock.js'
 import {Realm} from './realm.js'
 import {clearLine,clearShot,walkable} from './navigation.js'
 
@@ -28,8 +29,8 @@ try{
   const attacked=id=>fighter.events.some(e=>e.type==='attack'&&e.actorId===id&&e.targetId===(id===a.id?b.id:a.id))
   function step(){
     const {x,z}=b
-    time+=50
-    realm.step(.05)
+    time+=TICK_MS
+    realm.step(STEP)
     assert(walkable(b.x,b.z)&&clearLine(x,z,b.x,b.z))
   }
   step()

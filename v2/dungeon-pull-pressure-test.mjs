@@ -43,10 +43,12 @@ function setup(g,combat,tier,i){
   }
   assert(validBuild(g))
   assert.equal(h.level,combat)
-  for(const key of ['plate','helm','legs','gloves','boots','cape',...(i===0?['shield']:[]),['sword','bow','staff'][i]]){
-    const id=key+tier
-    assert(g.use(g.bag.push(id)-1),id)
-  }
+  // A caster in full plate loses most of its aim. Keep the front line in plate.
+  const kit=i===0?['plate','helm','legs','gloves','boots','cape','shield','sword'].map(k=>k+tier):
+    i===1?[...(combat>=35?['pinearmor','pinehelm']:['craftedHide2']),'gloves'+tier,'cape'+tier,'shortBow'+tier]:
+    [...(combat>=35?[combat>=70?'underCinderboundrobes':'duskarmor','duskhelm','duskshield']:['craftedRobe2']),'gloves'+tier,'cape'+tier,'staff'+tier]
+  for(const id of kit)assert(g.use(g.bag.push(id)-1),id)
+  if(i===1)assert(g.setStance('aggressive'))
   if(i===2){
     const id=combat>=20?'earth'+Math.min(4,Math.floor(combat/20)):'spark'
     assert(g.setSpell(id))

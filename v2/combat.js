@@ -2,6 +2,7 @@ import {effectiveLevel,physicalMax,spellMax,hitChance,meanHit} from './hit-calcu
 import {combatPrayer} from './prayers.js'
 import {boostPoints} from './magic.js'
 import {armorProfile} from './armor-profiles.js'
+import {monsterMeleeType} from './creature-armor.js'
 import {period} from './gameplay-clock.js'
 import {specialistResistance} from './specialist-effects.js'
 import {offenseArmor,offenseAim} from './mastery-offense.js'
@@ -12,7 +13,14 @@ export function prepareEquipment(items){
   for(const [id,it] of Object.entries(items)){
     const icon=it.icon.split(':')[0]
     if(it.slot==='weapon'){
-      if(it.style==='ranged'&&/siege bow|warbow/i.test(it.name))it.twoHanded=true
+      if(it.style==='ranged'){
+        if(/siege bow|warbow/i.test(it.name))it.twoHanded=true
+        it.ammo=/^(heavyCrossbow|crossbow)/.test(id)?'bolt':'arrow'
+        // The item card displays a fitted shot. Split it once, then use the
+        // actual projectile bonus for combat without counting it twice.
+        if(it.requirement?.level<=99&&!it.requirement?.pvp)
+          it.launcherPower=it.stats.Power-items[it.ammo].stats['Ranged strength']
+      }
       it.type??=it.style!=='melee'?it.style:
         /hammer|mace|maul|anvil|club/i.test(icon)?'crush':
         /dagger|knife|spear|rapier|shortSword|pick/i.test(icon+' '+it.name)?'stab':
@@ -33,8 +41,9 @@ export function prepareEquipment(items){
       if(it.style==='melee'){
         const primary=it.stats.Accuracy||0
         const secondary=it.type==='stab'?'slash':it.type==='slash'&&(it.twoHanded||icon==='hatchet')?'crush':'stab'
+        const other=/^(dagger|greatSword)\d+$/.test(id)?-4:-2
         for(const kind of types.slice(0,3)){
-          it.stats[kind+' accuracy']=kind===it.type?primary:kind===secondary?it.secondaryAim??Math.floor(primary/2):-2
+          it.stats[kind+' accuracy']=kind===it.type?primary:kind===secondary?it.secondaryAim??Math.floor(primary/2):other
         }
         if(!it.baseInterval)it.stats['Seconds per hit']=it.twoHanded?3.6:/dagger|knife/i.test(icon)?1.8:it.type==='crush'?3:2.4
       }
@@ -74,13 +83,15 @@ export function combatStats(game,items,spells,opponent,a,mastery=false,release){
   const b=opponent||{rank:1},hero=a===game.hero
   const w=a.armed?items[a.equipped.weapon]:null,off=a.inactive?.includes('shield')?null:items[a.equipped?.shield]
   const style=a.style,stance=a.stance||'balanced'
-  const type=style==='magic'||style==='ranged'?style:w?.style==='magic'?'crush':w?.type||'crush'
+  const creature=!!a.species&&!a.training&&!a.rosterId,beast=!!b.species&&!b.training&&!b.rosterId
+  const type=style==='magic'||style==='ranged'?style:w?.style==='magic'?'crush':
+    w?.type||(creature?monsterMeleeType(a):'crush')
   const spellId=!mastery&&style==='magic'?(hero?game.spell:a.spell):null
   const mods=game.combatModifiers?.(a,b)||{}
   const vaultReview=hero&&game.vaultReview&&game.run?.d.index===7&&game.run.monsters.includes(b)
   const skill=k=>(vaultReview?78:hero?game.levels[k]:a.training?.levels[k]??a.beastSkill??a.rank??1)+boostPoints(a,k)
   const unarmored=hero&&game.duelRules?.()?.unarmored
-  let accuracyBonus=w?.stats[type+' accuracy']??w?.stats.Accuracy??0
+  let accuracyBonus=w?.stats[type+' accuracy']??w?.stats.Accuracy??a.attackBonus??0
   if(!unarmored)for(const slot in a.equipped){
     if(!a.inactive?.includes(slot))accuracyBonus+=items[a.equipped[slot]]?.aimByStyle?.[style]||0
   }
@@ -89,7 +100,6 @@ export function combatStats(game,items,spells,opponent,a,mastery=false,release){
   const j=a.jewels||{}
   const aim=attack+accuracyBonus+equipmentMod.accuracy+offenseAim(a,b)+passiveBonus(a,'aim')+(j.accuracy||0)+(off&&!off.offhand?off.stats.Accuracy||0:0)
   const power=(mastery==='AM01'||mastery==='TASM')?Math.floor((skill('strength')+skill('magic'))/2):skill(style==='melee'?'strength':style)
-  const creature=!!a.species&&!a.training&&!a.rosterId,beast=!!b.species&&!b.training&&!b.rosterId
   const technique=release===undefined?(a.specialQueued&&a.specialWeapon===a.equipped?.weapon?w?.special:null):release
   const piercing=technique?.pierce||0,against=technique?.guardType??type
   const resistance=b.resistances?.[against]??b.defence??0
@@ -123,7 +133,8 @@ export function combatStats(game,items,spells,opponent,a,mastery=false,release){
   const spell=spells[spellId]
   const prayer=blessing.style===style?blessing.power:0
   const powerBonus=gear+(j.power||0)+(style==='melee'?(j.physicalPower||0):0)
-  const strengthBonus=(w?.stats.Power||0)+powerBonus
+  const ammoBonus=w?.launcherPower!=null?items[w.ammo].stats['Ranged strength']:0
+  const strengthBonus=(w?.launcherPower??w?.stats.Power??0)+ammoBonus+powerBonus
   const spellPercent=(w?.stats['Spell damage %']||0)+powerBonus+prayer
   const normalHit=creature?Math.max(1,Math.round((power+7)*.115+gear*.13+(spell?.damage||0)*.12)):
     spell?spellMax(spell.damage,spellPercent):physicalMax(style,power,strengthBonus,stance,prayer)
@@ -135,7 +146,7 @@ export function combatStats(game,items,spells,opponent,a,mastery=false,release){
   const minHit=1
   const windup=spell?.castTicks||0
   const speed=(period(rawSpeed)+windup)*.6
-  return {set,windup,maxHit,minHit,accuracy,accuracyBonus,speed,baseSpeed,rawSpeed,attackRoll,defenceRoll,normalHit,
+  return {set,windup,ammoBonus,maxHit,minHit,accuracy,accuracyBonus,speed,baseSpeed,rawSpeed,attackRoll,defenceRoll,normalHit,
     strengthBonus:spell||creature?undefined:strengthBonus,spellPercent:spell&&!creature?spellPercent:undefined,
     targetArmor:b.species?b.resistances:undefined,resistances:a.resistances,dps:accuracy*meanHit(maxHit)/speed,weight:a.weight,type,stance}
 }

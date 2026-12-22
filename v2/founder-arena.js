@@ -14,7 +14,7 @@ function ready(realm,a,now){
   if([...realm.players.values()].some(g=>g.targetId===a.id||g.goal===a))return false
   if(!a.armed||ITEMS[a.equipped.weapon]?.style!==a.style||!a.training)return false
   if(a.style==='ranged'){
-    const ammo=/^(heavyCrossbow|crossbow)/.test(a.equipped.weapon)?'bolt':'arrow'
+    const ammo=ITEMS[a.equipped.weapon].ammo
     return a.bag.includes(ammo)||a.quiver?.id===ammo&&a.quiver.n>0
   }
   if(a.style!=='magic')return true

@@ -51,12 +51,12 @@ export function setHit(game,a,b,set,amount,duel,launch,style=a.style){
   if(!sources)burns.set(b,sources=new Map())
   let burn=sources.get(a)
   if(!burn||burn.duel!==duel){
-    burn={timer:1,duel,hits:[],carry:0}
+    burn={duel,hits:[],carry:0}
     sources.set(a,burn)
   }
   if(burn.hits.length===5)burn.hits.shift()
-  burn.hits.push(amount)
-  burn.remaining=6
+  // Each swing contributes six pulses. Later swings do not renew old damage.
+  burn.hits.push({amount,timer:1,remaining:6})
 }
 export function clearSetEffects(a){burns.delete(a);fractions.delete(a);collectionState.delete(a)}
 export function tickBurn(game,b,dt,safe){
@@ -77,25 +77,28 @@ export function tickBurn(game,b,dt,safe){
     if(!a.hp||a.dead||combatSet(a,false)!==10||!!game.isDuel(a,b)!==!!duel||
       (!duel&&(safe(a)||safe(b)||game.sameParty(a.id,b.id)))||
       (a.player&&a!==game.hero&&!game.actors.includes(a))){sources.delete(a);continue}
-    burn.timer-=dt
-    while(burn.timer<=1e-8&&burn.remaining){
-      burn.timer++
-      burn.remaining--
-      // Each point of direct damage contributes one twentieth of a hit point.
-      burn.carry+=burn.hits.reduce((sum,hit)=>sum+hit,0)
-      const amount=Math.min(b.hp,Math.floor(burn.carry/20))
-      burn.carry%=20
-      if(!amount)continue
-      b.hp-=amount
-      game.emit('damage',b,{amount,sourceId:a.id})
-      if(!b.hp){
-        burns.delete(b)
-        if(duel)game.finishDuel(a,b)
-        else game.die(b,a)
-        return
+    for(let i=burn.hits.length-1;i>=0;i--){
+      const hit=burn.hits[i]
+      hit.timer-=dt
+      while(hit.timer<=1e-8&&hit.remaining){
+        hit.timer++
+        hit.remaining--
+        burn.carry+=hit.amount
       }
+      if(!hit.remaining)burn.hits.splice(i,1)
     }
-    if(!burn.remaining)sources.delete(a)
+    if(!burn.hits.length)sources.delete(a)
+    const amount=Math.min(b.hp,Math.floor(burn.carry/20))
+    burn.carry%=20
+    if(!amount)continue
+    b.hp-=amount
+    game.emit('damage',b,{amount,sourceId:a.id})
+    if(!b.hp){
+      burns.delete(b)
+      if(duel)game.finishDuel(a,b)
+      else game.die(b,a)
+      return
+    }
   }
   if(!sources.size)burns.delete(b)
 }
@@ -117,7 +120,7 @@ export function testBoxPlan(g,tier,items,spells){
   let bonus=''
   if(style==='ranged'){
     // Combat accepts exactly one projectile type for each weapon family.
-    const ammo=weapon.startsWith('crossbow')?'bolt':'arrow'
+    const ammo=items[weapon].ammo
     supplies[ammo]=1000
     bonus='1,000 '+items[ammo].name.toLowerCase()+'s'
   }else if(style==='magic'){

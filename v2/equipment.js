@@ -136,7 +136,7 @@ export function registerArmory(item){
       const stats={Defence,Level}
       // Offence is earned at the forge. A shield and thick plate favour defence.
       if(id==='gloves'&&Level>=10)stats['Melee power']=Math.floor(Level/10)
-      if(id==='boots'&&Level>=20)stats['Melee power']=Math.floor(Level/20)
+      if(id==='boots'&&Level>=30)stats['Melee power']=Level>=60?4:Math.floor(Level/20)
       if(id==='cape'&&Level>=20)stats['Ranged power']=Math.floor(Level/14)
       item(id+tier,name+' '+label,value,slot,id+':'+tint,protection[id]||'Makes enemy attacks less likely to land.',tier,null,stats)
     }

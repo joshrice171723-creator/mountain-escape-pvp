@@ -35,7 +35,7 @@ export function itemUse(id){
   if(slot==='bones')return '+'+stats['Prayer XP']+' Prayer XP'
   if(slot==='food')return (item.quick?'Quick bite · ':'')+'+'+stats.Healing+' HP'
   if(slot==='weapon'){
-    const power=item.style==='magic'?'Spell +'+stats['Spell damage %']+'%':item.style==='ranged'?'Shot +'+stats.Power:'Power '+stats.Power
+    const power=item.style==='magic'?'Spell +'+stats['Spell damage %']+'%':item.style==='ranged'?'Shot +'+stats.Power+' with '+item.ammo:'Power '+stats.Power
     return [item.type,power,'Aim '+stats.Accuracy,stats['Seconds per hit']+'s'].join(' · ')
   }
   if(slot==='ammo')return item.desc

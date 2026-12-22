@@ -72,6 +72,7 @@ function itemDetail(item){
   const stats=Object.entries(item.stats||{}).filter(([name,n])=>n&&fields.includes(name))
   const detail=stats.map(([name,n])=>name+' '+(n>0?'+':'')+n)
   if(item.slot==='weapon')detail.push(item.stats['Seconds per hit']+'s',item.twoHanded?'Two hands':'One hand')
+  if(item.ammo)detail.push('Includes '+item.ammo)
   return detail.join(' · ')
 }
 function equipmentSource(id){
@@ -97,7 +98,7 @@ export function skillRows(g,k){
       const detail=[itemDetail(item),equipmentSource(id),r.pvp||item.supplies?item.desc:''].filter(Boolean).join(' · ')
       add(gate,item.name,detail,item.icon,{equipment:true,itemId:id,gate:r.pvp?equipmentGate(g,r):equipText(r),combined:!!r.pvp})
     }
-    if(k==='magic')for(const s of Object.values(SPELLS))add(s.level,s.name,(s.members?'Members · ':'')+s.school+(s.damage?' · Base hit '+s.damage:'')+' · '+Object.entries(spellCost(s,g.hero,ITEMS)).map(([id,n])=>n+' × '+itemName(id)).join(' + '),'spells',{spell:s})
+    if(k==='magic')for(const s of Object.values(SPELLS))add(s.level,s.name,(s.members?'Members · ':'')+s.school+(s.damage?' · Base hit '+s.damage:'')+(s.castXP?' · Cast XP '+s.castXP:'')+' · '+Object.entries(spellCost(s,g.hero,ITEMS)).map(([id,n])=>n+' × '+itemName(id)).join(' + '),'spells',{spell:s})
     if(k==='prayer'){
       for(const [id,name,xp,source] of bones)add(1,'Bury '+name.toLowerCase(),source+' · '+xp+' XP',id)
       for(const p of prayers)add(p.level,p.name,p.group+' · '+p.desc,p.pic,{prayer:p})
@@ -259,7 +260,7 @@ export function skillBook(g,k,effect=''){
         <p class="skill-effect">${esc(intro[k]||effect)}</p>
         ${k==='hitpoints'?'<p class="skill-effect">Start with 10 HP. Train to 99. Each PvP Hitpoints point adds 1 HP, up to 198.</p>':''}
         ${k==='prayer'?'<p class="skill-effect">Kills restore 1 health per 35 enemy maximum health, up to '+prayerLimit(level)+' per kill. Bury bones for Prayer XP.</p>':
-          ['attack','strength','defence','magic','ranged','hitpoints'].includes(k)?'<p class="skill-effect">Each damage point gives 1⅓ Hitpoints XP plus 4 melee or ranged XP, or 2 Magic XP. Your stance decides the split. Spells also grant casting XP.</p>':''}
+          ['attack','strength','defence','magic','ranged','hitpoints'].includes(k)?'<p class="skill-effect">Each point of direct damage gives 1⅓ Hitpoints XP. Your stance splits 4 melee or ranged XP. Spells give 2 Magic XP per damage, or 1⅓ Magic and 1 Defence on Defensive. Paid casts also give casting XP, even on a miss.</p>':''}
         ${SKILLS[k]?`<div class="skill-allocation"><strong>${base} trained + ${level-base} PvP = ${level} combined</strong>
         <button class="skill-train" data-action="train" data-value="${k}" ${canAllocate(g,k)?'':'disabled'}>+1 ${name} · 1 PvP point</button>
         <small>${g.points} available · PvP rank ${pvpRank(g.xp)}</small>

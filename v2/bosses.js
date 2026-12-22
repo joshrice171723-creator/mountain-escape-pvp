@@ -162,7 +162,10 @@ export function fightBoss(game,a,dt){
     game.emit("areaImpact",a,{technique:w.name,circles:w.circles,...(vesper?{vesper:true}:{})})
     a.warning=null
     a.cd=a.hp<=a.maxHp/2?1.2:1.8
-    const sweep=w.name==='Tail sweep'
+    const type=a.boss==='nyra'||a.boss==='kaia'?'slash':
+      w.name==='Tail sweep'||vesper&&w.name==='Skyfall slam'||a.boss==='titan'?'crush':'magic'
+    const style=type==='magic'?'magic':'melee'
+    const element=w.name==='Dragonfire'?'Fire':a.boss==='selene'?'Frost':undefined
     if(!w.fired){
       a.attack=1
       const attack=a.boss==='selene'?{style:'magic',spell:'frost'}:{style:'melee',special:specials[w.name]}
@@ -171,12 +174,10 @@ export function fightBoss(game,a,dt){
     const power=isWarden(a)?4:a.dragonType?dragons.find(d=>d.key===a.dragonType).damage:powerByBoss[a.boss]
     for(const b of game.actors){
       if(protectedWinner(b)||!b.hp||!!a.upper!==!!b.upper||game.prison&&!game.prison.allowed(a,b)||(!b.player&&b!==game.hero)||!w.circles.some(c=>combatDistance(c,b)<=c.r))continue
-      const armor=b.resistances?.[(a.boss==='nyra'||a.boss==='kaia')?'slash':sweep||vesper&&w.name==='Skyfall slam'||a.boss==='titan'?'crush':'magic']||0
-      const amount=b.immortal?0:Math.min(b.hp,Math.ceil(power*(a.hp<=a.maxHp/2?1.25:1)/(1+armor*.005)))
-      b.hp-=amount
-      if(amount)b.hurt=1
-      game.emit('damage',b,{amount,sourceId:a.id})
-      if(!b.hp)game.die(b,a)
+      // Keep the boss's armour curve. Apply active defences once, before capping damage at current HP.
+      const armor=Math.max(-63,b.resistances?.[type]??0)
+      const rolled=Math.ceil(power*(a.hp<=a.maxHp/2?1.25:1)/(1+armor*.005))
+      game.resolveStrike({a,b,style,element,projectile:!!w.fired,rolled,secondary:true})
     }
     return
   }

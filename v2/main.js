@@ -841,7 +841,7 @@ function hud(){
   const spell=SPELLS[game.spell];
   const ammo=id=>game.bag.reduce((n,item)=>n+(item===id),0);
   const casts=!spellAccess(game,spell)?0:Math.min(...Object.entries(spellCost(spell,h,ITEMS)).map(([id,n])=>Math.floor((ammo(id)+(game.testRunes?.[id]||0))/n)));
-  const shot=/^(heavyCrossbow|crossbow)/.test(game.equipped.weapon)?'bolt':h.style==='ranged'?'arrow':h.quiver?.id||'arrow';
+  const shot=h.style==='ranged'?ITEMS[game.equipped.weapon]?.ammo||'arrow':h.quiver?.id||'arrow';
   const remaining=ammo(shot)+(h.quiver?.id===shot?h.quiver.n:0);
   if(belt.find('ranged'))text(belt.find('ranged').lastChild,remaining);
   if(belt.find('magic'))text(belt.find('magic').lastChild,casts);

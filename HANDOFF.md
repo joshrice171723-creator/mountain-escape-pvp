@@ -1,5 +1,15 @@
 # Private development handoff
 
+## V.92 combat source checkpoint / 2026-12-22T04:55:41Z
+
+The owner stopped work at the game mechanics. QA, API spending, builds and promotion remain paused. V.91 is the last private build at revision d8f6e387-0ca9-4726-ade1-a115d1dbb7b7. A source checkpoint does not change the playable game.
+
+The pinned cloud tree contains the through-99 equipment, combat, protection, monster, dungeon and training updates. Mithril 2H is now +30 slash and +31 Strength. Read the latest entry in [STATE.md](v2/STATE.md) and [CHANGELOG.md](v2/CHANGELOG.md). Changes received a syntax check only. All earlier combat and dungeon outcomes refer to older code. Practical training time and clear rates remain unmeasured for this checkpoint.
+
+Use the cloud tree as the source of truth. Keep the existing QA tools on hold until the owner resumes them. Do not auto-tune the game. The earlier combat fixtures are included for continuity. No new tests ran.
+
+## Historical snapshots
+
 The combat overhaul is in progress. Live QA, API spending and automatic promotion are paused.
 The initial import is an in-progress snapshot of the pinned cloud source. The private build at import was V.91, revision d8f6e387-0ca9-4726-ade1-a115d1dbb7b7. The source includes newer unpublished edits.
 The last V.92 results are historical. The owner accepted one clear in eight for a group of five at minimum level as a rough benchmark. No automatic combat tuning.

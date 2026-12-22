@@ -33,6 +33,7 @@ export function combatSummary(s,target){
   const rows={'Max hit':s.maxHit,Accuracy:Math.round(100*s.accuracy)+'%',DPS:s.dps.toFixed(1),Interval:s.speed.toFixed(2)+'s',Weight:(s.weight||0).toFixed(1)+' kg',Type:s.type}
   if(s.windup)rows['Wind-up']=s.windup+' ticks'
   if(s.strengthBonus!=null)rows[s.type==='ranged'?'Ranged bonus':'Strength bonus']='+'+s.strengthBonus
+  if(s.ammoBonus)rows['Ammo included']='+'+s.ammoBonus
   if(s.spellPercent!=null)rows['Spell damage']='+'+s.spellPercent+'%'
   if(s.targetArmor){
     const values=Object.values(s.targetArmor),low=Math.min(...values)

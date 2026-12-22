@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {Renown} from './renown.js'
 import {endgameStock} from './endgame.js'
-import {MAX_XP,MAX_LEVEL} from './progression.js'
+import {PACK_SIZE} from './pack-size.js'
+import {MAX_XP,MAX_LEVEL,earnedPoints,validBuild} from './progression.js'
 import {ITEMS} from './game.js'
 import {Realm} from './realm.js'
 const r=new Realm()
@@ -38,11 +39,19 @@ for(const {id,price} of endgameStock){
  const {skill,level}=ITEMS[id].requirement
  a.bag.length=0
  a.gold=price+1
- a.xp=MAX_XP; a.points=0; a.skillXP[skill]=12*MAX_XP
- a.allocations=Array(level-MAX_LEVEL-1).fill(skill)
- a.levels[skill]=level-1
+ a.xp=MAX_XP
+ for(const key in a.levels){a.levels[key]=MAX_LEVEL;a.skillXP[key]=12*MAX_XP}
+ const gates=ITEMS[id].requirement.gates??{[skill]:level}
+ a.allocations=[]
+ for(const [key,n] of Object.entries(gates)){
+   a.levels[key]=n-Number(key===skill)
+   a.allocations.push(...Array(a.levels[key]-MAX_LEVEL).fill(key))
+ }
+ a.points=earnedPoints(a.xp,a.pvpResetVersion)-a.allocations.length
+ assert(validBuild(a))
  assert(!purchase(id))
- a.allocations.push(skill);a.levels[skill]=level
+ a.allocations.push(skill);a.levels[skill]=level;a.points--
+ assert(validBuild(a))
  board.profile(a).duelWins=19
  assert(!purchase(id))
  board.profile(a).duelWins=20
@@ -55,14 +64,14 @@ for(const {id,price} of endgameStock){
  a.gold=price-1
  assert(!purchase(id))
  assert.equal(a.gold,price-1)
- a.bag.push(...Array(19).fill(id))
+ a.bag.push(...Array(PACK_SIZE-1).fill(id))
  a.gold=price+1
  assert(!purchase(id))
  assert.equal(a.gold,price+1)
  a.gold=price
  assert(purchase(id))
  assert.equal(a.gold,0)
- assert.equal(a.bag.length,20)
+ assert.equal(a.bag.length,PACK_SIZE)
  assert.equal(a.bag.at(-1),id);a.levels[skill]=1
  assert(!purchase(id))
 }

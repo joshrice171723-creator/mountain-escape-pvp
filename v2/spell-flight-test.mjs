@@ -52,11 +52,14 @@ b.z=3
 realm.step(STEP)
 b.z=-47.5
 realm.step(STEP)
-assert.equal(b.hp,10-SPELLS.spark.damage)
+// One tick inside safe town gives one HP. The earlier missile is cancelled.
+const recovered=11-SPELLS.spark.damage
+assert.equal(b.hp,recovered)
 assert.equal(g.pendingStrikes.length,0)
+assert(!realm.snapshot('other').events.some(e=>e.type==='damage'))
 shoot()
 realm.leave('other')
 realm.step(2)
-assert.equal(b.hp,10-SPELLS.spark.damage)
+assert.equal(b.hp,recovered)
 assert.equal(g.pendingStrikes.length,0)
 console.log('Spell travel, resource timing, moving target, XP, safety and disconnect passed')

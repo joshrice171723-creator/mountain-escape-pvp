@@ -160,9 +160,9 @@ function replay(g,reference){
   assert.equal(h.wardCharge,98.2)
   run(10,[['setWard','ranged']])
   assert.equal(h.hp,31)
-  // Both attackers must stand in multi-combat territory.
-  Object.assign(h,{x:5.5,z:-80.5})
-  Object.assign(b,{x:6.5,z:-80.5})
+  // The multi-combat approach to Blackpine lets both attackers fire.
+  Object.assign(h,{x:-75.5,z:-196.5})
+  Object.assign(b,{x:-74.5,z:-196.5})
   const ally={...b,id:'archer',aggro:{}}
   g.actors.push(ally)
   for(const t of [11,12]){
@@ -208,7 +208,7 @@ function replay(g,reference){
   Object.assign(h,{x:.5,z:-.5})
   run(21,[['move',0,1]])
   assert.equal(h.z,.5)
-  assert.equal(h.hp,37)
+  assert.equal(h.hp,14)
   assert.equal(g.combatTrace.at(-1).reason,'invalid target')
   assert.equal(g.pendingStrikes.length,0)
   Object.assign(h,{x:5.5,z:-80.5,cd:0})
@@ -247,7 +247,7 @@ function replay(g,reference){
   run(30,[['setStyle','melee'],['toggleSpecial']])
   assert.equal(h.equipped.weapon,'sword5')
   assert(!h.specialQueued)
-  assert.equal(h.specialEnergy,2.4)
+  assert.equal(h.specialEnergy,0) // Charge arrives in 10% steps every 30 seconds.
   assert.equal(g.pendingStrikes.length,0)
   assert.equal(g.combatTrace.at(-1).style,'magic')
   // Escape changes combat state. It must coexist with pressing or releasing a direction.

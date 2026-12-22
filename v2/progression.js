@@ -112,7 +112,7 @@ export function trainingText(style,stance){
 }
 export function skillProgress(units=0){
   const xp=units/12,p=progress(xp)
-  return {...p,into:p.into+xp%1,xp}
+  return {...p,into:p.into+xp%1,remaining:Math.max(0,p.next-xp),xp}
 }
 
 // The victim's maximum HP determines both sides. A capped winner still has a

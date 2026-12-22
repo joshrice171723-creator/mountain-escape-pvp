@@ -159,7 +159,7 @@ export function activateShield(game,a,item,target,push){
   return true
 }
 
-export function shieldDamage(a,b,amount,style,element,projectile){
+export function shieldDamage(a,b,amount,style,element,projectile,origin=a){
   if(!(amount>0)||b.inactive?.includes('shield'))return amount
   if(!(b.shieldTime>0)||b.shieldSource!==b.equipped?.shield)return amount
   if(!['melee','ranged','magic'].includes(style))return amount
@@ -175,7 +175,7 @@ export function shieldDamage(a,b,amount,style,element,projectile){
     return amount-saved
   }
   const school=String(element).toLowerCase()
-  const front=(a.x-b.x)*Math.sin(b.yaw)+(a.z-b.z)*Math.cos(b.yaw)>=0
+  const front=(origin.x-b.x)*Math.sin(b.yaw)+(origin.z-b.z)*Math.cos(b.yaw)>=0
   if(kind==='towerShield'&&front&&style!=='magic'||kind==='dragonShield'&&school==='fire'||
      kind==='glacialShield'&&(school==='ice'||school==='frost'))return Math.round(amount*.5)
   return amount

@@ -66,7 +66,7 @@ function fits(bag,prize,gold){
 function practiceStyle(g){
   const h=g.hero
   if(h.style==='ranged'){
-    const ammo=/^(heavyCrossbow|crossbow)/.test(h.equipped.weapon)?'bolt':'arrow'
+    const ammo=ITEMS[h.equipped.weapon]?.ammo||'arrow'
     if(!g.bag.includes(ammo)&&!(h.quiver?.id===ammo&&h.quiver.n))return 'melee'
   }
   if(h.style==='magic'){

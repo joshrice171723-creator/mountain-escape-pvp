@@ -26,6 +26,24 @@ export function fieldHealth(level,{training=false,heavy=false,dragon=false}={}){
   if(dragon)return 15+level*2
   return Math.ceil(heavy?8+level*1.28:5+level*.88)
 }
+// A species can be a shared model rig, especially underground. Select the
+// physical attack by its weapon or anatomy, never by the player's armour.
+const puncture=new Set(['spider','boar','coinMimic'])
+const cutting=new Set(['wolf','ashJackal','knight'])
+export function monsterMeleeType(a,technique=false){
+  if(technique){
+    switch(a.card?.action){
+      case 'Shield drive':case 'Ice pound':case 'Chain sweep':case 'Stamp':return 'crush'
+      case 'Horn drive':case 'Long thrust':case 'Root nip':case 'Gnaw':case 'Snap shut':return 'stab'
+      case 'Tail rake':case 'Hook snag':return 'slash'
+    }
+  }
+  if(puncture.has(a.form)||a.card?.action==='Long thrust'||
+    /\brats?\b|spider|\bmites?\b|beetle|mimic|leech|widow|\bstag\b|tusk|horn\b|larva/i.test(a.name))return 'stab'
+  if(cutting.has(a.form)||
+    /wolf|wolves|jackal|hound|cinder dogs|knight|duelist|thief|thieves|stalker|scavenger|\beels?\b/i.test(a.name))return 'slash'
+  return 'crush'
+}
 export function creatureArmor(name,form,defence){
   const scale=Math.max(4,defence*3)
   const [stab,slash,crush,ranged,magic]=profiles[armorFor(name,form)].map(f=>Math.round(f*scale))

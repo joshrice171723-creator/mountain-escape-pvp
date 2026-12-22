@@ -1,5 +1,6 @@
 import {combatDistance,shotClear,applyRoot} from './combat-grid.js'
 import {gridSweep} from './navigation.js'
+import {monsterMeleeType} from './creature-armor.js'
 import fixtures from './dungeon-fixtures.js'
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
@@ -15,7 +16,8 @@ const active=(r,name,age)=>(r.activations.get(name)??-Infinity)>r.tick-age
 export function impact(g,a,percent,style=a.style??'magic'){
   const h=g.hero
   if(h.hp<=0||h.immortal)return
-  const armor=Math.max(0,h.resistances?.[style==='melee'?'crush':style]??h.defence??0)
+  const type=style==='melee'?monsterMeleeType(a,true):style
+  const armor=Math.max(0,h.resistances?.[type]??h.defence??0)
   const reference=Math.min(99,Math.max(10,a.level||1))
   const rolled=Math.max(1,Math.round(reference*percent/100/(1+armor/160)))
   g.resolveStrike({a,b:h,style,rolled,secondary:true})

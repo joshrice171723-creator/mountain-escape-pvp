@@ -82,7 +82,7 @@ import {WAYPOINTS,nearWaypoint} from './waypoints.js'
 import {fieldMob,fieldWander} from './north-camps.js'
 import {galleryStep,useGallery,throwTomato} from './gallery.js'
 import {inVenue,courtAt} from './duel-venue.js'
-import {restoreFighterHealth,initFighter,trainFighter,fighterKill,fighterDeath,chooseStance,buryFighterBone} from './fighter-build.js'
+import {restoreFighterHealth,initFighter,trainFighter,trainFighterCast,fighterKill,fighterDeath,chooseStance,buryFighterBone} from './fighter-build.js'
 import {creatureArmor,fieldHealth} from './creature-armor.js'
 import {bones,killHealing} from './burial.js'
 import {monsterDrops,registerRelics} from './drops.js'
@@ -127,8 +127,12 @@ export function rivalWeapon(a,b){
   const usable=id=>{
     const w=ITEMS[id]
     if(w?.slot!=='weapon'||w.requirement?.pvp||!qualifies(w,a.training.levels)||!compatibleHands({...a.equipped,weapon:id}))return false
-    const ammo=w.style==='magic'?'rune':w.style==='ranged'?(/^(heavyCrossbow|crossbow)/.test(id)?'bolt':'arrow'):null
-    return !ammo||a.bag.includes(ammo)||(a.quiver?.id===ammo&&a.quiver.n>0)
+    if(w.style==='magic'){
+      const spell=SPELLS[a.spell]||SPELLS.spark
+      return a.bag.includes('rune')||Object.entries(spellCost(spell,{equipped:{weapon:id}},ITEMS))
+        .every(([key,n])=>count(a.bag,key)>=n)
+    }
+    return !w.ammo||a.bag.includes(w.ammo)||(a.quiver?.id===w.ammo&&a.quiver.n>0)
   }
   for(const style of [...order.filter(s=>s!==b.ward),b.ward]){
     if(!style)continue
@@ -144,7 +148,7 @@ export const spellFlight=distance=>Math.min(1.6,Math.ceil(7+distance*1.05)/20)
 export function contactTime(style,weapon,distance,stance){
   if(style==='magic')return spellFlight(distance)
   if(style==='ranged'){
-    const bolt=/^(heavyCrossbow|crossbow)/.test(weapon)
+    const bolt=ITEMS[weapon]?.ammo==='bolt'
     // Release, then a 25 unit/s arrow or a 34 unit/s crossbow bolt.
     return Math.ceil(20*((bolt?.16:.21)+distance/(bolt?34:25)))/20
   }
@@ -166,13 +170,18 @@ for(const [id,name,xp] of bones){
   item(id,name,0,'bones',id,'Bury to gain '+xp+' Prayer XP.',1,null,{'Prayer XP':xp},{monsterOnly:true})
 }
 item('food','Roast trout',6,'food','food','Eat to restore up to 7 health.',1,null,{Healing:7})
-for(const [id,name,price,tier,desc] of [
-  ['bolt','Bolt',2,1,'One bolt per crossbow shot.'],
-  ['arrow','Arrow',1,1,'One arrow per bow shot.'],
+for(const [id,name,price,tier,desc,bonus] of [
+  ['bolt','Bolt',2,1,'One bolt per crossbow shot.',10],
+  ['arrow','Arrow',1,1,'One arrow per bow shot.',7],
   ['rune','Air rune',1,1,'Powers Pebble and most spells.'],
   ['fireRune','Fire rune',3,2,'Powers Ember, Frostbind and Void nova.'],
   ['voidRune','Void rune',6,3,'Powers Soul siphon and Void nova.']
-])item(id,name,price,'ammo',id,desc,tier,['arrow','bolt'].includes(id)?'ranged':'magic',{'Units per purchase':1})
+]){
+  const stats={'Units per purchase':1}
+  if(bonus)stats['Ranged strength']=bonus
+  const detail=bonus?desc+' +'+bonus+' ranged strength, included in shot power.':desc
+  item(id,name,price,'ammo',id,detail,tier,bonus?'ranged':'magic',stats)
+}
 item('valePendant','Vale necklace',95,'necklace','necklace','A blue stone in a brass setting.',1,null,{Defence:2})
 item('watchRing','Watch ring',65,'ring','ring','A brass band set with garnet.',1,null,{Defence:1})
 registerEquipment(item)
@@ -1714,6 +1723,9 @@ export class Game {
     trip.ticks??=linkTicks(route.action_s)
     trip.elapsedTicks=(trip.elapsedTicks??0)+1
     trip.elapsed=trip.elapsedTicks*.6
+    // A movement bind interrupts an exposed crossing even in the special
+    // gantry, rappel and glide branches. Merely being in combat never does.
+    if(h.root>0&&(route.gantry||route.vaultRappel||route.glider))return this.finishShortcut(false)
     if(route.gantry){
       if(h.hp<=0||h.dead>0)return this.finishShortcut(false)
       if(trip.elapsedTicks>=trip.ticks)return this.finishShortcut(walkable(end.x,end.z))
@@ -2422,7 +2434,7 @@ export class Game {
     if(a.specialQueued&&(duel&&this.duelRules()?.specials===false||!weapon?.special||a.specialWeapon!==a.equipped.weapon||a.specialEnergy<weapon.special.cost))cancelSpecial(a)
     const spell=!mastery&&a.style==='magic'?SPELLS[hero?this.spell:a.spell]:null
     const queued=!mastery&&weapon?.special&&(hero?a.specialQueued&&a.specialWeapon===a.equipped.weapon&&a.specialEnergy>=weapon.special.cost:!a.species&&!(a.specialCd>0))?weapon.special:null
-    const ammo=/^(heavyCrossbow|crossbow)/.test(a.equipped.weapon)?'bolt':'arrow'
+    const ammo=weapon?.ammo||'arrow'
     const boltGlyph=!duel&&spell===SPELLS.spark&&hasGlyph(a,9)
     const runes=spell&&spellCost(spell,a,ITEMS)
     const cost=a.wardIndex!=null||a.species&&!hero&&!a.player&&!a.rosterId?{}:
@@ -2547,6 +2559,13 @@ export class Game {
       gearEffects,launchMods:getLaunchMods(a),launchJewels:a.jewels,launchBlessing:a.blessing??null,launchPair:endgamePair(a),
       ammo:a.style==='ranged'?ammo:undefined,rolled:a.wardIndex!=null?Math.min(rolled,a.form==='binder'?12:15):eliteDamage(a,rolled),castId,style:a.style,stance:a.stance}
     if(hero&&spell)recordSpellCast(a)
+    // One paid cast trains Magic, including a splash. Only actual contact trains damage.
+    if(!duel&&spell?.castXP&&Object.keys(cost).length){
+      if(hero){
+        const gain=this.gainSkill('magic',12*spell.castXP)
+        if(gain)this.emit('skillXP',a,{gains:{magic:gain},source:spell.name})
+      }else if(a.training)trainFighterCast(a,spell.castXP)
+    }
     if(this.combatTrace)this.traceContact(strike,"release",0)
     if(mastery||travel)this.pendingStrikes.push(strike)
     else{
@@ -2557,7 +2576,13 @@ export class Game {
         this.queueHit({...strike,secondary:true,rolled:impact,critical:false,part:i+2})
       }
     }
-    if(special?.line)queueSiege(this,strike,flight,reach,t=>lawful(a,t)&&combatOpen(a,t)&&!covered(a,t)&&!this.sameParty(a.id,t.id),t=>combatStats(this,ITEMS,SPELLS,t,a,mastery))
+    if(special?.line)queueSiege(this,strike,flight,reach,
+      t=>lawful(a,t)&&combatOpen(a,t)&&!covered(a,t)&&!this.sameParty(a.id,t.id),
+      t=>{
+        // The energy has already been spent. Retain the released technique for every pierced target.
+        const stats=combatStats(this,ITEMS,SPELLS,t,a,mastery,special)
+        return {maxHit:stats.maxHit,accuracy:stats.accuracy+supportAccuracy(a)+specialistAim(a,t)/100}
+      })
     if(special?.shots===2){
       const second=Math.random()<landing?rollHit(limitHit):0
       this.pendingStrikes.push({...strike,secondary:true,rolled:second,critical:false,
@@ -2596,7 +2621,7 @@ export class Game {
       }
     }
   }
-  resolveStrike({a,b,duel,spell,special,set,rolled,prayerApplied=false,castId,style,stance,critical,masteryId,page=false,secondary=false,part,weaponId,gearEffects,launchMods,launchJewels,launchBlessing,launchPair}){
+  resolveStrike({a,b,duel,spell,special,set,rolled,origin=a,element,projectile,prayerApplied=false,castId,style,stance,critical,masteryId,page=false,secondary=false,part,weaponId,gearEffects,launchMods,launchJewels,launchBlessing,launchPair}){
     // Recheck at resolution. An earlier hit in this round can reserve the fifth mage.
     if(this.prison&&(b.wardIndex!=null||b.boss==='dragon')){
       if(!this.prison.allowed(a,b))return
@@ -2607,7 +2632,8 @@ export class Game {
     // A ward blocks an ordinary monster's matching basic attack at contact.
     // Party encounters, special moves and player hits still exert pressure.
     const blocked=guarded&&rolled>0&&a.species&&!a.player&&!a.training&&!a.rosterId&&
-      !a.encounterId&&!a.boss&&!a.eliteTier&&!a.dragonType&&a.wardIndex==null&&!special&&!masteryId&&!page
+      !a.encounterId&&!a.boss&&!a.eliteTier&&a.kind!=='Silver'&&!a.dragonType&&a.wardIndex==null&&
+      !special&&!masteryId&&!page&&!secondary
     if(blocked)rolled=0
     const pair=spell&&b.markTime>0&&b.markOwner===a.id?b.markSchool+'/'+spell.school:''
     const synergy=rolled>0&&(['Frost/Earth','Nature/Fire','Frost/Storm','Void/Blood'].includes(pair)||pair==='Blood/Void'&&b.hp<=b.maxHp*.3)
@@ -2625,10 +2651,10 @@ export class Game {
     }
     if(rolled>0&&!(duel&&this.duelRules()?.unarmored))rolled=collectionImpact(a,b,style,rolled,gearEffects)
     if((!duel||this.duelRules()?.masteries)&&rolled>0)rolled=masteryImpact(this,a,b,style,rolled,masteryId,critical)
-    if(!duel&&rolled>0)rolled=shieldDamage(a,b,rolled,style,spell?.school,style!=='melee')
+    if(!duel&&rolled>0)rolled=shieldDamage(a,b,rolled,style,element??spell?.school,projectile??(style!=='melee'),origin)
     if(!duel&&rolled>0)rolled=specialistImpact(this,a,b,rolled)
     if(!duel&&rolled>0)rolled=modifierImpact(this,a,b,rolled,critical)
-    let amount=b.immortal?0:Math.min(b.hp,rolled)
+    let amount=b.immortal?0:rolled
     if(amount&&!duel&&a.form==='spider'&&!a.catchOwner&&!a.boss&&!safe(b)){
       const type=spiderType(a.biome)
       if(type==='shadow'&&!b.immunity)b.slow=Math.max(b.slow||0,1.25)
@@ -2638,8 +2664,10 @@ export class Game {
         if(!a.lavaHits)amount=Math.min(b.hp,amount+Math.max(1,Math.floor(a.beastSkill/35)||0))
       }
     }
-    if(amount&&b.mineSlot&&mineBlocks(b,a,this.worldTick))amount=0
-    if(amount&&b.encounterId)amount=Math.floor(amount*encounterMitigation(a,b))
+    if(amount&&b.mineSlot&&mineBlocks(b,origin,this.worldTick))amount=0
+    // Mitigate the roll before the HP cap. A wounded guard can still take a finishing hit.
+    if(amount&&b.encounterId)amount=Math.floor(amount*encounterMitigation(a,b,style,origin))
+    amount=Math.min(amount,Math.max(0,b.hp))
     if(hero&&!page&&!secondary&&style==='melee')recordMeleeHit(a,amount)
     if(amount)breakConcealment(b)
     if(!duel&&amount&&(spell===SPELLS.glacier||spell===SPELLS.flame)&&spell)amount=glyphSpellHit(this,a,b,spell===SPELLS.glacier?'glacier':'flame',amount)

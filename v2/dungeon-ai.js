@@ -37,8 +37,9 @@ export function healingThreat(g,actor,effective){
     scores[actor.id]=(scores[actor.id]??0)+effective/(2*active.length)
   }
 }
-export function encounterMitigation(a,b){
-  if(b.name==='M2 Silent Judge')b.lastOffense=a.style
+// A swap or sidestep during flight cannot change the incoming weapon or direction.
+export function encounterMitigation(a,b,style=a.style,origin=a){
+  if(b.name==='M2 Silent Judge')b.lastOffense=style
   if(b.name==='M2 Brass Widow'&&b.web&&a.id!==b.web.id){
     b.web.root=0
     b.web=null
@@ -46,11 +47,11 @@ export function encounterMitigation(a,b){
   if(b.name==='M1 Coalmaw'&&!b.exposed)return .5
   if(!b.guarding)return 1
   if(b.name==='M2 Silent Judge'){
-    if(a.style!==b.guarding.style)return 1
+    if(style!==b.guarding.style)return 1
     b.guarding=null
     return 0
   }
-  const angle=Math.atan2(a.x-b.x,a.z-b.z)
+  const angle=Math.atan2(origin.x-b.x,origin.z-b.z)
   return Math.cos(angle-b.guarding.yaw)>=.5?.25:1
 }
 // Jackals coordinate only while hunting the same visible target. Ordinary

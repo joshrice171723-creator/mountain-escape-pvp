@@ -68,7 +68,7 @@ for(const [mode,g] of [['Solo',new Game()],['Realm',realm.join('sample','Sample'
   assert.equal(ITEMS.dagger7.special.hits,undefined)
   assert(g.toggleSpecial())
   assert.deepEqual(strike(hit),[g.combatStats(enemy).maxHit])
-  assert.equal(h.cd,.6)
+  assert.equal(h.cd,3*STEP)
   assert.equal(h.specialEnergy,75)
   g.levels.strength=74
   assert(!g.meetsRequirement('faultMaul'));g.levels.strength=80
@@ -76,13 +76,13 @@ for(const [mode,g] of [['Solo',new Game()],['Realm',realm.join('sample','Sample'
   assert(!g.meetsRequirement('faultMaul'));g.levels.attack=80
   equip('faultMaul')
   const maul=g.combatStats(enemy).maxHit
-  assert.equal(maul,19)
+  assert.equal(maul,20)
   assert(!g.chainSpecial())
   h.specialEnergy=100
   assert(g.chainSpecial())
   assert.deepEqual(strike([...hit,...extra,...extra],h.cd),[maul,maul,maul])
   assert.equal(h.specialEnergy,0)
-  assert.equal(h.cd,2.4)
+  assert.equal(h.cd,7*STEP)
   assert(!g.chainSpecial())
   assert.deepEqual(strike(hit,STEP),[])
   // Switch on the tick after a dagger hit. No third free maul hit during recovery.
@@ -155,5 +155,5 @@ for(const [mode,g] of [['Solo',new Game()],['Realm',realm.join('sample','Sample'
   assert(g.toggleSpecial())
   assert.deepEqual(strike([...hit,...extra]),[1])
   assert.equal(deaths,1);assert.equal(h.specialEnergy,75)
-  console.log(mode,'80 Strength, +40 dagger 16/16, 0/16, 16/0, 0/0. +72 maul',maul,'×3 ready, ×2 recovery. Arrows, energy, coating, death and XP passed.')
+  console.log(mode,'80 Strength, +40 dagger 16/16, 0/16, 16/0, 0/0. +79 maul',maul,'×3 ready, ×2 recovery. Arrows, energy, coating, death and XP passed.')
 }

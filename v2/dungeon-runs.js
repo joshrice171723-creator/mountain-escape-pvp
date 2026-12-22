@@ -42,7 +42,8 @@ function monster(actor,p,id,i){
   return Object.assign(actor(id,label,x,z,hp,i),{
     legacyMaxHp,
     home:{x,z},floor,kind,species,level,beastSkill:level,rank:Math.ceil(level/10),
-    gearPower,defence:Math.floor(level/8),resistances:creatureArmor(label,species,Math.floor(level/8)),
+    // Dungeon elites use a level-appropriate attack bonus against equipped armour.
+    attackBonus:Math.min(99,level),gearPower,defence:Math.floor(level/8),resistances:creatureArmor(label,species,Math.floor(level/8)),
     hostile:true,roam:0,think:0,retreat:0,shopDelay:0,claimed:0,upper:false,returning:false,
     pickup:null,dest:null,root:0,poison:0,weaken:0,fragile:0,immunity:0,boosts:{},wait:0,gold:level
   })

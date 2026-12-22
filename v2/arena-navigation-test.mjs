@@ -85,10 +85,16 @@ for(const {x,z,w,d} of OBSTACLES){
   assert(verifyRoute(a,b).length>1)
   verifyRoute(a,clampPoint(x,z))
 }
+// A click on a booth reaches an interaction tile before the booth itself.
+function assertExchangeArrival(walker){
+  assert(walker.atExchange)
+  assert.equal(walker.events.filter(e=>e.type==='exchangeOpen').length,1)
+}
 // Auto-walk from town to the lobby, through the market gate, and back.
 const walker=new Game({server:true,shared:true})
 walker.actors=[walker.hero]
 for(const [x,z] of [[0,80],[-50.5,13.5],[0,3]]){
+  walker.events.length=0
   walker.walk(x,z)
   for(let t=0;t<900&&walker.goal;t++){
     const {x:a,z:b}=walker.hero
@@ -97,13 +103,15 @@ for(const [x,z] of [[0,80],[-50.5,13.5],[0,3]]){
   }
   assert.equal(walker.goal,null)
   if(z===80)assert.equal(walker.events.filter(e=>e.type==='arenaOpen').length,1)
-  assert.deepEqual({x:walker.hero.x,z:walker.hero.z},nearestGrid(walker.hero,x,z))
+  if(x===-50.5)assertExchangeArrival(walker)
+  else assert.deepEqual({x:walker.hero.x,z:walker.hero.z},nearestGrid(walker.hero,x,z))
 }
 // Both journal actions and ground clicks must use the short west passage.
 const exchange={x:-50.5,z:13.5}
 for(const journal of [true,false]){
   Object.assign(walker.hero,nearestGrid(walker.hero,lobby.x,lobby.z))
   for(const destination of [exchange,{x:0,z:80}]){
+    walker.events.length=0
     if(journal)assert(destination===exchange?walker.visitExchange():walker.visitArena())
     else walker.walk(destination.x,destination.z)
     let crossed=false
@@ -118,7 +126,8 @@ for(const journal of [true,false]){
     }
     assert(crossed)
     assert.equal(walker.goal,null)
-    assert.deepEqual({x:walker.hero.x,z:walker.hero.z},nearestGrid(walker.hero,destination.x,destination.z))
+    if(destination===exchange)assertExchangeArrival(walker)
+    else assert.deepEqual({x:walker.hero.x,z:walker.hero.z},nearestGrid(walker.hero,destination.x,destination.z))
   }
 }
 for(const z of [19.99,24.01]){

@@ -48,9 +48,9 @@ export function initFighter(a){
   const style=a.style,n=a.level
   // Give veterans a trained base build at their camp difficulty. No free
   // money or item upgrades. PvP bonuses never enter the combat formula.
-  const melee=style==='melee',base=Math.max(1,Math.round(n*(melee?1.08:1.15)))
+  const melee=style==='melee',base=Math.min(MAX_LEVEL,Math.max(1,Math.round(n*(melee?1.08:1.15))))
   const levels={attack:melee?base:1,strength:melee?base:1,defence:base,hitpoints:Math.max(START_HP,base),prayer:Math.ceil(n*.3),magic:1,ranged:1}
-  if(!melee)levels[style]=Math.round(base*1.2)
+  if(!melee)levels[style]=Math.min(MAX_LEVEL,Math.round(base*1.2))
   const xp=xpForLevel(Math.max(1,Math.floor(n*.85)))
   a.training={style,levels,xp,allocations:[],points:earnedPoints(xp),skills:Object.fromEntries(Object.entries(levels).map(([k,v])=>[k,xpForLevel(v)*12]))}
   update(a)
@@ -62,6 +62,9 @@ function gain(t,key,units){
   if(!delta)return false
   t.levels[key]+=delta
   return true
+}
+export function trainFighterCast(a,xp){
+  if(a.training&&xp>0&&gain(a.training,'magic',12*xp))update(a)
 }
 export function trainFighter(a,damage,style=a.style,stance=a.stance){
   if(!a.training||!damage)return
