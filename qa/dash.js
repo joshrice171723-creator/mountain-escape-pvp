@@ -193,9 +193,12 @@ function results(r,area='tests'){
     part.map(x=>'<details><summary>'+esc(x.summary||nameOf(x.job))+badges(x.status)+'</summary><pre>'+esc(JSON.stringify(x.evidence||x,null,2))+'</pre></details>').join('')+
     detail('Run plan and source',{jobs:r.plan,dungeonPlan:r.dungeonPlan,source:r.head,game:r.base?.hash,privateVersion:r.base?.version,model:r.model,effort:r.effort,roles:r.roles}))
 }
+function briefCopy(text){
+  return text?'<details><summary>Run instructions · '+text.length.toLocaleString()+' characters</summary><pre class="brief-copy">'+esc(text)+'</pre></details>':''
+}
 function reports(r){
   let result=panel(head('Report · '+modelText(r.model,r.effort),link('View evidence','tests'))+'<p class="agent-text">'+esc(r.report||r.error||r.summary||r.current||'Waiting for results.')+'</p>'+
-    (r.investigation?'<p class="spaced">'+esc(r.investigation.reason)+'</p>':'')+
+    briefCopy(r.instructions)+(r.investigation?'<p class="spaced">'+esc(r.investigation.reason)+'</p>':'')+
     (r.issueIds?.length?link('View '+r.issueIds.join(', '),'issues'):'')+(r.reused?jump(r.reused):''))
   if(r.review)result+=panel(head('Independent review')+'<p class="agent-text">'+esc(r.review.report)+'</p>'+detail('Decision',r.review.reason))
   if(r.findings?.length||r.review?.findings?.length)result+=panel(head('Findings for this run')+detail('Supporting details',[...r.findings||[],...r.review?.findings||[]]))
@@ -303,9 +306,14 @@ function updateControls(){
   const custom=CustomDungeon.show(s==='custom',a||busy||!online)
   const model=$('model').value,effort=$('effort').value,config=data.models[model]
   const relativeBudget=amount*data.models[data.model].input/config?.input
+  const outdated=data.deskVersion!=='v92.4'
+  const note=$('instructions').value
+  const briefError=outdated?'Reopen the desktop shortcut after this run to enable the updated controls.':new TextEncoder().encode(note).length>60000?'Shorten your instructions to 60 KB.':''
+  $('briefCount').textContent=note.trim()?note.length.toLocaleString()+' / 40,000 characters':'No instructions added'
+  for(const name of ['instructions','clearBrief','loadBrief'])$(name).disabled=!!a||busy||!online||outdated
   const modelError=config?.efforts.includes(effort)?'':'Choose a thinking level supported by this model.'
   const moneyError=amount<1?'Enter an amount in dollars and cents.':amount>available?'Choose '+cash(available/100)+' or less.':''
-  const error=retest&&!issue?'Select a fixed issue with saved evidence.':custom.error||modelError||moneyError
+  const error=retest&&!issue?'Select a fixed issue with saved evidence.':briefError||custom.error||modelError||moneyError
   $('limit').setAttribute('aria-invalid',String(!!moneyError&&!a))
   $('status').textContent=!online?'Desk disconnected':!a?'QA is paused':a.stopping?'Stopping QA':'QA is running'
   $('signal').innerHTML=icon(a&&!a.stopping?'play':'pause')
@@ -340,7 +348,7 @@ async function refresh(prefer){
     if(!res.ok)throw Error('Dashboard unavailable')
     const next=await res.json()
     if(serial!==refreshing)return
-    if(next.deskVersion!=='v92.3')throw Error('Reopen the V.92 dashboard.')
+    if(!['v92.3','v92.4'].includes(next.deskVersion))throw Error('Reopen the V.92 dashboard.')
     const first=!data,back=!online
     online=true
     $('connection').textContent='Connected locally'
@@ -368,6 +376,7 @@ async function refresh(prefer){
       if(next.active.dungeonPlan)CustomDungeon.set(next.active.dungeonPlan)
       $('suite').value=next.active.suite
       $('persona').value=next.active.persona
+      $('instructions').value=next.active.instructions||''
       $('model').value=next.active.model
       fillThinking(next.models[next.active.model],next.active.effort)
       $('target').value=next.active.retestId
@@ -422,9 +431,11 @@ $('start').onclick=()=>{
   if(suite==='custom'){
     try{dungeonPlan=CustomDungeon.value()}catch{updateControls();return}
   }
-  const body={limitCents,suite,model,effort,startKey,source:data.source,persona,dungeonPlan,retestId:target?.id||'',confirmed:true}
+  const instructions=$('instructions').value
+  const body={instructions,limitCents,suite,model,effort,startKey,source:data.source,persona,dungeonPlan,retestId:target?.id||'',confirmed:true}
   const person=['checkup','full','changed'].includes(suite)?' · '+$('persona').selectedOptions[0].textContent:''
   modal('Start one private run?','<h3>'+esc(titleOf(suite)+person)+'</h3><p>'+esc(dungeonPlan?DungeonPlan.describe(dungeonPlan,data.catalog):plans[suite][1])+'</p>'+
+    (instructions.trim()?briefCopy(instructions)+'<p>Only the selected checks run. The model will flag missing evidence.</p>':'<p>No additional instructions.</p>')+
     (target?'<p>'+esc(target.id+' · '+target.title)+'</p>':'')+
     '<p><strong>'+esc(modelText(model,effort))+'</strong> · Standard speed. Source '+esc(data.commit)+'.</p>'+
     '<p>The most this run can spend is <strong>'+cash(limitCents/100)+'</strong> of the '+cash(data.availableCents/100)+' available.</p>'+
@@ -432,6 +443,23 @@ $('start').onclick=()=>{
     (dungeonPlan?'Start '+DungeonPlan.total(dungeonPlan)+(DungeonPlan.total(dungeonPlan)===1?' attempt':' attempts')+' for up to ':'Start for up to ')+cash(limitCents/100),()=>send('start',body))
 }
 $('stop').onclick=()=>{if(data.active)send('stop',{id:data.active.id})}
+$('instructions').oninput=updateControls
+$('clearBrief').onclick=()=>{$('instructions').value='';updateControls();$('instructions').focus()}
+$('loadBrief').onclick=async()=>{
+  const field=$('instructions'),before=field.value
+  if(before.trim()&&!confirm('Replace the current instructions with the V.93 checklist?'))return
+  try{
+    const res=await fetch('/checklist',{cache:'no-store'})
+    if(!res.ok)throw Error()
+    const text=await res.text()
+    if(field.disabled||field.value!==before)return
+    field.value=text
+    field.rows=7
+    updateControls()
+    field.focus()
+    field.scrollTop=0
+  }catch{announce('Checklist unavailable. Paste your instructions in the box.')}
+}
 $('limit').oninput=updateControls
 $('limit').onblur=()=>{if(cents()>0)$('limit').value=(cents()/100).toFixed(2)}
 $('model').onchange=()=>{

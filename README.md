@@ -4,9 +4,9 @@ The pinned cloud host holds the game source. The private repository holds the co
 
 ## Run one private QA session
 
-1. Open **Mountain Escape PvP - QA Dashboard** on the desktop. The shortcut opens [QA Headquarters](http://127.0.0.1:48762/) in Chrome.
+1. Open **Mountain Escape PvP - QA Dashboard** on the desktop. The shortcut opens [QA Headquarters](http://127.0.0.1:48763/) in Chrome.
 2. Choose **What to test**. Use a player profile for **Play the game**. Use party settings for **Custom dungeon**.
-3. Select **QA model** and **Thinking level**. Set **Max per run**. The default limit is $1.00.
+3. Paste optional **Instructions for this run** or choose **Load V.93 checklist**. The selected plan controls the available checks. The model receives the instructions with each player decision and review. Check the preview before confirming. Select **QA model** and **Thinking level**. Set **Max per run**. The default limit is $1.00.
 4. Choose **Review dungeon run** for a custom party or **Start QA** for other plans. Check the model, thinking level and maximum before confirming. Opening the desk alone cannot start a session.
 5. Keep Windows awake with the cloud connection available. **Stop** blocks new work. The current action or request can finish.
 6. Open **Agent activity** for decisions, **Bug tracker** for evidence and **Budget** for charges and holds. Reopen earlier reports in **Version history**.
@@ -22,7 +22,7 @@ The director selects the relevant roles. One request to the selected model can c
 - **Combat & leveling** starts at levels 1–50, then examines higher levels. Timed windows measure sample rates. They cannot establish total time to 99.
 - **Graphics, HUD & speed** uses a disposable Solo build, Chromium layouts and camera views. The gallery keeps captures. The API reviews selected frames within budget. Host timing does not predict a specific PC or phone.
 - **Economy & crafting** and **Multiplayer** use isolated game logic. Steam matchmaking, remote clients and packet loss need separate qualification.
-- **[Custom dungeon](http://127.0.0.1:48762/#custom)** runs one selected dungeon. Choose one to five players, one shared starting level or individual levels from entry to 99, tactics and 1–1,296 attempts per tactic. Check the total, then choose **Review dungeon run**. Only the second confirmation starts the run. One attempt with two tactics means two fights. A repeat of the identical completed plan can reuse the results. Different levels, tactics, party sizes, dungeons or attempt counts create distinct plans.
+- **[Custom dungeon](http://127.0.0.1:48763/#custom)** runs one selected dungeon. Choose one to five players, one shared starting level or individual levels from entry to 99, tactics and 1–1,296 attempts per tactic. Check the total, then choose **Review dungeon run**. Only the second confirmation starts the run. One attempt with two tactics means two fights. A repeat of the identical completed plan can reuse the results. Different levels, tactics, party sizes, dungeons or attempt counts create distinct plans.
 - **All dungeons** covers all nine minimum entry levels, 1, 3 and 5 players, three tactics, and 16 attempts per combination. Wipes, route stalls and invalid setups are separate.
 - **Solo first clears** increases each style by one level after a loss and stops at the first clear. A broken trial stops that search. Level 99 is the ceiling. Ashen Vault ends at the Ledger cache.
 - **Full V.92 QA** includes all areas, one selected player profile and both dungeon plans. It can take hours.

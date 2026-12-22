@@ -1,11 +1,11 @@
 $ErrorActionPreference='Stop'
 $ProgressPreference='SilentlyContinue'
 $dir=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$url='http://127.0.0.1:48762'
+$url='http://127.0.0.1:48763'
 function Test-MountainEscapeDashboard {
   try {
     $state=Invoke-RestMethod -UseBasicParsing -Uri "$url/state" -TimeoutSec 3 -MaximumRedirection 0
-    return ($state.deskVersion -eq 'v92.3' -and $null -ne $state.paused -and $null -ne $state.party -and $null -ne $state.charges -and $state.commit -match '^[0-9a-f]+$')
+    return ($state.deskVersion -eq 'v92.4' -and $null -ne $state.paused -and $null -ne $state.party -and $null -ne $state.charges -and $state.commit -match '^[0-9a-f]+$')
   }catch{return $false}
 }
 try {
@@ -30,7 +30,7 @@ try {
       Start-Sleep -Milliseconds 350
       if(Test-MountainEscapeDashboard){break}
     }
-    if($i -eq 24){throw 'The QA desk did not respond. Check that port 48762 is available.'}
+    if($i -eq 24){throw 'The QA desk did not respond. Check that port 48763 is available.'}
   }
   Start-Process -FilePath $chrome -ArgumentList '--new-window',"$url/"
 }catch{

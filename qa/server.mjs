@@ -3,13 +3,13 @@ import {createServer} from 'node:http'
 import {randomUUID} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {execFileSync,spawn} from 'node:child_process'
-import {balance,begin,blockedReason,currentSession,finish,readSettings,runId,stop,writeRecord,validSelection,selection,suites,personas,deskVersion} from './control.mjs'
+import {balance,begin,blockedReason,currentSession,finish,readSettings,runId,stop,writeRecord,validSelection,selection,readBrief,suites,personas,deskVersion} from './control.mjs'
 
 import {defaultModel,models,validModel} from './models.mjs'
 import {listIssues,updateIssue,retestPlan} from './issues.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 delete process.env.OPENAI_API_KEY
-const host='127.0.0.1', port=48762, origin='http://'+host+':'+port, token=randomUUID()
+const host='127.0.0.1', port=48763, origin='http://'+host+':'+port, token=randomUUID()
 const read=f=>fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''), json=f=>JSON.parse(read(f))
 fs.mkdirSync('local',{recursive:true})
 const base={
@@ -66,6 +66,7 @@ createServer(async(req,res)=>{
     if(req.headers.host!==host+':'+port)return end('Local access only',403)
     const u=req.url
     if(req.method==='GET'){
+      if(u==='/checklist')return end(readBrief(read('local/v93-brief.txt')))
       if(u==='/state')return end(JSON.stringify(state()),200,'application/json')
       if(/^\/shots\/qa-\d{13}-[a-z0-9-]{1,42}\.jpg$/.test(u)&&fs.existsSync(u.slice(7)))
         return end(fs.readFileSync(u.slice(7)),200,'image/jpeg')
@@ -87,8 +88,9 @@ createServer(async(req,res)=>{
     }
     if(req.method!=='POST'||!['/start','/stop','/issue'].includes(u))return end('Not found',404)
     if(req.headers.origin!==origin||req.headers['x-review']!==token||req.headers['content-type']!=='application/json')return end('Reload this window and try again.',403)
+    req.setEncoding('utf8')
     let input=''
-    for await(const c of req){input+=c;if(input.length>3200)return end('Request too large',413)}
+    for await(const c of req){input+=c;if(input.length>250000)return end('Request too large',413)}
     let body
     try{body=JSON.parse(input)}catch{return end('Invalid request.',400)}
     if(!body||typeof body!=='object')return end('Invalid request.',400)
@@ -109,9 +111,9 @@ createServer(async(req,res)=>{
       try{if(retestPlan(body.retestId).persona!==body.persona)throw Error()}
       catch{return end('The fixed issue must have matching saved evidence and a player profile.',409)}
     }
-    let plan
-    try{plan=selection(body.suite,body.dungeonPlan)}catch(error){return end(error.message,400)}
-    const id=begin(body.limitCents,body.suite,body.model,body.effort,s.source,body.persona,body.retestId,plan)
+    let plan,instructions
+    try{instructions=readBrief(body.instructions);plan=selection(body.suite,body.dungeonPlan)}catch(error){return end(error.message,400)}
+    const id=begin(body.limitCents,body.suite,body.model,body.effort,s.source,body.persona,body.retestId,plan,instructions)
     startKey=randomUUID()
     launch(id)
     end(id,202)

@@ -26,7 +26,7 @@ const json=f=>JSON.parse(read(f))
 const check=()=>{
   const t=requireRun(id,limitCents)
   assert.deepEqual(t.dungeonPlan,ticket.dungeonPlan)
-  for(const k of ['source','suite','model','effort','persona','retestId'])assert(t[k]===ticket[k])
+  for(const k of ['source','suite','model','effort','persona','retestId','instructions'])assert(t[k]===ticket[k])
 }
 const r={...ticket,dashboard:true,version:92,speed:'default',head:source,tool:utilityHash(),
   results:[],images:[],activities:[],roles:['director'],groups:{},status:'Checking source',completed:0}
@@ -210,7 +210,7 @@ async function main(){
   r.rounds=Math.max(1,Math.min(5,settings.maxDecisions||3,limitCents<35?1:limitCents<65?2:3))
   r.objective=r.dungeonPlan?DungeonPlan.describe(r.dungeonPlan,catalog()):people[persona]
   const prior=!target&&history.find(x=>x.base.hash===r.base.hash&&x.tool===r.tool&&
-    x.persona===persona&&x.model===model&&x.effort===effort&&x.suite===suite&&JSON.stringify(x.plan)===JSON.stringify(r.plan)&&
+    (x.instructions||'')===ticket.instructions&&x.persona===persona&&x.model===model&&x.effort===effort&&x.suite===suite&&JSON.stringify(x.plan)===JSON.stringify(r.plan)&&
     JSON.stringify(x.dungeonPlan??null)===JSON.stringify(r.dungeonPlan))
   if(prior||!r.plan.length){
     r.status='Reused evidence'

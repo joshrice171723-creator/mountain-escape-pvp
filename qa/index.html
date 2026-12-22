@@ -98,6 +98,14 @@
         <button class="primary" id="start" disabled>Start QA</button>
         <button id="stop" disabled>Stop</button>
       </div>
+      <div class="brief">
+        <label for="instructions">Instructions for this run <small>Optional</small></label>
+        <button type="button" id="loadBrief" disabled>Load V.93 checklist</button>
+        <button type="button" id="clearBrief" disabled>Clear</button>
+        <textarea id="instructions" rows="3" maxlength="40000" disabled placeholder="Paste your test goals and reporting requirements…" aria-describedby="briefNote briefCount"></textarea>
+        <div id="briefNote">The model uses this text for decisions and reports. The plan controls which tests run. Extra text uses credits. Leave out secrets.</div>
+        <output id="briefCount"></output>
+      </div>
       <div id="modelRates" aria-live="polite"></div>
       <div id="remaining"></div>
       <div id="warning" role="alert"></div>

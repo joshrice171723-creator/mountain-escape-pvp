@@ -17,7 +17,13 @@ export const suites=['checkup','custom','changed','combat','visual','economy','m
 export const personas=['new','casual','efficient','wealth','hunter','skiller','completionist','team']
 export const validSelection=(suite,persona,retestId)=>suites.includes(suite)&&personas.includes(persona)&&
   (suite==='retest'?/^QA-\d{4,9}$/.test(retestId):!retestId)
-export const deskVersion='v92.3'
+export const deskVersion='v92.4'
+export function readBrief(text=''){
+  if(typeof text!=='string'||text.length>40000||Buffer.byteLength(text)>60000||
+     /sk-[A-Za-z0-9_-]{16,}|bearer\s+\S+|[\\/]Users[\\/]|OPENAI_API_KEY|Cookie:|\x00/i.test(text))
+    throw Error('Use plain QA instructions without secrets or local paths. Limit 40,000 characters and 60 KB.')
+  return text.trim()?text:''
+}
 const ticket = 'local/session.json'
 const marker = id => 'local/'+id+'.stop'
 const read = f => fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')
@@ -47,10 +53,10 @@ export function canAfford(account, id, limitCents, reserve) {
 }
 export function currentSession() {
   if (!fs.existsSync(ticket)) return null
-  const {id,limitCents,startedAt,suite,model,effort,source,persona,retestId,dungeonPlan}=JSON.parse(read(ticket))
+  const {id,limitCents,startedAt,suite,model,effort,source,persona,retestId,dungeonPlan,instructions}=JSON.parse(read(ticket))
   if(!validSelection(suite,persona,retestId)||!validModel(model,effort)||!/^[a-f0-9]{40}$/.test(source))throw Error('Invalid plan')
   if (!runId.test(id) || !Number.isInteger(limitCents) || limitCents<1 || limitCents*cent>total-archived) throw Error('Invalid session')
-  return {id,limitCents,startedAt,suite,model,effort,source,persona,retestId,dungeonPlan:selection(suite,dungeonPlan),stopping:fs.existsSync(marker(id))}
+  return {id,limitCents,startedAt,suite,model,effort,source,persona,retestId,instructions:readBrief(instructions),dungeonPlan:selection(suite,dungeonPlan),stopping:fs.existsSync(marker(id))}
 }
 export function blockedReason(account) {
   if (account.held) return 'A previous request has an unsettled cost. Check Spending before starting again.'
@@ -58,7 +64,8 @@ export function blockedReason(account) {
   if (!account.availableCents) return 'The QA allowance is used up. It will not renew automatically.'
   return ''
 }
-export function begin(limitCents,suite,model,effort,source,persona,retestId='',requestedPlan) {
+export function begin(limitCents,suite,model,effort,source,persona,retestId='',requestedPlan,brief) {
+  const instructions=readBrief(brief)
   const dungeonPlan=selection(suite,requestedPlan)
   if (!validSelection(suite,persona,retestId)||!validModel(model,effort)||!/^[a-f0-9]{40}$/.test(source)) throw Error('Unknown test plan.')
   const account=balance()
@@ -66,7 +73,7 @@ export function begin(limitCents,suite,model,effort,source,persona,retestId='',r
   if (!Number.isInteger(limitCents) || limitCents<1 || limitCents>account.availableCents) throw Error('Invalid spending limit.')
   const id='qa-'+Date.now()
   if (fs.existsSync('local/'+id+'.json') || fs.existsSync(marker(id))) throw Error('Duplicate run ID')
-  fs.writeFileSync(ticket,JSON.stringify({id,suite,model,effort,source,persona,retestId,dungeonPlan,limitCents,startedAt:new Date().toISOString()}),{flag:'wx',flush:true})
+  fs.writeFileSync(ticket,JSON.stringify({id,suite,model,effort,source,persona,retestId,instructions,dungeonPlan,limitCents,startedAt:new Date().toISOString()}),{flag:'wx',flush:true})
   return id
 }
 export function stop(id) {
