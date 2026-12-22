@@ -303,6 +303,52 @@ function cents(){
 }
 
 const pickedIssue=()=>data.issues.find(x=>x.id===$('target').value&&x.status==='Fixed')
+let lastSync=0
+function tickClock(){
+  const active=data?.active
+  if(!active||tab!=='overview')return
+  const start=Date.parse(active.startedAt)
+  const now=Date.now(),fresh=online&&now-lastSync<15000
+  const seconds=Math.max(0,Math.floor(((fresh?now:lastSync)-start)/1000))
+  $('elapsedLabel').textContent=fresh?'Elapsed':'Last confirmed'
+  $('elapsed').textContent=Number.isFinite(seconds)?[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(v=>String(v).padStart(2,'0')).join(':'):'—'
+}
+setInterval(tickClock,1000)
+function showQueue(r){
+  const jobs=r?.plan||[],results=r?.results||[]
+  $('runQueue').hidden=tab!=='overview'||!jobs.length
+  if($('runQueue').hidden)return
+  const groups=new Map()
+  const active=data.active?.id===r.id
+  const current=active?r.activities?.at(-1)?.job:null
+  const labels={dungeons:'Dungeon comparisons',solo:'Solo first clears','visual-hud':'Graphics, HUD and performance',
+    'combat-early-hits':'Damage and armor','combat-late-arsenal':'Weapons, spells and supplies',
+    'combat-late-specials':'Special attacks and sets','combat-late-health':'Health and saves',
+    'combat-styles':'Combat styles','pvp-death':'PvP death and loss','mastery-progression':'PvP mastery',
+    'solo-woodland':'Woodland gathering','forge-book':'Crafting and skill book','gear-storage':'Equipment storage',
+    'play-solo':'Solo gameplay','play-realm':'Realm gameplay','economy-market':'Market and bounties','economy-supply':'Drops and crafting',
+    'multiplayer-host':'Hosting, joining and reconnecting','multiplayer-trade':'Trading and party privacy'}
+  for(const job of jobs){
+    const label=job.includes('-pace-')?'Mine training samples':job.includes('-rules-')?'Armor, mine enemies and prayers':labels[job]||nameOf(job)
+    if(!groups.has(label))groups.set(label,[])
+    groups.get(label).push(job)
+  }
+  let saved=0
+  const rows=[...groups].map(([label,keys])=>{
+    const done=results.filter(v=>keys.includes(v.job))
+    saved+=done.length
+    const gaps=done.filter(v=>['invalid','incomplete','fail'].includes(v.status)).length
+    const now=keys.includes(current)&&done.length<keys.length
+    const group=r.groups?.[keys[0]]
+    let state=now?'Running':done.length===keys.length?'Saved':active?'Queued':'Not finished'
+    if(group)state+=' · '+(keys[0]==='solo'?(group.searches||0)+' of 36 searches':group.completed+' of '+group.total+' attempts')
+    else if(keys.length>1)state+=' · '+done.length+' of '+keys.length
+    if(gaps)state+=' · '+gaps+' need review'
+    return '<div class="'+(now?'now':'')+'">'+esc(label)+'<small>'+esc(state)+'</small></div>'
+  }).join('')
+  $('queueTitle').textContent='Run progress · '+saved+' of '+jobs.length+' checks saved'+(current==='dungeons'?' · Dungeon attempts count toward one check':'')
+  if($('queueRows').innerHTML!==rows)$('queueRows').innerHTML=rows
+}
 function updateControls(){
   if(!data)return
   const a=data.active,run=a&&data.runs.find(r=>r.id===a.id),s=$('suite').value,amount=cents(),available=data.availableCents
@@ -322,7 +368,9 @@ function updateControls(){
   $('status').textContent=!online?'Desk disconnected':!a?'No QA running':a.stopping?'Stopping QA':'Running · '+titleOf(a.suite)
   $('signal').innerHTML=icon(a&&!a.stopping?'play':'pause')
   $('description').textContent=a?[modelText(a.model,a.effort),run?.current||run?.status||'Preparing', (run?.results?.length||0)+' checks saved',run?.completed?run.completed+' dungeon attempts':''].filter(Boolean).join(' · '):'Choose New run to start a test. Use Report to read previous results.'
-  $('stop').hidden=!a
+  $('runActions').hidden=!a
+  tickClock()
+  showQueue(run||selected())
   $('liveSpend').textContent=a?priced(funds(expenses(a.id)))+' spent of '+cash(a.limitCents/100)+' · Dashboard refreshed '+new Date().toLocaleTimeString():''
   $('typeGuide').textContent=plans[s][1]
   $('modelRates').textContent=config?'Per 1 million tokens · '+cash(config.input/1000)+' input · '+cash(config.output/1000)+' output · Cached rates vary.':''
@@ -356,6 +404,7 @@ async function refresh(prefer){
     if(!['v92.3','v92.5'].includes(next.deskVersion))throw Error('Reopen the V.92 dashboard.')
     const first=!data,back=!online
     online=true
+    lastSync=Date.now()
     $('connection').textContent='Connected locally'
     $('connection').classList.remove('bad')
     $('offline').hidden=true

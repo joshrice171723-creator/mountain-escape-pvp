@@ -31,9 +31,17 @@
       <div class="flex">
         <div class="state-icon" id="signal" aria-hidden="true"></div>
         <h2 id="status" role="status">Loading QA status…</h2>
+        <div id="runActions" hidden>
+          <div class="run-clock"><span id="elapsedLabel">Elapsed</span><time id="elapsed" role="timer" aria-labelledby="elapsedLabel">00:00:00</time></div>
+          <button id="stop" disabled>Stop</button>
+        </div>
       </div>
-      <button id="stop" disabled>Stop</button><p id="description">This desk runs tests only when you confirm.</p>
+      <p id="description">This desk runs tests only when you confirm.</p>
       <div id="liveSpend"></div></section>
+    <details id="runQueue" hidden>
+      <summary id="queueTitle">Run progress</summary>
+      <div id="queueRows"></div>
+    </details>
     <section class="hero" id="controls" hidden>
       <h2>1. What should QA investigate?</h2>
       <div class="brief">
