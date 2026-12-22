@@ -202,7 +202,7 @@ function versions(){
 function dashboard(r){
   if(key==='history')return archive(null)
   if(!r)return '<div class="duo">'+panel(head('What Astra does',badge('Manual start','blue'))+
-    '<p>Choose a player and a spending limit. Astra decides what the character does, reads the outcome and adapts. The game runs the combat ticks.</p><p class="spaced">The agent saves what worked, where it got stuck and what to reproduce. It cannot change or publish the game.</p>')+
+    '<p id="setupHelp"></p><p class="spaced">The agent saves what worked, where it got stuck and what to reproduce. It cannot change or publish the game.</p>')+
     panel(head('Evidence to review')+'<p>Each report includes the actions, measured outcomes and API cost. Suspected bugs get a permanent ID.</p><div class="run-tools">'+link('Bug tracker','issues')+link('Prior results','versions')+'</div>')+'</div>'
   return head(runTitle(r)+' · V.'+(r.version||92),badge(r.status,'blue'))+
     '<div class="metrics">'+metric('tests','tests','Checks saved',r.results?.length||0,'blue')+metric('issues','issues','Linked issues',r.issueIds?.length||0,'rose')+
@@ -298,6 +298,11 @@ function updateControls(){
     '<b>'+cash(available/100)+' available</b> from the $5 QA allowance. '+(data.held?'A reservation is pending.':'No automatic refills.')
   $('warning').textContent=a?'':data.blocked||error||(amount<50?'A small cap may stop the report early.':s==='full'&&amount<200?'This plan can stop before the final review. Saved measurements will remain available.':'')
   $('playerPick').hidden=!player
+  const help=$('setupHelp')
+  if(help)help.textContent=s==='custom'
+    ?'Choose your party and tactics. Four attempts with two tactics means eight attempts total. Review the total and spending limit before you start.'
+    :player?'Choose a player and a spending limit. Astra chooses actions and adapts to the results. The game runs the combat ticks.'
+    :'Choose a plan and a spending limit. Review the details before you start.'
   $('targetPick').hidden=!retest
   for(const name of ['limit','suite','persona','effort','target'])$(name).disabled=!!a||busy||!online
   $('start').disabled=!!(a||busy||!online||data.blocked||error)
