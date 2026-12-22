@@ -59,7 +59,7 @@ function geometry(h){
 
 function flinch(g){
   for(let size=1;size<=5;size++){
-    const b={species:'wolf',gridFootprint:size,armed:true,equipped:{weapon:'bow1'},style:'ranged'}
+    const b={species:'wolf',gridFootprint:size,armed:true,equipped:{weapon:'shortBow1'},style:'ranged'}
     const h=g.hero
     for(let cycle=0;cycle<10;cycle++){
       const t=cycle*10
@@ -95,7 +95,7 @@ function replay(g,reference){
   Object.assign(h,{x:-10.5,z:-25.5,cd:0,wardCharge:100})
   Object.assign(b,{id:'opponent',x:-6.5,z:h.z,hp:100,maxHp:100,level:1,cd:0})
   g.rivals=[b];g.actors=[h,b];g.running=false;g.combatTrace=[]
-  g.bag.push('bow1','sword1','shield1',...Array(8).fill('arrow'))
+  g.bag.push('shortBow1','sword1','shield1',...Array(8).fill('arrow'))
   g.levels.prayer=99
   const world=geometry(h)
   flinch(g)
@@ -151,15 +151,15 @@ function replay(g,reference){
     endRound([g])
     record(t,'impact and launch')
   }
-  h.hp=50
+  h.hp=h.maxHp=50
   g.pendingStrikes.push(arrow(9),arrow(10))
   run(7)
   run(8)
   run(9,[['setWard','magic'],['setWard','ranged']])
-  assert.equal(h.hp,41)
+  assert.equal(h.hp,43)
   assert.equal(h.wardCharge,98.2)
   run(10,[['setWard','ranged']])
-  assert.equal(h.hp,29)
+  assert.equal(h.hp,31)
   // Both attackers must stand in multi-combat territory.
   Object.assign(h,{x:5.5,z:-80.5})
   Object.assign(b,{x:6.5,z:-80.5})
@@ -172,12 +172,12 @@ function replay(g,reference){
     if(t===11)h.gridOverlay={blocksSight:()=>true}
     else delete h.gridOverlay
     run(t)
-    assert.equal(h.hp,t===11?29:18)
+    assert.equal(h.hp,t===11?31:20)
     assert.equal(g.pendingStrikes.length,0)
   }
   h.hp=8
   g.bag.push('food','trailBite')
-  g.pendingStrikes.push(arrow(13,25))
+  g.pendingStrikes.push(arrow(13,14))
   run(13,[['eat',g.bag.indexOf('food')]])
   assert.equal(h.hp,1)
   assert(!g.bag.includes('food'))
@@ -185,13 +185,13 @@ function replay(g,reference){
   run(15)
   g.bag.push('food')
   run(16,[['eat',g.bag.indexOf('trailBite')],['eat']])
-  assert.equal(h.hp,10)
+  assert.equal(h.hp,4)
   assert(g.bag.includes('food'))
   run(17)
   g.bag.push('trailBite')
   run(18,[['eat'],['eat'],['eat']])
-  assert.equal(h.hp,37)
-  assert.equal(ticks(h.cd),4)
+  assert.equal(h.hp,14)
+  assert.equal(ticks(h.cd),5)
   assert(!g.bag.some(id=>ITEMS[id].slot==='food'))
   Object.assign(b,{x:h.x,z:h.z})
   run(19,[['target',b.id]])
@@ -223,7 +223,7 @@ function replay(g,reference){
   assert(!g.follow(b.id))
   delete b.shortcutY
   // Interrupt a stationary spell, then complete it. Spend the runes only at release.
-  g.levels.magic=85
+  g.levels.magic=94
   g.levels.attack=20
   g.bag.push('staff1','sword5')
   for(const [id,n] of Object.entries(SPELLS.permafrost.cost))g.bag.push(...Array(n).fill(id))
@@ -242,7 +242,7 @@ function replay(g,reference){
   assert.equal(g.pendingStrikes[0].weaponId,'staff1')
   h.specialEnergy=0
   run(29,[['setStyle','ranged'],['target',null]])
-  assert.equal(h.equipped.weapon,'bow1')
+  assert.equal(h.equipped.weapon,'shortBow1')
   assert.equal(h.attackTick,28)
   run(30,[['setStyle','melee'],['toggleSpecial']])
   assert.equal(h.equipped.weapon,'sword5')

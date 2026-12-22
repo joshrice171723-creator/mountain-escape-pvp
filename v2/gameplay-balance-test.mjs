@@ -162,7 +162,7 @@ try{
         if(g.events.splice(0).some(e=>e.type==='attack'))shots.push(i)
       }
       Math.random=original
-      assert.deepEqual(shots,[0,special?1:2])
+      assert.deepEqual(shots,[0,special?3:4])
       assert.equal(h.specialEnergy,special?75:100)
       assert.equal(g.skillXP.attack-xp,(old-t.hp)*48)
       assert.equal(g.skillXP.hitpoints-hp,(old-t.hp)*16)

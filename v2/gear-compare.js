@@ -93,10 +93,7 @@ export function compareGear(game,id,hand){
     if(label==='Set')better=a==='None'?true:b==='None'?false:null
     changes.push({label,before:from,after:to,better})
   }
-  // Check whether this piece will switch off when the current potion expires.
-  g.hero.boosts={}
-  const note=!g.meetsRequirement(id)?'Requires your active boost.':
-    game.social?.duel?.status==='active'&&game.social.duel.unarmored?'Outside the unarmored duel.':
+  const note=game.social?.duel?.status==='active'&&game.social.duel.unarmored?'Outside the unarmored duel.':
     item.slot==='weapon'&&item.style==='magic'?'Melee until you select a spell.':
     inactive?.some(id=>replaces.includes(id))?'Replaces inactive gear.':
     !changes.length?'No change to listed stats.':

@@ -1572,7 +1572,7 @@ export class Game {
     this.standardMealTick=quick?null:this.worldTick
     h.mealDelay=quick&&!follow?1.2:1.8
     // Input precedes this boundary's attack countdown.
-    h.cd=Math.max(.6,h.cd||0)+(quick?.6:1.8)
+    h.cd=Math.max(.6,h.cd||0)+(quick?1.2:1.8)
     this.heal(h,this.mealHealing(meal.stats.Healing))
     this.save()
     return true
@@ -2469,11 +2469,11 @@ export class Game {
     if(a.replyTick>this.worldTick||eliteAttack(a,b,dt,this)||a.cd>1e-8&&!followUp)return
     if(spell?.castTicks){
       const cast=runeCasts.get(a)
-      const same=cast&&cast.spell===spell&&cast.target===b&&cast.weapon===weapon&&cast.shield===a.equipped.shield&&
+      const same=cast&&cast.spell===spell&&cast.target===b&&cast.weapon===a.equipped.weapon&&cast.shield===a.equipped.shield&&
         !a.moving&&cast.x===a.x&&cast.z===a.z&&cast.last>=this.worldTick-1
       if(!same){
         if(a.moving)return
-        runeCasts.set(a,{spell,target:b,weapon,shield:a.equipped.shield,x:a.x,z:a.z,last:this.worldTick,due:this.worldTick+spell.castTicks})
+        runeCasts.set(a,{spell,target:b,weapon:a.equipped.weapon,shield:a.equipped.shield,x:a.x,z:a.z,last:this.worldTick,due:this.worldTick+spell.castTicks})
         this.emit('cast',a,{targetId:b.id,spell:spell.name,duration:spell.castTicks*.6})
         return
       }

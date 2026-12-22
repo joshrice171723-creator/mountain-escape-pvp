@@ -95,12 +95,19 @@ for(const [mode,g] of [['Solo',new Game()],['Realm',realm.players.get('p1')]]){
   h.bag=['staff1','craftedBook4']
   assert(g.use(0)&&g.setStyle('magic'))
   const target={beastSkill:65},base=g.combatStats(target)
-  h.boosts={magic:.6}
-  assert(g.use(0))
+  h.boosts={magic:240}
+  assert(!g.use(0))
+  assert.deepEqual(g.bag,['craftedBook4'])
   assert(g.combatStats(target).accuracy>base.accuracy)
+  train(g,70)
+  assert(g.use(0))
+  train(g,65)
+  assert(h.inactive.includes('shield'))
   h.bag=Array(PACK_SIZE).fill('food')
-  g.tickActor(h,.6)
+  g.tickActor(h,240)
   assert(h.inactive?.includes('shield'))
+  assert.equal(h.equipped.shield,'craftedBook4')
+  assert.equal(h.bag.length,PACK_SIZE)
   const after=g.combatStats(target)
   check(mode,'expired magic boost, full bag',[after.accuracy,after.maxHit],[base.accuracy,base.maxHit])
 }

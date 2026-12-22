@@ -9,8 +9,8 @@ registerArmory((id,name,price,slot,key,desc,tier,style,stats)=>{
   assert(name.startsWith(mat.name)&&price>0&&!ids.has(id))
   if(id.startsWith('crossbow')){
     assert.equal(style,'ranged')
-    assert.equal(stats.Range,26)
-    assert.equal(stats['Seconds per hit'],3)
+    assert.equal(stats.Range,7)
+    assert.equal(stats['Seconds per hit'],3.6)
     assert.equal(id,'crossbow'+tier)
   }
   ids.add(id)
@@ -22,7 +22,7 @@ registerArmory((id,name,price,slot,key,desc,tier,style,stats)=>{
 })
 assert(ids.has('warhammer10'))
 assert.equal(shapes.get('hammer').size,1)
-assert.equal(ids.size,(shapes.size-1)*MATERIALS.length+1)
+assert.equal(ids.size,24*MATERIALS.length+1)
 assert.equal(shapes.get('cape').size,MATERIALS.length)
 assert.equal(shapes.get('crossbow').size,12)
 assert.notEqual(icon('bolt'),icon('arrow'))
@@ -34,9 +34,10 @@ for(const spell of Object.values(extraSpells)){
   assert(count>previous)
   previous=count
 }
-const game={hero:{hp:15},energy:100,bag:[],log(){}}
+const game={hero:{hp:15},levels:{attack:50,strength:50,defence:50,magic:50,ranged:50},energy:100,bag:[],log(){}}
 const bottles=new Set()
 registerPotions((id,name,price,slot,key)=>{
+  game.hero.potionCd=0
   bottles.add(icon(key))
   game.bag.push(id)
   if(id==='antidote'||id==='energyPotion'){
@@ -49,10 +50,14 @@ registerPotions((id,name,price,slot,key)=>{
   assert.equal(game.bag.length,0)
   if(id==='energyPotion')assert.equal(game.energy,70)
   else if(id==='antidote')assert.equal(game.hero.poison,0)
-  else assert.equal(game.hero.boosts[id.split('Potion')[0]],id.endsWith('Large')?900:id.endsWith('Medium')?600:300)
+  else{
+    const skill=id.split('Potion')[0],i=id.endsWith('Large')?2:id.endsWith('Medium')?1:0
+    const points=skill==='magic'?[2,3,4]:skill==='ranged'?[5,7,9]:[8,10,12]
+    assert.equal(game.hero.boosts[skill],points[i]*60)
+  }
 })
 assert.equal(bottles.size,7)
-console.log(ids.size+' equipment variants, 14 spells and 17 potions passed')
+console.log(ids.size+' equipment variants, '+Object.keys(extraSpells).length+' spells and 17 potions passed')
 
 import {Game,ITEMS,SPELLS} from './game.js'
 const g=new Game({server:true})
@@ -80,6 +85,7 @@ for(const id of ['mend','restore','recall']){
 for(const [id,it] of Object.entries(ITEMS)){
   if(it.slot!=='potion')continue
   assert.equal(it.requirement,null)
+  g.tickActor(g.hero,1.8)
   g.hero.poison=12
   g.energy=1
   g.bag.push(id)
@@ -104,7 +110,7 @@ assert(player.bag.includes('rune'))
 use('arrow')
 use('bolt')
 assert.deepEqual(duel.readCharacter(duel.character()).hero.quiver,{id:'bolt',n:2})
-const fire=()=>{player.cd=0;duel.fight(player,foe,.05)}
+const fire=()=>{duel.worldTick=(duel.worldTick||0)+10;player.cd=0;duel.fight(player,foe,.6)}
 use('bow1')
 fire()
 assert.equal(player.bag.filter(x=>x==='arrow').length,1)

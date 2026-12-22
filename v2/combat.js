@@ -73,7 +73,8 @@ import {collectionBonuses} from './apex-gear.js'
 export function combatStats(game,items,spells,opponent,a,mastery=false,release){
   const b=opponent||{rank:1},hero=a===game.hero
   const w=a.armed?items[a.equipped.weapon]:null,off=a.inactive?.includes('shield')?null:items[a.equipped?.shield]
-  const type=a.style==='melee'&&w?.style==='magic'?'crush':w?.type||'crush',style=a.style,stance=a.stance||'balanced'
+  const style=a.style,stance=a.stance||'balanced'
+  const type=style==='magic'||style==='ranged'?style:w?.style==='magic'?'crush':w?.type||'crush'
   const spellId=!mastery&&style==='magic'?(hero?game.spell:a.spell):null
   const mods=game.combatModifiers?.(a,b)||{}
   const vaultReview=hero&&game.vaultReview&&game.run?.d.index===7&&game.run.monsters.includes(b)
@@ -132,8 +133,9 @@ export function combatStats(game,items,spells,opponent,a,mastery=false,release){
   const maxHit=Math.max(1,Math.round(baseHit*equipmentMod.damage*(1+(j.damage||0)+(style==='melee'&&w?.twoHanded?(j.heavyDamage||0):0))*
     (1+passiveBonus(a,'power',b,w)/100)*(1-passiveBonus(b,'guard',a)/100)*(set===9?1.25:set===11?1.15:set===12?1.05:1)))
   const minHit=1
-  const speed=period(rawSpeed)*.6
-  return {set,maxHit,minHit,accuracy,accuracyBonus,speed,baseSpeed,rawSpeed,attackRoll,defenceRoll,normalHit,
+  const windup=spell?.castTicks||0
+  const speed=(period(rawSpeed)+windup)*.6
+  return {set,windup,maxHit,minHit,accuracy,accuracyBonus,speed,baseSpeed,rawSpeed,attackRoll,defenceRoll,normalHit,
     strengthBonus:spell||creature?undefined:strengthBonus,spellPercent:spell&&!creature?spellPercent:undefined,
     targetArmor:b.species?b.resistances:undefined,resistances:a.resistances,dps:accuracy*meanHit(maxHit)/speed,weight:a.weight,type,stance}
 }

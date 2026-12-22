@@ -7,26 +7,34 @@ registerPotions((id,name,price,slot,key,desc)=>{
   items.set(id,{name,price,slot,desc})
 })
 assert.equal(items.size,17)
-const game={hero:{hp:10},bag:[],log(){}}
-for(const skill of ['attack','strength','defence','magic','ranged']){
+const skills=['attack','strength','defence','magic','ranged']
+const game={hero:{hp:10},levels:Object.fromEntries(skills.map(k=>[k,99])),bag:[],log(){}}
+for(const skill of skills){
   const base=skill+'Potion'
-  for(const [suffix,minutes] of [['',5],['Medium',10],['Large',15]]){
+  const values=skill==='magic'?[2,3,4]:skill==='ranged'?[7,10,13]:[12,15,19]
+  for(const [i,suffix] of ['','Medium','Large'].entries()){
     const id=base+suffix
     const item=items.get(id)
     assert.equal(item.slot,'potion')
     assert.equal(item.name,(suffix||'Small')+' '+skill+' tonic')
-    assert(item.desc.includes('by 5 for '+minutes+' minutes'))
-    for(let i=0;i<2;i++){
-      game.bag.push(id)
-      assert(drinkPotion(game,0))
-      assert.equal(game.bag.length,0)
-      assert.equal(game.hero.boosts[skill],minutes*60)
-      game.hero.boosts[skill]-=1
-    }
+    assert(item.desc.includes('one point per minute'))
+    game.bag.push(id,id)
+    game.hero.potionCd=0
+    assert(drinkPotion(game,0))
+    assert.equal(game.hero.boosts[skill],values[i]*60)
+    game.hero.boosts[skill]-=1
+    assert(!drinkPotion(game,0),'reuse delay')
+    assert.deepEqual(game.bag,[id])
+    game.hero.potionCd=0
+    assert(drinkPotion(game,0))
+    assert.equal(game.hero.boosts[skill],values[i]*60)
+    assert.equal(game.bag.length,0)
   }
+  game.hero.potionCd=0
   game.bag.push(base)
-  assert(drinkPotion(game,0))
-  assert.equal(game.hero.boosts[skill],899)
+  assert(!drinkPotion(game,0),'a weaker dose cannot stack')
+  assert.equal(game.hero.boosts[skill],values.at(-1)*60)
+  assert.equal(game.bag.pop(),base)
 }
 assert.equal(Object.keys(game.hero.boosts).length,5)
 console.log('15 stat tonics passed duration, refresh, overlap and inventory checks')

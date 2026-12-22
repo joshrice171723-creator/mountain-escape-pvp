@@ -64,9 +64,12 @@ for(const [id,{requirement:r}] of Object.entries(ITEMS)){
   g.levels.strength=r.strength-1
   g.hero.bag=[id]
   assert.equal(g.use(0),false,id)
-  g.hero.boosts={strength:1}
+  g.hero.boosts={strength:19*60}
+  assert.equal(g.use(0),false,id+' must not unlock with a tonic')
+  assert.deepEqual(g.bag,[id])
+  g.levels.strength++
   assert.equal(g.use(0),true,id)
-  g.hero.boosts={}
+  g.levels.strength--
   g.stats()
   assert(g.hero.inactive.includes('weapon'))
   g.levels.strength++

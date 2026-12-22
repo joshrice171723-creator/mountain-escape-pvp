@@ -15,13 +15,23 @@ import {renderArena,renderTravel} from './arena-ui.js'
 import {nearWaypoint} from './waypoints.js'
 import {inVenue} from './duel-venue.js'
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const hints={accurate:'Higher hit chance',aggressive:'Harder hits',defensive:'Harder to hit',balanced:'A little of each'}
+const hints={
+  melee:{accurate:'+3 Attack',aggressive:'+3 Strength',defensive:'+3 Defence',balanced:'+1 Attack, Strength and Defence'},
+  ranged:{accurate:'+3 Ranged for aim and damage',aggressive:'1 tick faster, minimum 2 ticks',defensive:'+2 tiles, maximum 10',balanced:'+1 aim and defence'},
+  magic:{accurate:'Higher spell accuracy',aggressive:'Spell sets the hit',defensive:'Also trains Defence',balanced:'+1 aim and defence'}
+}
 export function stanceButtons(current,style='melee'){
-  const trains=trainingText(style,current)
-  return '<div class="stance-row">'+Object.keys(hints).map(k=>'<button data-action="stance" data-value="'+k+'" aria-pressed="'+(k===current)+'">'+(style==='ranged'&&k==='defensive'?'Longrange':style==='ranged'&&k==='aggressive'?'Rapid':k)+'</button>').join('')+'</div><small class="stance-tip">'+(style==='ranged'&&current==='defensive'?'+2 tiles, maximum 10':style==='ranged'&&current==='aggressive'?'1 tick faster, minimum 2 ticks':style==='ranged'&&current==='accurate'?'+3 Ranged for aim and damage':hints[current])+ ' · XP per damage · '+trains+'</small>'
+  const tips=hints[style]||hints.melee
+  const buttons=Object.keys(tips).map(k=>{
+    const label=style==='ranged'&&k==='defensive'?'Longrange':style==='ranged'&&k==='aggressive'?'Rapid':k
+    const xp=trainingText(style,k)
+    return '<button data-action="stance" data-value="'+k+'" aria-pressed="'+(k===current)+'" title="'+tips[k]+' · XP per damage · '+xp+'" aria-label="'+label+' · '+xp+'">'+label+'</button>'
+  })
+  return '<div class="stance-row">'+buttons.join('')+'</div><small class="stance-tip">'+tips[current]+' · XP per damage · '+trainingText(style,current)+'</small>'
 }
 export function combatSummary(s,target){
   const rows={'Max hit':s.maxHit,Accuracy:Math.round(100*s.accuracy)+'%',DPS:s.dps.toFixed(1),Interval:s.speed.toFixed(2)+'s',Weight:(s.weight||0).toFixed(1)+' kg',Type:s.type}
+  if(s.windup)rows['Wind-up']=s.windup+' ticks'
   if(s.strengthBonus!=null)rows[s.type==='ranged'?'Ranged bonus':'Strength bonus']='+'+s.strengthBonus
   if(s.spellPercent!=null)rows['Spell damage']='+'+s.spellPercent+'%'
   if(s.targetArmor){

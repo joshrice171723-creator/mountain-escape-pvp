@@ -113,3 +113,6 @@ Use these Old School RuneScape calculators as references for Mountain Escape PvP
 At 40 Strength with +133 equipment bonus, no set bonus, no potion and no prayer, check 15 Accurate, 16 Aggressive and 15 Defensive. At +129 Accurate, check 14. At +130, check 15.
 
 Compare the same levels, equipment bonuses, stance, boosts, prayer and spell. Record the inputs and displayed result. Check accuracy, damage per second and training time separately. Keep Mountain Escape's faster training, PvP progression and distinct build strengths and weaknesses.
+
+## Private GitHub and dashboard approval
+Read the latest CHANGELOG.md and the private repository joshrice171723-creator/mountain-escape-pvp HANDOFF.md before editing. The pinned cloud tree is the live work area. GitHub is a snapshot, not automatic sync. Compare both before applying changes. Never replace newer work from a stale checkout. Record version, revision and changes at handoff. Automated QA remains paused during combat overhaul. QA may propose repairs after resumption but cannot publish without the owner's dashboard approval for the specific change. Do not infer approval from a passed test.

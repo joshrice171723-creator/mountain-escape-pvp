@@ -13,17 +13,22 @@ for(let t=8;t<=12;t++){
   assert.equal(fullSet({...a.equipped,[key]:'other'}),0)
   assert.equal(fullSet(a.equipped,[key]),0)
  }
- const stats=()=>combatStats({}, {},{}, {rank:50},a)
+ a.spell='fire4'
+ const stats=()=>combatStats({},ITEMS,SPELLS,{rank:50},a)
  const active=stats()
  a.inactive=['cape']
  const base=stats()
  assert.equal(base.set,0)
  assert.equal(active.set,t)
- assert.equal(active.rawSpeed,base.rawSpeed/(t===8?1.25:t===11?1.1:1))
- for(const row of [active,base])assert.equal(row.speed,Math.max(1,Math.round(row.rawSpeed/.6))*.6)
- assert.equal(active.maxHit,Math.round(base.maxHit*(t===9?1.25:t===11?1.15:t===12?1.1:1)))
- if(t===11)assert.equal(active.accuracy,base.accuracy*1.15)
- if(t===12){assert.equal(active.accuracy,1);a.inactive=[];a.style='melee';assert.equal(stats().set,0)}
+ const ticks=t===8?5:t===11?6:t===12?5:6
+ assert.equal(base.speed,ticks*.6)
+ assert.equal(active.speed,(ticks-Number(t===8||t===11))*.6)
+ assert.equal(active.maxHit,Math.round(base.maxHit*(t===9?1.25:t===11?1.15:t===12?1.05:1)))
+ if(t===11||t===12){
+   assert.equal(active.attackRoll,Math.floor(base.attackRoll*(t===11?1.15:1.45)))
+   assert(active.accuracy>base.accuracy&&active.accuracy<1)
+ }
+ if(t===12){a.inactive=[];a.style='melee';assert.equal(stats().set,0)}
 }
 const a=fighter(10),b=fighter(8),g={hero:a,isDuel:()=>false,sameParty:()=>false,emit(){},heal(x,n){x.hp+=n}}
 function tick(n){tickBurn(g,b,n,()=>false)}
@@ -38,7 +43,7 @@ console.log('Set modifiers, burn and healing passed')
 
 // Check actual releases against the displayed interval. Report the realized cadence
 // separately because a raw modifier can round to the same number of ticks.
-import {Game} from './game.js'
+import {Game,ITEMS,SPELLS} from './game.js'
 import {Realm} from './realm.js'
 import {MAX_XP} from './progression.js'
 import {beginRound,endRound,STEP} from './gameplay-clock.js'
@@ -60,7 +65,7 @@ for(const mode of ['Solo','Realm']){
   game.stats()
   Object.assign(target,{x:52.5,z:-257.5,hp:100000,maxHp:100000,level:h.level})
   const stats=game.combatStats(target),attacks=[]
-  for(let n=0;n<22;n++){
+  for(let n=0;n<31;n++){
    beginRound([game],++t)
    game.tickActor(h,STEP)
    game.fight(h,target,STEP)
@@ -70,6 +75,7 @@ for(const mode of ['Solo','Realm']){
   console.log(mode,h.equipped.weapon,full?'full':'no cape','raw',stats.rawSpeed,'release ticks',attacks.join(','))
   assert.equal(stats.set,full?tier:0)
   assert(attacks.length>=5)
+  assert.equal(attacks[1]-attacks[0],(tier===8?5:6)-Number(full))
   for(let i=1;i<attacks.length;i++)assert.equal((attacks[i]-attacks[i-1])*STEP,stats.speed)
  }
 }

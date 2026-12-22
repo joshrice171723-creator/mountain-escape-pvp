@@ -34,7 +34,10 @@ export function itemUse(id){
   const {slot,stats}=item
   if(slot==='bones')return '+'+stats['Prayer XP']+' Prayer XP'
   if(slot==='food')return (item.quick?'Quick bite · ':'')+'+'+stats.Healing+' HP'
-  if(slot==='weapon')return [item.type,'Power '+stats.Power,'Aim '+stats.Accuracy].join(' · ')
+  if(slot==='weapon'){
+    const power=item.style==='magic'?'Spell +'+stats['Spell damage %']+'%':item.style==='ranged'?'Shot +'+stats.Power:'Power '+stats.Power
+    return [item.type,power,'Aim '+stats.Accuracy,stats['Seconds per hit']+'s'].join(' · ')
+  }
   if(slot==='ammo')return item.desc
   if(raw.has(id))return id==='coal'?'Fuel for smelting':id==='wyrmOre'?'Dragonsteel bars':'Smelting · Smithing'
   if(id.endsWith('Bar'))return 'Forge equipment'

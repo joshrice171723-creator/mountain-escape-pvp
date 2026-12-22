@@ -127,7 +127,8 @@ for(const g of modes){
   swap(g,'sword3',null,/Requires Attack 40/)
   g.hero.boosts.attack=300
   g.stats()
-  assert.match(swap(g,'sword3').note,/active boost/)
+  swap(g,'sword3',null,/Requires Attack 40/)
+  assert.equal(g.hero.equipped.weapon,'sword1')
   setup(g,{armor:'plate3',weapon:'sword12'},99)
   assert.equal(row(swap(g,light),'Armor bonus').after,'-6%')
   assert.equal(row(swap(g,ruby),'Gear power').after,'9')

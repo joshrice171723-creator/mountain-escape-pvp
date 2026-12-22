@@ -68,8 +68,11 @@ function equipText(r){
   return Object.entries(gates).map(([key,n])=>skillNames[key]+' '+n).join(' + ')
 }
 function itemDetail(item){
-  const stats=Object.entries(item.stats||{}).filter(([name,n])=>n&&['Power','Accuracy','Defence','Healing','Magic','Ranged','Strength'].includes(name))
-  return stats.map(([name,n])=>name+' '+(n>0?'+':'')+n).join(' · ')
+  const fields=['Power','Accuracy','Defence','Healing','Magic','Ranged','Strength','Spell damage %']
+  const stats=Object.entries(item.stats||{}).filter(([name,n])=>n&&fields.includes(name))
+  const detail=stats.map(([name,n])=>name+' '+(n>0?'+':'')+n)
+  if(item.slot==='weapon')detail.push(item.stats['Seconds per hit']+'s',item.twoHanded?'Two hands':'One hand')
+  return detail.join(' · ')
 }
 function equipmentSource(id){
   const smith=forgeById.get(id),bow=fletchById.get(id)
