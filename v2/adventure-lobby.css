@@ -106,6 +106,17 @@ dialog.adventure-home[open]{display:flex}
 .adventure .pair label+button{width:auto}
 .adventure .results{display:grid;gap:8px;max-height:27dvh;overflow:auto;padding:4px}
 .adventure .notice:not(:empty){color:#ffda9f;margin-top:10px}
+.room-panel .room-local-status{min-width:0;overflow-wrap:anywhere;font:13px/1.35 system-ui,sans-serif}
+.room-panel .room-moderation summary{cursor:pointer;color:#ffda9f;padding:4px 2px}
+.room-panel .room-review{max-height:min(24dvh,190px);overflow:auto;overscroll-behavior:contain;padding:4px 6px;background:#081320;color:#fff2d6}
+.room-panel .room-review strong{display:block;font:600 13px/1.4 system-ui,sans-serif;margin:6px 0 3px}
+.room-panel .room-local-note,.room-panel .room-report-row small{display:block;color:#c5d5df;font:12px/1.4 system-ui,sans-serif}
+.room-panel .room-local-feedback:not(:empty){color:#ffda9f;padding:3px 0}
+.room-panel .room-muted-row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 0}
+.room-panel .room-report-row{border-top:1px solid #506174;margin-top:5px;padding:5px 0;white-space:pre-wrap}
+.room-panel .room-message-actions{display:inline-flex;gap:4px;flex-wrap:wrap;margin-left:5px;vertical-align:middle}
+.room-panel button.room-local-action{width:auto;min-width:0;min-height:26px;padding:3px 7px;border:1px solid #8d9ca9;border-radius:4px;background:#193249;color:#fff2d6;font:600 12px/1.3 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.room-panel :is(.room-local-action,.room-moderation summary,.room-review):focus-visible{outline:2px solid #94ddff;outline-offset:2px}
 @media(max-width:820px) and (min-height:541px){
   .adventure-home .camp{width:min(420px,90vw);margin:auto}
   .adventure-home:before{background:linear-gradient(#06132645,#051427e8 52%)}

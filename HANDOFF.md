@@ -1,5 +1,9 @@
 # Private development handoff
 
+## V.98 private Windows Steam preparation · 2026-12-22
+
+Stage ../graphics/stage-v98-steam revision 1c4a33aa-82b4-4951-b949-7cc4c7b4d798. Includes side fixes fd0c52e6, lobby mute and local reports, Windows profile recovery. Isolated profile restore and prior retention, lobby persistence, packaged Windows host startup and shutdown, district rollback and 111-file manifest passed. Local Steam kit under outputs/Mountain-Escape-V98/Steam. No Steam integration, live promotion or publication. Full desktop launch blocked. Keep release approval separate. Preserve earlier QA under 98-final and 98-preview. Targeted tile checks distinguish covered enemies from exposed footprints and legal grid movement. Original long pursuit checks remain open.
+
 ## V.98 final private package · 2026-12-22
 
 Stage ../graphics/stage-v98-final, revision 524b0428-3b69-4184-9af5-4c0824ebc845. Final game delta is the offline Exchange notice only. Verified normal Solo travel to the booth and the notice. The earlier Realm check walked to a real booth and searched the catalog. See releases/98-preview.json for earlier combat, camp, math and dungeon evidence. Never relabel those runs. V98 test corrections in qa/fixtures run via stdin from v2. Neutral combat, paired boar drops and skill restoration checks passed. Hunt policy adds single combat handling. Only its syntax and isolated tests ran. Full progression, clean installs, online Steam integration, real devices and further loot and recovery checks remain open. No public action.

@@ -257,7 +257,7 @@ function botLoot(view){
   lootViews.set(loot,index)
   return index
 }
-const trading=rivalTrading(ITEMS,gearSlots,compatibleHands,gear)
+const trading=rivalTrading(ITEMS,gearSlots,compatibleHands,gear,qualifies)
 const camps=[
   ['Pip',-1.5,-3.2,1,0,1],['Nessa',3.2,-5.6,1,1,0],['Rook',.9,-9,1,2,1],
   ['Jory',-7,-8,2,1,0],['Tarn',9,-10,2,0,1],['Vale',-12,-13,2,0,1],
@@ -544,10 +544,11 @@ function qualifies(item,levels){
 }
 function gear(a,levels,unlock=false,owner){
   // Keep legacy gear in its original slot, even with a full pack. Only qualified gear contributes.
+  const eligibility=levels??a.training?.levels
   const parked=savedSecondHand(a.equipped)
-  const active=levels||parked?Object.fromEntries(Object.entries(a.equipped).filter(([slot,id])=>
-    !(parked&&slot==='shield')&&(!levels||(ITEMS[id].requirement?.pvp?!!owner&&owner.meetsRequirement(id):unlock||qualifies(ITEMS[id],levels))))):a.equipped
-  if(levels||parked||a.inactive){
+  const active=eligibility||parked?Object.fromEntries(Object.entries(a.equipped).filter(([slot,id])=>
+    !(parked&&slot==='shield')&&(!eligibility||(ITEMS[id].requirement?.pvp?!!owner&&owner.meetsRequirement(id):unlock||qualifies(ITEMS[id],eligibility))))):a.equipped
+  if(eligibility||parked||a.inactive){
     const inactive=Object.keys(a.equipped).filter(slot=>!active[slot])
     a.inactive=inactive.length?inactive:undefined
   }

@@ -68,18 +68,22 @@ function category(key){
   if(slot==='food'||/potion/i.test(key))return 'Consumables'
   return 'Other goods'
 }
+function catalogEntry(key){
+  const name=ITEMS[key].name
+  return {name,search:name.toLowerCase(),group:category(key)}
+}
 let catalogData
 function staticCatalog(){
   if(catalogData)return catalogData
   const items=new Map(),representatives=new Map()
   for(const key of Object.keys(ITEMS)){
-    const name=ITEMS[key].name,group=category(key)
-    items.set(key,{name,search:name.toLowerCase(),group})
+    const item=catalogEntry(key),group=item.group
+    items.set(key,item)
     if(!representatives.has(group))representatives.set(group,key)
   }
   const compare=(a,b)=>items.get(a).name.localeCompare(items.get(b).name)
   let sortedKeys
-  catalogData={items,representatives,compare,orderedKeys:()=>sortedKeys??=Array.from(items.keys()).sort(compare)}
+  catalogData={items,representatives,orderedKeys:()=>sortedKeys??=Array.from(items.keys()).sort(compare)}
   return catalogData
 }
 const gold=n=>n.toLocaleString()+' gold'
@@ -233,7 +237,10 @@ export function renderExchange(container,game){
     const body=el('div',null,'ex-body'),side=el('div',null,'ex-side'),table=el('div',null,'ex-table')
     body.append(side,table)
     root.append(body)
-    const {items,representatives,compare,orderedKeys}=staticCatalog()
+    const {items,representatives,orderedKeys}=staticCatalog()
+    // Enchanted instances are virtual keys. Keep them only for this listing snapshot.
+    const instances=new Map()
+    const entryFor=key=>items.get(key)??instances.get(key)
     for(const group of ['All items','Favorites','Weapons','Armour','Ammo & runes','Consumables','Other goods']){
       const b=choice(group,group===d.group,()=>{d.group=group;reset()})
       const key=representatives.get(group)
@@ -247,7 +254,7 @@ export function renderExchange(container,game){
     table.append(header,list)
     const query=d.query.trim().toLowerCase()
     const accepts=key=>{
-      const item=items.get(key)
+      const item=entryFor(key)
       return (!query||item.search.includes(query))&&
         (d.group==='All items'||(d.group==='Favorites'?d.stars.has(key):item.group===d.group))
     }
@@ -255,16 +262,20 @@ export function renderExchange(container,game){
     const listed=browse?new Set():null
     const matches=[]
     for(const r of stock){
+      if(!entryFor(r.key)){
+        if(!ITEMS[r.key]?.instanceId)continue
+        instances.set(r.key,catalogEntry(r.key))
+      }
       if(browse)listed.add(r.key)
       if(accepts(r.key))matches.push(r)
     }
-    matches.sort((a,b)=>compare(a.key,b.key)||(a.price||0)-(b.price||0))
+    matches.sort((a,b)=>entryFor(a.key).name.localeCompare(entryFor(b.key).name)||(a.price||0)-(b.price||0))
     if(browse){
       for(const key of orderedKeys())if(!listed.has(key)&&accepts(key))matches.push({key,empty:true})
     }
     const selected=matches.find(r=>!r.empty&&r.id===d.id)
     function makeRow(r){
-      const name=items.get(r.key).name
+      const name=entryFor(r.key).name
       const line=el('div',null,'ex-row')
       const starred=d.stars.has(r.key)
       const star=choice(starred?'★':'☆',starred,()=>{

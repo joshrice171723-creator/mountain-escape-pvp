@@ -13,7 +13,7 @@ export function restockFood(g,market){
     if(!g.buy('food'))break
   }
 }
-export function rivalTrading(items,slots,compatible,refresh){
+export function rivalTrading(items,slots,compatible,refresh,qualifies){
   const catalog=Object.keys(items).filter(id=>slots.includes(items[id].slot))
   function starter(a,base,tier){
     const {skill,level}=items[base+tier].requirement
@@ -27,7 +27,9 @@ export function rivalTrading(items,slots,compatible,refresh){
   }
   function gain(a,id){
     const it=items[id],slot=it.slot
-    if(!slots.includes(slot)||it.requirement?.level>(a.training?.levels[it.requirement?.skill]??a.rank))return 0
+    const r=it.requirement
+    if(!slots.includes(slot)||r?.pvp)return 0
+    if(r&&!qualifies(it,a.training?.levels??{[r.skill]:a.rank,strength:a.rank}))return 0
     if(slot==='weapon'&&it.style!==(a.training?.style||a.style))return 0
     if(!compatible({...a.equipped,[slot]:id}))return 0
     return score(id,a.style)-score(a.equipped[slot],a.style)

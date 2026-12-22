@@ -43,6 +43,29 @@ def build(stage, portable, node, runtime, output, tools):
                 if file=='Notices.txt':
                     data=data.replace(b'app/',b'resources/game/')+b'\nElectron 45.8.2 license in LICENSE. Chromium notices in LICENSES.chromium.html.\n'
                 depot.writestr(dst,data)
+            depot.write(HERE/'recovery.mjs','resources/game/recovery.mjs')
+            depot.writestr('Backup and Restore.cmd','\r\n'.join([
+                '@echo off',
+                'setlocal DisableDelayedExpansion',
+                'title Mountain Escape PvP - Backup and Restore',
+                'echo Close both game windows before continuing.',
+                'echo 1. Main player',
+                'echo 2. Second player',
+                'echo Q. Cancel',
+                'choice /C 12Q /N /M "Select player: "',
+                'if errorlevel 3 exit /b',
+                'if errorlevel 2 goto second',
+                'if not errorlevel 1 exit /b',
+                '"%~dp0resources\\game\\node.exe" "%~dp0resources\\game\\recovery.mjs" --windows',
+                'goto done',
+                ':second',
+                '"%~dp0resources\\game\\node.exe" "%~dp0resources\\game\\recovery.mjs" --second-player',
+                ':done',
+                'set "result=%errorlevel%"',
+                'pause',
+                'exit /b %result%',
+                ''
+            ]))
             depot.write(HERE/'windows.cjs','resources/app/windows.cjs')
             depot.write(tools/'shortcut-256.png','resources/app/shield.png')
             depot.writestr('resources/app/package.json',json.dumps({
@@ -52,10 +75,11 @@ def build(stage, portable, node, runtime, output, tools):
     with ZipFile(output) as check:
         names=set(check.namelist())
         required={'Mountain Escape PvP.exe','LICENSE','LICENSES.chromium.html','resources/app/windows.cjs',
-          'resources/game/server.mjs','resources/game/stage/Riftmarch.html','resources/game/node.exe'}
+          'resources/game/server.mjs','resources/game/stage/Riftmarch.html','resources/game/node.exe',
+          'resources/game/recovery.mjs','Backup and Restore.cmd'}
         if len({n.casefold() for n in names})!=len(check.namelist()):
             raise ValueError('Duplicate installation path')
-        if required-names or check.testzip() is not None or any(n.endswith(('.cmd','.sqlite','.log','.pem')) or 'test-player' in n for n in names):
+        if required-names or check.testzip() is not None or any((n.lower().endswith('.cmd') and n!='Backup and Restore.cmd') or n.endswith(('.sqlite','.log','.pem')) or 'test-player' in n for n in names):
             raise ValueError('Unexpected or missing depot content')
         print(rev.decode(),len(names),'files',output.stat().st_size,'bytes')
     print(hashlib.file_digest(output.open('rb'),'sha256').hexdigest(),output)

@@ -204,8 +204,27 @@ export function skillBook(g,k,effect=''){
   const rows=skillRows(g,k)
   const isLocked=r=>r.spell?!spellAccess(g,r.spell):r.prayer?!availablePrayer(g,r.prayer):
     r.equipment?!g.meetsRequirement(r.itemId):level<r.level||!!r.mining&&skillState(g,'mine').level<r.mining
-  const upcoming=rows.find(r=>r.level>base&&r.level<=99)
-  const targets=upcoming?rows.filter(r=>r.level===upcoming.level):[]
+  // Count only new unlocks. Training this skill cannot satisfy another skill or membership.
+  const nextLevel=rows.find(r=>r.level>base&&r.level<=99)?.level
+  const targets=nextLevel?rows.filter(r=>r.level===nextLevel):[]
+  function missingGate(r){
+    if(r.spell?.members&&!g.iceMember)return 'Membership'
+    if(r.mining&&skillState(g,'mine').level<r.mining)return 'Mining '+r.mining
+    if(!r.equipment)return ''
+    const req=ITEMS[r.itemId].requirement
+    const gates=req.gates??{[req.skill]:req.level,...(req.strength?{strength:req.strength}:{})}
+    return Object.entries(gates).filter(([key,n])=>key!==k&&(req.pvp?pvpBuildLevel(g,key):g.levels[key])<n)
+      .map(([key,n])=>skillNames[key]+' '+n).join(' + ')
+  }
+  const lockedTargets=targets.filter(isLocked)
+  const unlocks=lockedTargets.filter(r=>!missingGate(r))
+  const upcoming=unlocks[0]??lockedTargets[0]??targets[0]
+  const needs=[...new Set(lockedTargets.map(missingGate).filter(Boolean))]
+  const nextHint=[
+    unlocks.length?unlocks.length+' unlock'+(unlocks.length===1?'':'s'):'',
+    needs.length?(unlocks.length?'Others need ':'Requires ')+needs.join(', '):'',
+    targets.length>lockedTargets.length?(targets.length-lockedTargets.length)+' already available':''
+  ].filter(Boolean).join(' · ')
   const remaining=upcoming?fmt(Math.max(0,xpAt(k,upcoming.level)-xp)):0
   const list=rows.map(r=>{
     const locked=isLocked(r)
@@ -269,7 +288,7 @@ export function skillBook(g,k,effect=''){
         <small>${g.points} available · PvP rank ${pvpRank(g.xp)}</small>
         <small>Training caps at 99. Combined levels reach 198. Equipment requires training or PvP points. Tonics can unlock spells through 99. Masteries count PvP points only.</small>
         <small>Rank loss uses unspent points first, then the latest allocation.</small></div>`:''}
-        ${upcoming?`<div class="skill-next"><span>${remaining} XP to trained level ${upcoming.level} · ${targets.length} unlock${targets.length===1?"":"s"}${targets.some(r=>r.combined||r.mining)?" · Check requirements":""}</span>
+        ${upcoming?`<div class="skill-next"><span>${remaining} XP to trained level ${upcoming.level} · ${esc(nextHint)}</span>
           <button data-next-entry>${upcoming.spell?spellArt(upcoming.spell):upcoming.pic?bookArt(upcoming):picture(k)}${esc(upcoming.name)} ›</button></div>`:''}
         ${k==='inscription'?glyphPanel(g):''}
         ${k==='jewel'?'<div data-socket-panel></div>':''}
