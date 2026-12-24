@@ -1,0 +1,1 @@
+{"name":"MountainEscapePrototype","tree":{"$className":"DataModel","ReplicatedStorage":{"Shared":{"$path":"src/shared"}},"ServerScriptService":{"MountainEscape":{"$path":"src/server"}},"StarterPlayer":{"StarterPlayerScripts":{"MountainEscape":{"$path":"src/client"}}}}}
