@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Worlds · Mountain Escape PvP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(165deg,#0b1c32aa,#050e1afc 86%),url(/sky) center/cover fixed,#112339;color:#ffecc9;font:16px system-ui;display:grid;place-items:center;padding:20px}main{width:min(680px,100%)}h1{font: bold clamp(30px,6vw,54px) Georgia;margin:0 0 36px;text-shadow:0 3px 12px #000}small{letter-spacing:3px;color:#ffc775}header,article{display:flex;align-items:center;gap:15px;justify-content:space-between}article{background:#101e31ed;border:1px solid #ad854b;padding:20px;border-radius:9px;margin:10px 0}b,h2{font: bold 22px Georgia}span,p{display:block;color:#c8d5e5;font-size:14px;margin-top:8px}button,a{border-radius:6px;color:#ffd490;padding:12px;background:#101c2b;border:1px solid #af905c;cursor:pointer;font-weight:bold}a{color:#2a190b;background:linear-gradient(#ffe7ae,#eab35a);padding:14px 26px;text-decoration:none}a:hover{filter:brightness(1.12)}
+</style><main><small>REALMS</small><h1>Mountain Escape PvP</h1><header><h2>Live worlds</h2><button onclick="refresh()">Refresh</button></header><section>Finding worlds…</section><p id="time"></p><p>On iPad, turn sideways and play in Safari. Return with the same browser to keep your character.</p><details><summary style="cursor:pointer;color:#ffcf83;padding:12px 0">Host on your own Windows PC</summary><p>Extract the ZIP and run <b>Host a world.cmd</b>. Choose a character, wait for Shared lobby, then select Host a world. Keep your computer on. Stop hosting from World controls.</p><p style="margin:28px 0"><a href="/Host-V98.zip">Download Windows host</a></p></details></main>
+<style>dialog{width:min(410px,90vw);background:#101e31;color:#ffecc9;border:1px solid #ad854b;border-radius:12px;padding:24px}dialog::backdrop{background:#000b}input{display:block;width:100%;padding:12px;margin:10px 0 16px;font-size:16px}button{font-size:16px}button:disabled{opacity:.65}#error{color:#ffbb94}#host{background:#ffda91;color:#291b0b}article{gap:8px;overflow-wrap:anywhere}</style>
+<dialog><form><h2></h2><label>Character name<input maxlength="16" placeholder="3–16 letters, spaces or numbers"></label><label>World name<input maxlength="32" placeholder="Name your world"></label><p id="error" role="alert"></p><button type="button" onclick="box.close()">Cancel</button> <button id="go">Join</button></form></dialog>
+<script>
+const box=document.querySelector('dialog'),form=box.querySelector('form'),[player,world]=form.querySelectorAll('input'),go=document.querySelector('#go'),err=document.querySelector('#error')
+let state,target
+async function request(op,data={}){
+ const response=await fetch('/adventure/'+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ if(response.status===503)throw Error('Hosting is busy. Try again shortly.')
+ const value=await response.json()
+ if(!response.ok)throw Error(value.error||'World unavailable. Refresh the list.')
+ return value
+}
+const picker=document.createElement('select')
+picker.style='display:block;width:100%;font-size:16px;padding:12px;margin:10px 0 16px'
+picker.setAttribute('aria-label','Character')
+player.parentElement.before(picker)
+async function choose(w){
+ target=w;go.disabled=true;err.textContent='';box.showModal()
+ form.querySelector('h2').textContent='Choose a character · '+w.name
+ player.parentElement.hidden=world.parentElement.hidden=true
+ picker.replaceChildren()
+ go.textContent='Enter world'
+ try{
+ state=w.url?await fetch('/characters').then(r=>r.json()):await request('status')
+ for(const ch of state.characters){
+ if(state.current&&ch.id!==state.selected)continue
+ picker.add(new Option(ch.name+' · '+(ch.detail||'Level '+(ch.hosted?.level||1)),String(ch.id)))
+ }
+ if(!state.current&&state.free!==false)picker.add(new Option('Create a new character','new'))
+ if(state.selected!=null)picker.value=String(state.selected)
+ picker.onchange=()=>{
+   player.parentElement.hidden=!!w.url||picker.value!=='new'
+   go.textContent=state.current?'Resume':picker.value==='new'?'Create and enter':'Enter world'
+ }
+ picker.onchange()
+ err.textContent=state.current?'Currently in '+state.current.name+'. Leave from World controls before switching.':w.url?'This list shows characters saved for this browser on this world. New characters receive a Traveler name.':'Multiplayer characters saved in this browser.'
+ go.disabled=!picker.options.length
+ }catch(e){err.textContent='Character list unavailable. Please retry.'}
+}
+form.onsubmit=async e=>{
+ e.preventDefault();go.disabled=true
+ try{
+ if(target.url){
+ const r=await fetch('/choose/'+picker.value,{method:'POST'})
+ if(!r.ok)throw Error('Refresh the character list.')
+ location.assign('/play');return
+ }
+ if(!state.current){
+ if(picker.value==='new')state=await request('create',{name:player.value.trim()})
+ else if(+picker.value!==state.selected)state=await request('select',{id:+picker.value})
+ await request('enter',{characterId:state.selected,id:target.id})
+ }
+ location.assign('/adventure/play')
+ }catch(e){err.textContent=e.message;go.disabled=false}
+}
+const list=document.querySelector('section'),stamp=document.querySelector('#time')
+async function refresh(){
+try{const r=await fetch('/live',{cache:'no-store'});if(!r.ok)throw Error();const worlds=await r.json()
+list.replaceChildren()
+if(!worlds.length)list.textContent='No hosts online. Checking again in 5 seconds.'
+for(const w of worlds){
+ const row=document.createElement('article'),title=document.createElement('b'),meta=document.createElement('span'),link=document.createElement('button')
+ title.textContent=w.name;meta.textContent=w.online+(w.capacity?'/'+w.capacity:'')+' online · '+(w.host?'Hosted by '+w.host+' · ':'')+w.version;title.append(meta)
+ {link.disabled=w.online>=w.capacity;link.textContent=link.disabled?'Full':'Join';link.onclick=()=>choose(w)};row.append(title,link);list.append(row)
+}
+stamp.textContent='Updated '+new Date().toLocaleTimeString()+' · Refreshes every 5 seconds'
+}catch{list.textContent='Connection lost. Retrying…';stamp.textContent=''}}
+refresh();setInterval(refresh,5000)
+</script></html>
